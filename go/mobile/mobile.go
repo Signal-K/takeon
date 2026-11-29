@@ -7,6 +7,7 @@ package mobile
 
 import (
 	"encoding/json"
+	"fmt"
 
 	takeon "github.com/Signal-K/takeon-go"
 )
@@ -119,4 +120,99 @@ func (e *Engine) ConfigureJSON(configuration string, seed int64) error {
 	}
 	e.g = game
 	return nil
+}
+
+// GenerateLocationJSON resolves a versioned location spec without creating a game.
+func GenerateLocationJSON(specJSON string) (string, error) {
+	var spec takeon.LocationSpec
+	if err := json.Unmarshal([]byte(specJSON), &spec); err != nil {
+		return "", err
+	}
+	location, err := takeon.GenerateLocation(spec)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(location)
+	return string(b), err
+}
+
+// SolarProfilesJSON returns the available art-directed solar body profiles.
+func SolarProfilesJSON() (string, error) {
+	b, err := json.Marshal(takeon.SolarProfiles())
+	return string(b), err
+}
+
+// SolarSampleJSON returns one common globe/surface sample.
+func SolarSampleJSON(id string, seed int64, latitude, longitude float64) (string, error) {
+	if seed < 0 || seed > 4294967295 {
+		return "", fmt.Errorf("takeon: seed must be uint32")
+	}
+	sample, err := takeon.SampleSolarBody(id, uint32(seed), latitude, longitude)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(sample)
+	return string(b), err
+}
+
+// SolarPatchJSON returns row-major surface samples.
+func SolarPatchJSON(id string, seed int64, latitude, longitude, step float64, width, height int) (string, error) {
+	if seed < 0 || seed > 4294967295 {
+		return "", fmt.Errorf("takeon: seed must be uint32")
+	}
+	patch, err := takeon.SampleSolarPatch(id, uint32(seed), latitude, longitude, step, width, height)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(patch)
+	return string(b), err
+}
+
+// StyledSolarSampleJSON returns the same visual radius used by the planet viewer.
+func StyledSolarSampleJSON(id string, seed int64, latitude, longitude float64) (string, error) {
+	return VersionedStyledSolarSampleJSON(takeon.SolarStyleVersion, id, seed, latitude, longitude)
+}
+
+// VersionedStyledSolarSampleJSON restores a saved world's orbital appearance.
+func VersionedStyledSolarSampleJSON(version int, id string, seed int64, latitude, longitude float64) (string, error) {
+	if seed < 0 || seed > 4294967295 {
+		return "", fmt.Errorf("takeon: seed must be uint32")
+	}
+	sample, err := takeon.SampleVersionedStyledSolarBody(version, id, uint32(seed), latitude, longitude)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(sample)
+	return string(b), err
+}
+
+// StyledSolarPatchJSON returns globe-matched visual samples for a surface patch.
+func StyledSolarPatchJSON(id string, seed int64, latitude, longitude, step float64, width, height int) (string, error) {
+	if seed < 0 || seed > 4294967295 {
+		return "", fmt.Errorf("takeon: seed must be uint32")
+	}
+	patch, err := takeon.SampleStyledSolarPatch(id, uint32(seed), latitude, longitude, step, width, height)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(patch)
+	return string(b), err
+}
+
+// SolarLandingJSON prepares a globe-matched landing patch and local frame.
+func SolarLandingJSON(id string, seed int64, latitude, longitude, step float64, width, height int) (string, error) {
+	return VersionedSolarLandingJSON(takeon.SolarStyleVersion, id, seed, latitude, longitude, step, width, height)
+}
+
+// VersionedSolarLandingJSON restores a landing using its saved style version.
+func VersionedSolarLandingJSON(version int, id string, seed int64, latitude, longitude, step float64, width, height int) (string, error) {
+	if seed < 0 || seed > 4294967295 {
+		return "", fmt.Errorf("takeon: seed must be uint32")
+	}
+	landing, err := takeon.PrepareVersionedSolarLanding(version, id, uint32(seed), latitude, longitude, step, width, height)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(landing)
+	return string(b), err
 }

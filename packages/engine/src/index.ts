@@ -285,3 +285,5 @@ export {
 
 // Field: continuous top-down terrain and rover for mobile scenes (KES-541).
 export * from './field/index.js';
+
+export { explorationRoverPart, type ExplorationRoverOptions } from './render/exploration-rover.js';

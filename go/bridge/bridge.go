@@ -8,13 +8,26 @@ import (
 	"math"
 )
 
+type SolarRequest struct {
+	StyleVersion *int    `json:"styleVersion,omitempty"`
+	ID           string  `json:"id"`
+	Seed         uint32  `json:"seed"`
+	Latitude     float64 `json:"latitude"`
+	Longitude    float64 `json:"longitude"`
+	Step         float64 `json:"step"`
+	Width        int     `json:"width"`
+	Height       int     `json:"height"`
+}
+
 type Request struct {
-	Module  *takeon.WorldState `json:"module"`
-	Mission *takeon.Mission    `json:"mission"`
-	Base    takeon.Vec2f       `json:"base"`
-	Tile    takeon.Vec2f       `json:"tile"`
-	Gain    takeon.Gain        `json:"gain"`
-	Raw     json.RawMessage    `json:"raw"`
+	Solar    *SolarRequest        `json:"solar"`
+	Location *takeon.LocationSpec `json:"location"`
+	Module   *takeon.WorldState   `json:"module"`
+	Mission  *takeon.Mission      `json:"mission"`
+	Base     takeon.Vec2f         `json:"base"`
+	Tile     takeon.Vec2f         `json:"tile"`
+	Gain     takeon.Gain          `json:"gain"`
+	Raw      json.RawMessage      `json:"raw"`
 
 	Voxels   []int              `json:"voxels"`
 	Op       string             `json:"op"`
@@ -99,6 +112,54 @@ func (s *Session) dispatch(r Request) (any, error) {
 			return r.Module.Serialize()
 		}
 		return nil, fmt.Errorf("takeon: unknown module operation")
+	}
+	if r.Op == "observedSolarPatch" {
+		if r.Solar == nil {
+			return nil, fmt.Errorf("takeon: solar request required")
+		}
+		q := r.Solar
+		return takeon.SampleObservedPatch(q.ID, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+	}
+	if r.Op == "solarProfiles" {
+		return takeon.SolarProfiles(), nil
+	}
+	if r.Op == "solarSample" || r.Op == "solarPatch" || r.Op == "styledSolarSample" || r.Op == "styledSolarPatch" || r.Op == "solarLanding" || r.Op == "solarOrbit" {
+		if r.Solar == nil {
+			return nil, fmt.Errorf("takeon: solar request required")
+		}
+		q := r.Solar
+		if r.Op == "solarOrbit" {
+			version := takeon.SolarStyleVersion
+			if q.StyleVersion != nil {
+				version = *q.StyleVersion
+			}
+			return takeon.PrepareVersionedSolarOrbit(version, q.ID, q.Seed, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+		}
+		if r.Op == "solarLanding" {
+			if q.StyleVersion != nil {
+				return takeon.PrepareVersionedSolarLanding(*q.StyleVersion, q.ID, q.Seed, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+			}
+			return takeon.PrepareSolarLanding(q.ID, q.Seed, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+		}
+		if r.Op == "styledSolarSample" {
+			if q.StyleVersion != nil {
+				return takeon.SampleVersionedStyledSolarBody(*q.StyleVersion, q.ID, q.Seed, q.Latitude, q.Longitude)
+			}
+			return takeon.SampleStyledSolarBody(q.ID, q.Seed, q.Latitude, q.Longitude)
+		}
+		if r.Op == "styledSolarPatch" {
+			return takeon.SampleStyledSolarPatch(q.ID, q.Seed, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+		}
+		if r.Op == "solarSample" {
+			return takeon.SampleSolarBody(q.ID, q.Seed, q.Latitude, q.Longitude)
+		}
+		return takeon.SampleSolarPatch(q.ID, q.Seed, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+	}
+	if r.Op == "location" {
+		if r.Location == nil {
+			return nil, fmt.Errorf("takeon: location spec required")
+		}
+		return takeon.GenerateLocation(*r.Location)
 	}
 	if r.Op == "capabilities" {
 		return takeon.Capabilities(), nil
