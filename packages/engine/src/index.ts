@@ -12,6 +12,23 @@
 export * from './types.js';
 export { EventBus } from './util/events.js';
 export { RoverGame, createRoverGame, type RoverGameOptions, type RoverOrder } from './core/game.js';
+export { RUNTIME_VERSION, createHostRuntime, type HostInbound, type HostOutbound, type HostRuntime, type HostRuntimeOptions, type RuntimeClock, type RuntimeGame } from './core/host.js';
+export { mount as mountRuntime, findBridge, RuntimeConfigError, type RuntimeConfig, type BridgeSend } from './runtime/mount.js';
+export {
+  PROTOCOL_VERSION,
+  applyCommand,
+  parseCommand,
+  handleCommandMessage,
+  streamEvents,
+  type TakeOnCommand,
+  type TakeOnCommandType,
+  type CommandTarget,
+  type CommandResult,
+  type CommandMessage,
+  type CommandReply,
+  type EventMessage,
+  type StreamEventsOptions,
+} from './core/protocol.js';
 export { GameAudio, type GameAudioOptions } from './audio/audio.js';
 
 export {
@@ -173,6 +190,7 @@ export {
 // Scene model: the renderer-agnostic description of a frame.
 export { buildScene, type BuildSceneOptions } from './scene/build.js';
 export { createSceneSnapshot, snapshotScene, type SceneSnapshotInput } from './scene/snapshot.js';
+export type { SceneSource } from './scene/source.js';
 export {
   entitiesOfKind,
   type Scene,

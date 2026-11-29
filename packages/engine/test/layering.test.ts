@@ -39,6 +39,8 @@ const ALLOWED: Record<string, string[]> = {
   survey: ['core', 'sim', 'render', 'world', 'util'],
   // Field: continuous top-down terrain + rover for mobile scenes (KES-541). Self-contained.
   field: ['util'],
+  // The packaged client's page entry: builds a game from a config and wraps it in the host bridge.
+  runtime: ['core', 'world', 'parts', 'scene'],
 };
 
 function tsFiles(dir: string): string[] {
