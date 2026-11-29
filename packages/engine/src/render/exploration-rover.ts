@@ -7,6 +7,8 @@ export interface ExplorationRoverOptions {
   groundRatio?: number;
   heightRatio?: number;
   scale?: number;
+  /** Cosmetic body finish, evaluated at draw time so hosts can change it live. */
+  bodyColors?: () => readonly string[];
   when?: (context: RoverPaintContext) => boolean;
 }
 
@@ -41,9 +43,12 @@ export function explorationRoverPart(options: ExplorationRoverOptions = {}): Rov
         for(let i=0;i<4;i++) face([aa[i],aa[(i+1)%4],bb[(i+1)%4],bb[i]],color);
         face(bb,color);
       };
+      const colours = options.bodyColors?.() ?? [];
+      const finish = colours.length > 1 ? ctx.createLinearGradient(-12, 0, 12, 0) : null;
+      colours.forEach((colour, index) => finish?.addColorStop(index / (colours.length - 1), colour));
       const poly = (points: Point[],color: string,outline = true) => {
         ctx.beginPath(); points.map(project).forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y)); ctx.closePath();
-        ctx.fillStyle=color; ctx.fill();
+        ctx.fillStyle=color === p.body && finish ? finish : color; ctx.fill();
         if(outline){ctx.strokeStyle='#34444a';ctx.lineWidth=.4;ctx.stroke();}
       };
       poly(Array.from({length:24},(_,i): Point => {const t=i*Math.PI/12;return world([Math.cos(t)*14,Math.sin(t)*9,0]);}), 'rgba(21,30,34,.18)',false);
