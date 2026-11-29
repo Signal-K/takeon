@@ -184,7 +184,7 @@ export {
 } from './scene/types.js';
 export { registerDem, getDem, sampleDem, type DemPatch } from './world/dem/index.js';
 export { Camera } from './render/camera.js';
-export { TILE_W, TILE_H, TILE_Z, CAMERA_ELEVATION_DEG, project } from './render/sprites.js';
+export { TILE_W, TILE_H, TILE_Z, CAMERA_ELEVATION_DEG, DEFAULT_CAMERA_ELEVATION_DEG, setCameraElevation, project } from './render/sprites.js';
 export { Controls, type ControlCallbacks } from './input/controls.js';
 
 export {
@@ -268,3 +268,20 @@ export {
   type SurveySceneOptions,
   type SurveySceneHandle,
 } from './survey/scene.js';
+
+// Minimal scenes (KES-530): read-only dioramas (deposit, outpost, launch) for hosts like Landnam Minimal.
+export {
+  MINIMAL_ZOOM,
+  MINIMAL_ELEVATION,
+  MINIMAL_ROVER_SCALE,
+  findMinimalDeposit,
+  outpostProps,
+  createMinimalScene,
+  type MinimalSceneKind,
+  type MinimalDeposit,
+  type MinimalSceneOptions,
+  type MinimalSceneHandle,
+} from './minimal/scene.js';
+
+// Field: continuous top-down terrain and rover for mobile scenes (KES-541).
+export * from './field/index.js';

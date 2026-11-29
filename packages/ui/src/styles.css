@@ -1134,3 +1134,206 @@ button.tk-chip:hover {
     height: 42px;
   }
 }
+
+/* ── Field HUD (KES-543) ──────────────────────────────────────────────────
+/* ── Field HUD (KES-543) ──────────────────────────────────────────────────
+   Light, flat game controls over the terrain: a frosted gauge strip top left
+   that lets the ground show through, flat round verbs in the bottom-right
+   thumb spot (primary bigger, secondary up and to its left), a thin ring for
+   charge or cooldown, and a frosted pause button top right. No black plates,
+   no bevels or lips: depth comes from one soft shadow. */
+.tk-ot-hud {
+  --tk-ot-font: 'Exo 2', 'Oxanium', system-ui, sans-serif;
+  --tk-ot-ink: #10141c;
+  --tk-ot-paper: #fff;
+  --tk-ot-ok: #3fd487;
+  --tk-ot-danger: #ff4d6a;
+  --tk-ot-glass: rgba(236, 242, 250, 0.16);
+  --tk-ot-glass-edge: rgba(255, 255, 255, 0.34);
+  --tk-ot-shade: 0 2px 10px rgba(0, 0, 0, 0.22);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--tk-ot-font);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tk-ot-hud > * { pointer-events: auto; }
+
+/* Gauge strip: one frosted plate, a row per gauge. */
+.tk-ot-gauges {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--tk-ot-glass);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid var(--tk-ot-glass-edge);
+  border-radius: 14px;
+  box-shadow: var(--tk-ot-shade);
+  pointer-events: none;
+}
+.tk-ot-gauge { --tone: var(--tk-ot-ok); display: flex; align-items: center; gap: 8px; color: var(--tk-ot-paper); }
+.tk-ot-gauge[data-tone='fuel'] { --tone: #ffc845; }
+.tk-ot-gauge[data-tone='hull'] { --tone: #6fd8ff; }
+.tk-ot-gauge[data-tone='cargo'] { --tone: #56e79f; }
+.tk-ot-gauge-icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tone);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+.tk-ot-gauge-icon svg { width: 20px; height: 20px; stroke-width: 2.2; }
+.tk-ot-gauge-body { display: flex; flex-direction: column; gap: 4px; }
+.tk-ot-gauge-label,
+.tk-ot-gauge-value {
+  font: 600 14px/1 var(--tk-ot-font, system-ui);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.tk-ot-gauge-bar { display: flex; align-items: center; gap: 8px; }
+.tk-ot-gauge-track {
+  position: relative;
+  width: 104px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.tk-ot-gauge-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tone);
+  transition: width 120ms;
+}
+.tk-ot-gauge[data-low] { --tone: var(--tk-ot-danger); }
+.tk-ot-gauge[data-low] .tk-ot-gauge-fill { animation: tk-ot-blink 0.8s steps(2) infinite; }
+.tk-ot-gauge-value { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+@keyframes tk-ot-blink { 50% { opacity: 0.35; } }
+
+.tk-ot-credit {
+  position: absolute;
+  left: 16px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  max-width: 44%;
+  font: 600 14px/1.25 var(--tk-ot-font, system-ui);
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.tk-ot-pause {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--tk-ot-glass);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid var(--tk-ot-glass-edge);
+  border-radius: 50%;
+  box-shadow: var(--tk-ot-shade);
+  cursor: pointer;
+  transition: transform 80ms;
+}
+.tk-ot-pause:active { transform: scale(0.92); }
+.tk-ot-pause span { width: 4px; height: 14px; background: #fff; border-radius: 2px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+
+/* Verbs: primary in the thumb spot, secondary up and to its left. */
+.tk-ot-verbs {
+  position: absolute;
+  right: 16px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.tk-ot-btn {
+  --tone: #5b6678;
+  --size: 60px;
+  --charge: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--tk-ot-paper);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  margin-bottom: 32px;
+}
+.tk-ot-btn[data-primary] { --size: 76px; margin-bottom: 0; }
+.tk-ot-btn[data-tone='laser'] { --tone: #e8612c; }
+.tk-ot-btn[data-tone='go'] { --tone: #25a868; }
+/* The ring is a thin track that fills clockwise with charge. */
+.tk-ot-btn-ring {
+  position: relative;
+  display: block;
+  width: calc(var(--size) + 8px);
+  height: calc(var(--size) + 8px);
+}
+.tk-ot-btn-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--tk-ot-paper) calc(var(--charge) * 360deg), rgba(16, 20, 28, 0.28) 0);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+}
+.tk-ot-btn-face {
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--tone);
+  box-shadow: var(--tk-ot-shade);
+  transition: transform 70ms, filter 70ms;
+}
+.tk-ot-btn-face svg { width: 44%; height: 44%; stroke-width: 2.2; }
+.tk-ot-btn:active .tk-ot-btn-face,
+.tk-ot-btn[data-on] .tk-ot-btn-face { transform: scale(0.93); filter: brightness(1.08); }
+.tk-ot-btn[data-on] { --tone: var(--tk-ot-ok); }
+.tk-ot-btn[data-on] .tk-ot-btn-face { animation: tk-ot-pulse 0.6s ease-in-out infinite alternate; }
+@keyframes tk-ot-pulse { to { box-shadow: 0 0 0 4px rgba(63, 212, 135, 0.35), 0 2px 10px rgba(0, 0, 0, 0.22); } }
+.tk-ot-btn-label {
+  font: 700 14px/1 var(--tk-ot-font, system-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+.tk-ot-btn:disabled { cursor: default; }
+.tk-ot-btn:disabled .tk-ot-btn-face { filter: grayscale(1) brightness(0.8); }
+.tk-ot-btn:focus-visible { outline: none; }
+.tk-ot-btn:focus-visible .tk-ot-btn-face { box-shadow: 0 0 0 3px var(--tk-ot-ok); }
+@media (max-width: 360px) {
+  .tk-ot-btn { --size: 56px; }
+  .tk-ot-btn[data-primary] { --size: 68px; }
+  .tk-ot-gauge-track { width: 84px; }
+}
+
+/* Without backdrop blur the 16% tint is too thin to read over bright ground: use a denser, still light, tint. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tk-ot-hud { --tk-ot-glass: rgba(40, 52, 70, 0.46); }
+}
