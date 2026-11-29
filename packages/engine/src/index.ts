@@ -268,3 +268,5 @@ export {
   type SurveySceneOptions,
   type SurveySceneHandle,
 } from './survey/scene.js';
+
+export { explorationRoverPart, type ExplorationRoverOptions } from './render/exploration-rover.js';
