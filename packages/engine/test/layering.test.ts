@@ -41,6 +41,9 @@ const ALLOWED: Record<string, string[]> = {
   field: ['util'],
   // The packaged client's page entry: builds a game from a config and wraps it in the host bridge.
   runtime: ['core', 'world', 'parts', 'scene'],
+
+  // Space flight: its rules are in Go, so it needs only the bridge and the noise fields.
+  flight: ['go', 'util'],
 };
 
 function tsFiles(dir: string): string[] {

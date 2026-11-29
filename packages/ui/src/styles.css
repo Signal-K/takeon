@@ -1136,7 +1136,6 @@ button.tk-chip:hover {
 }
 
 /* ── Field HUD (KES-543) ──────────────────────────────────────────────────
-/* ── Field HUD (KES-543) ──────────────────────────────────────────────────
    Light, flat game controls over the terrain: a frosted gauge strip top left
    that lets the ground show through, flat round verbs in the bottom-right
    thumb spot (primary bigger, secondary up and to its left), a thin ring for
@@ -1336,4 +1335,43 @@ button.tk-chip:hover {
 /* Without backdrop blur the 16% tint is too thin to read over bright ground: use a denser, still light, tint. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .tk-ot-hud { --tk-ot-glass: rgba(40, 52, 70, 0.46); }
+}
+
+/* ── Space flight ─────────────────────────────────────────────────────── */
+.tk-flight {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #04060c;
+  touch-action: none;
+}
+.tk-flight-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* The chrome reuses the survey controls; only the canvas takes pointer steering. */
+.tk-flight-chrome {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tk-flight-chrome button,
+.tk-flight-chrome .tk-survey-pill {
+  pointer-events: auto;
+}
+.tk-flight-prompt {
+  position: absolute;
+  left: 50%;
+  top: calc(max(14px, env(safe-area-inset-top)) + 56px);
+  transform: translateX(-50%);
+  margin: 0;
+  width: min(46ch, 86%);
+  text-align: center;
+  font-size: 14px;
+  color: #e6ecf7;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
 }

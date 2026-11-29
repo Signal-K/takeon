@@ -216,3 +216,81 @@ func VersionedSolarLandingJSON(version int, id string, seed int64, latitude, lon
 	b, err := json.Marshal(landing)
 	return string(b), err
 }
+
+// Flight wraps one space flight (takeon.Flight) for Swift and Kotlin hosts.
+type Flight struct{ f *takeon.Flight }
+
+// NewFlight starts a flight from a FlightConfig JSON object.
+func NewFlight(configJSON string) (*Flight, error) {
+	var cfg takeon.FlightConfig
+	if err := json.Unmarshal([]byte(configJSON), &cfg); err != nil {
+		return nil, err
+	}
+	f, err := takeon.NewFlight(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return &Flight{f}, nil
+}
+
+// RestoreFlight rebuilds a flight from a Snapshot blob.
+func RestoreFlight(b []byte) (*Flight, error) {
+	f, err := takeon.RestoreFlight(b)
+	if err != nil {
+		return nil, err
+	}
+	return &Flight{f}, nil
+}
+
+// Steer holds a nudge, each axis -1..1.
+func (f *Flight) Steer(x, y float64) { f.f.Steer(x, y) }
+
+// SetProgress reports the trip clock (0..1) to a host-paced flight.
+func (f *Flight) SetProgress(p float64) { f.f.SetProgress(p) }
+
+// Boost spends one boost charge.
+func (f *Flight) Boost() bool { return f.f.Boost() }
+
+// Mark records the orbit site under the craft.
+func (f *Flight) Mark() bool { return f.f.Mark() }
+
+// Step advances dt seconds and returns {"state":…, "events":[…]} as JSON.
+func (f *Flight) Step(dt float64) (string, error) {
+	frame, err := f.f.Step(dt)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(frame)
+	return string(b), err
+}
+
+// Snapshot returns an opaque versioned save blob.
+func (f *Flight) Snapshot() ([]byte, error) { return f.f.Snapshot() }
+
+// SteerToward holds the nudge for a finger at (tx, ty), each -1..1 from the
+// middle of the view, x right and y up. The same mapping every host uses.
+func (f *Flight) SteerToward(tx, ty float64) { f.f.SteerToward(tx, ty) }
+
+// SetCraftJSON sets the craft look (takeon.FlightCraftLook JSON) used by DrawJSON.
+func (f *Flight) SetCraftJSON(lookJSON string) error {
+	var look takeon.FlightCraftLook
+	if err := json.Unmarshal([]byte(lookJSON), &look); err != nil {
+		return err
+	}
+	return f.f.SetCraft(look)
+}
+
+// DrawJSON lays out the current moment as a takeon.FlightDraw: screen-space
+// shapes for a w x h view in points, painted in order. dt is the seconds since
+// the last draw and only eases the view (fades, shake). Call it after Step.
+func (f *Flight) DrawJSON(w, h, dt float64) (string, error) {
+	b, err := json.Marshal(f.f.Draw(w, h, dt))
+	return string(b), err
+}
+
+// HudJSON is the takeon.FlightHUD for the current moment: counts, meters and
+// the one-line prompt, identical on every host.
+func (f *Flight) HudJSON() (string, error) {
+	b, err := json.Marshal(f.f.HUD())
+	return string(b), err
+}

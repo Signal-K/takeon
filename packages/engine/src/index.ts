@@ -305,3 +305,43 @@ export {
 export * from './field/index.js';
 
 export { explorationRoverPart, type ExplorationRoverOptions } from './render/exploration-rover.js';
+
+export {
+  FlightSim,
+  type FlightPhase,
+  type FlightSite,
+  type FlightConfig,
+  type FlightObject,
+  type FlightEvent,
+  type FlightState,
+  type FlightDraw,
+  type FlightShape,
+  type FlightStop,
+  type FlightHUD,
+  flightHud,
+  flightTouchSteer,
+} from './flight/sim.js';
+export {
+  FLIGHT_LOOKS,
+  flightLookForBody,
+  bodyTexture,
+  BodyRaster,
+  type FlightBodyKind,
+  type FlightBodyLook,
+  type BodyTexture,
+  type BodyRasterOptions,
+} from './flight/look.js';
+export {
+  defaultCraftLook,
+  type CraftSection,
+  type FlightCraftLook,
+  type FlightCamera,
+} from './flight/craft.js';
+export { FlightView, CORRIDOR, CRAFT_DEPTH, type FlightViewOptions } from './flight/view.js';
+export {
+  flightSnapshot,
+  createFlightScene,
+  type FlightSnapshot,
+  type FlightSceneOptions,
+  type FlightSceneHandle,
+} from './flight/scene.js';
