@@ -10,7 +10,6 @@ import (
 
 // NASA/JPL planetary image textures and the NASA PDS MOLA MEGDR topography.
 // See docs/solar-biomes.md for provenance and limitations.
-//
 type ObservedSurfaceSample struct {
 	Red             float64  `json:"red"`
 	Green           float64  `json:"green"`
@@ -19,31 +18,35 @@ type ObservedSurfaceSample struct {
 }
 
 var observedIDs = map[string]bool{"earth": true, "mercury": true, "mars": true, "venus": true, "jupiter": true, "saturn": true, "neptune": true}
-var planetaryOnce sync.Once
-var planetaryImages map[string]image.Image
-var planetaryErr error
+var planetaryMu sync.Mutex
+var planetaryImages = make(map[string]image.Image)
 
-func loadPlanetary() {
-	planetaryImages = make(map[string]image.Image)
-	for id := range observedIDs {
-		b, err := planetaryFiles.ReadFile("data/planetary/" + id + ".jpg")
+func loadPlanetary(id string) (image.Image, image.Image, error) {
+	planetaryMu.Lock()
+	defer planetaryMu.Unlock()
+	names := []string{id}
+	if id == "mars" {
+		names = append(names, "mars_height")
+	}
+	for _, name := range names {
+		if planetaryImages[name] != nil {
+			continue
+		}
+		file := name + ".jpg"
+		if name == "mars_height" {
+			file = "mars_mola.png"
+		}
+		b, err := planetaryFiles.ReadFile("data/planetary/" + file)
 		if err != nil {
-			planetaryErr = err
-			return
+			return nil, nil, err
 		}
 		im, _, err := image.Decode(bytes.NewReader(b))
 		if err != nil {
-			planetaryErr = err
-			return
+			return nil, nil, err
 		}
-		planetaryImages[id] = im
+		planetaryImages[name] = im
 	}
-	b, err := planetaryFiles.ReadFile("data/planetary/mars_mola.png")
-	if err != nil {
-		planetaryErr = err
-		return
-	}
-	planetaryImages["mars_height"], _, planetaryErr = image.Decode(bytes.NewReader(b))
+	return planetaryImages[id], planetaryImages["mars_height"], nil
 }
 
 // SampleObservedSurface returns observed imagery, and elevation where available.
@@ -56,14 +59,14 @@ func SampleObservedSurface(id string, lat, lon float64) (ObservedSurfaceSample, 
 	if math.IsNaN(lat) || math.IsInf(lat, 0) || lat < -90 || lat > 90 || math.IsNaN(lon) || math.IsInf(lon, 0) || lon < -180 || lon > 180 {
 		return ObservedSurfaceSample{}, fmt.Errorf("takeon: invalid latitude or longitude")
 	}
-	planetaryOnce.Do(loadPlanetary)
-	if planetaryErr != nil {
-		return ObservedSurfaceSample{}, planetaryErr
+	im, height, err := loadPlanetary(id)
+	if err != nil {
+		return ObservedSurfaceSample{}, err
 	}
-	r, g, b := lunarPixel(planetaryImages[id], lat, lon)
+	r, g, b := lunarPixel(im, lat, lon)
 	s := ObservedSurfaceSample{Red: r, Green: g, Blue: b}
 	if id == "mars" {
-		v, _, _ := lunarPixel(planetaryImages["mars_height"], lat, lon)
+		v, _, _ := lunarPixel(height, lat, lon)
 		meters := v*65535 - 32768
 		s.ElevationMeters = &meters
 	}

@@ -17,6 +17,7 @@ func main() {
 		}
 		return session.Call(args[0].String())
 	})
+	installAssets()
 	js.Global().Set("takeonCore", call)
 	select {}
 }

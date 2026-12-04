@@ -1,4 +1,4 @@
-//go:build !engine_minimal
+//go:build !engine_minimal && !solar_modular
 
 package takeon
 
