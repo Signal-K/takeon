@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build takeon runtime artifacts into go/dist. Usage: build.sh [ios|android|wasm|solar|test|all]
+# Build takeon runtime artifacts into go/dist. Usage: build.sh [ios|ios-solar|android|wasm|solar|test|all]
 # Needs: go, gomobile (go install golang.org/x/mobile/cmd/gomobile@latest; gomobile init),
 # Xcode (ios), ANDROID_HOME + NDK + JDK (android).
 set -euo pipefail
@@ -25,9 +25,12 @@ t_wasm() {
 t_ios()     { rm -rf "$OUT/Takeon.xcframework" "$OUT/Takeon.xcframework.zip"
               go tool gomobile bind -ldflags="-s -w $CORE_LDFLAGS" -trimpath -target "${TAKEON_IOS_TARGETS:-ios/arm64,iossimulator/arm64,macos/arm64}" -o "$OUT/Takeon.xcframework" ./mobile
               (cd "$OUT" && ditto -c -k --keepParent Takeon.xcframework Takeon.xcframework.zip && shasum -a 256 Takeon.xcframework.zip); }
+t_ios_solar() { rm -rf "$OUT/TakeonSolar.xcframework" "$OUT/TakeonSolar.xcframework.zip"
+                go tool gomobile bind -tags engine_minimal -ldflags="-s -w $CORE_LDFLAGS" -trimpath -target "${TAKEON_IOS_TARGETS:-ios/arm64,iossimulator/arm64,macos/arm64}" -o "$OUT/TakeonSolar.xcframework" ./mobile/solar
+                (cd "$OUT" && ditto -c -k --keepParent TakeonSolar.xcframework TakeonSolar.xcframework.zip && shasum -a 256 TakeonSolar.xcframework.zip); }
 t_android() { go tool gomobile bind -ldflags="$CORE_LDFLAGS" -target android -androidapi 24 -javapkg "$JAVAPKG" -o "$OUT/takeon.aar" ./mobile; }
 case "$what" in
-  test) t_test;; wasm) t_wasm;; solar) t_solar;; ios) t_ios;; android) t_android;;
-  all) t_test; t_wasm; t_solar; t_ios; t_android;;
-  *) echo "usage: $0 [test|wasm|ios|android|all]"; exit 2;;
+  test) t_test;; wasm) t_wasm;; solar) t_solar;; ios) t_ios;; ios-solar) t_ios_solar;; android) t_android;;
+  all) t_test; t_wasm; t_solar; t_ios; t_ios_solar; t_android;;
+  *) echo "usage: $0 [test|wasm|solar|ios|ios-solar|android|all]"; exit 2;;
 esac
