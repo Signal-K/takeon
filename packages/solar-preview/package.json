@@ -1,0 +1,30 @@
+{
+  "name": "@takeon/solar-preview",
+  "version": "0.1.0",
+  "description": "Compact Go/WASM runtime for Takeon procedural solar previews.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./solar.wasm": "./dist/solar.wasm",
+    "./wasm_exec": "./dist/wasm_exec.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Signal-K/takeon.git",
+    "directory": "packages/solar-preview"
+  }
+}

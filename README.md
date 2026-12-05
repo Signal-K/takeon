@@ -53,7 +53,27 @@ npm install @takeon/engine        # the whole game as a library
 npm install @takeon/pixi          # + the PixiJS mount adapter
 npm install @takeon/ui            # + the React HUD (overridable component registry)
 npm install @takeon/editor        # + the world editor component
+npm install @takeon/solar-preview # Go/WASM solar maps and landing samples only
 ```
+
+`@takeon/solar-preview` is a separate package for map and landing consumers
+that need deterministic solar samples but not rover simulation, rendering,
+planetary imagery, or the editor. Load it without importing the engine:
+
+```ts
+import { loadSolarRuntime } from '@takeon/solar-preview';
+
+const solar = await loadSolarRuntime();
+const response = JSON.parse(solar(JSON.stringify({
+  op: 'solarOrbit',
+  solar: { id: 'mars', seed: 42, latitude: 0, longitude: 0, step: 1.5, width: 119, height: 119 },
+})));
+```
+
+For browser bundlers, copy the package's `dist/solar.wasm` and
+`dist/wasm_exec.js` into the app's public files and pass their URLs to
+`loadSolarRuntime`. The default URLs resolve beside the module in Node and
+unbundled ESM hosts.
 
 Releases are tag-driven: bump the package versions (lockstep), add a
 `CHANGELOG.md` entry, and push a `v*` tag — CI builds, tests, and publishes

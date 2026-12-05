@@ -5,6 +5,7 @@
   "description": "TakeOn \u2014 modular isometric voxel rover game for the Star Sailors ecosystem. Standalone or embeddable (PixiJS/Landnam).",
   "workspaces": [
     "packages/engine",
+    "packages/solar-preview",
     "packages/pixi-adapter",
     "packages/ui",
     "packages/editor",
@@ -12,7 +13,7 @@
     "apps/atlas"
   ],
   "scripts": {
-    "build": "npm run build -w @takeon/engine && npm run build -w @takeon/pixi && npm run build -w @takeon/ui && npm run build -w @takeon/editor && npm run build -w takeon-web",
+    "build": "npm run build -w @takeon/solar-preview && npm run build -w @takeon/engine && npm run build -w @takeon/pixi && npm run build -w @takeon/ui && npm run build -w @takeon/editor && npm run build -w takeon-web",
     "test": "npm run test -w @takeon/engine && npm run test -w @takeon/ui",
     "dev": "npm run dev -w takeon-web",
     "editor": "npm run dev -w takeon-web",
