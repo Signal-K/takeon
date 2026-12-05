@@ -30,7 +30,17 @@ export function loadSolarRuntime(options: SolarRuntimeOptions = {}): Promise<Sol
     loading = (async () => {
       const globals = globalThis as SolarGlobals;
       const shim = options.wasmExecURL ?? new URL('./wasm_exec.js', import.meta.url);
-      await import(/* @vite-ignore */ String(shim));
+      if (typeof document !== 'undefined') {
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = String(shim);
+          script.onload = () => resolve();
+          script.onerror = () => { script.remove(); reject(new Error('takeon-solar: WASM shim failed to load')); };
+          document.head.appendChild(script);
+        });
+      } else {
+        await import(/* @vite-ignore webpackIgnore: true */ String(shim));
+      }
       if (!globals.Go) throw new Error('takeon-solar: WASM shim did not install Go');
       const go = new globals.Go();
       const bytes = options.wasmBytes ?? await (async () => {
