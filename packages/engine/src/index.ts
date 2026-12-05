@@ -270,7 +270,6 @@ export {
 } from './survey/scene.js';
 
 export {
-  FlightSim,
   type FlightPhase,
   type FlightSite,
   type FlightConfig,
@@ -281,9 +280,8 @@ export {
   type FlightShape,
   type FlightStop,
   type FlightHUD,
-  flightHud,
-  flightTouchSteer,
 } from './flight/sim.js';
+export { FlightSim, flightHud, flightTouchSteer } from './flight/legacy.js';
 export {
   FLIGHT_LOOKS,
   flightLookForBody,
@@ -302,9 +300,8 @@ export {
 } from './flight/craft.js';
 export { FlightView, CORRIDOR, CRAFT_DEPTH, type FlightViewOptions } from './flight/view.js';
 export {
-  flightSnapshot,
-  createFlightScene,
   type FlightSnapshot,
   type FlightSceneOptions,
   type FlightSceneHandle,
 } from './flight/scene.js';
+export { flightSnapshot, createFlightScene } from './flight/legacy.js';

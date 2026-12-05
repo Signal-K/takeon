@@ -6,16 +6,34 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./flight": {
+      "types": "./dist/flight/index.d.ts",
+      "import": "./dist/flight/index.js"
+    },
+    "./map": {
+      "types": "./dist/map/index.d.ts",
+      "import": "./dist/map/index.js"
+    },
     "./go": {
       "types": "./dist/go/index.d.ts",
       "import": "./dist/go/index.js"
     },
+    "./go/flight": {
+      "types": "./dist/go/flight.d.ts",
+      "import": "./dist/go/flight.js"
+    },
+    "./go/sync": {
+      "types": "./dist/go/sync.d.ts",
+      "import": "./dist/go/sync.js"
+    },
     "./go/takeon.wasm": "./dist/go/takeon.wasm",
+    "./go/flight.wasm": "./dist/go/flight.wasm",
     "./go/wasm_exec": "./dist/go/wasm_exec.js"
   },
   "files": [

@@ -85,11 +85,20 @@ failures are retryable. Seeds are reduced to uint32. `step` takes finite 0–60
 second deltas. Structured commands such as build/craft use `command(kind, text)`;
 integer orders remain available for movement and existing mobile callers.
 
-`coreCapabilities()` (default entry), `core.capabilities` (async entry), and
-mobile `CapabilitiesJSON()` report protocol version, supported operations and
+`coreCapabilities()` from `@takeon/engine/go/sync`, `core.capabilities` (async
+entry), and mobile `CapabilitiesJSON()` report protocol version, supported operations and
 `sourceHash`. The build script embeds the same deterministic digest of canonical
 runtime source/content into WASM, xcframework and AAR builds. The package smoke
 check compares the default and async entries' digests.
+
+Flight-only web hosts can import `@takeon/engine/flight` and call
+`createFlightSceneAsync`. That initializes the Go bridge through
+`@takeon/engine/go` and fetches the paired `.wasm` file as a separate asset,
+instead of embedding its base64 payload in the flight JavaScript chunk. Browser
+bundlers should copy `dist/go/flight.wasm` and `dist/go/wasm_exec.js` to their
+static files and pass `wasmURL` and `wasmExecURL` to the async scene loader.
+Hosts using `FlightSim` or `createFlightScene` directly must initialize the Go
+bridge first. The compatible root entry keeps its existing synchronous bridge.
 
 ## Persistence and compatibility
 

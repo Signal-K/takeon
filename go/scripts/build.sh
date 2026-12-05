@@ -13,7 +13,9 @@ CORE_LDFLAGS="-X github.com/Signal-K/takeon-go.CoreSourceHash=$CORE_HASH"
 
 t_test()    { go test ./... ; GOOS=js GOARCH=wasm go vet ./... ; }
 t_wasm() {
-  GOOS=js GOARCH=wasm go build -buildvcs=false -ldflags "$CORE_LDFLAGS" -trimpath -o "$OUT/takeon.wasm" ./cmd/wasm
+  local wasm_ldflags="-s -w $CORE_LDFLAGS"
+  GOOS=js GOARCH=wasm go build -buildvcs=false -ldflags "$wasm_ldflags" -trimpath -o "$OUT/takeon.wasm" ./cmd/wasm
+  GOOS=js GOARCH=wasm go build -buildvcs=false -ldflags "$wasm_ldflags" -trimpath -o "$OUT/flight.wasm" ./cmd/flightwasm
   local shim="$(go env GOROOT)/lib/wasm/wasm_exec.js"
   if [ ! -f "$shim" ]; then shim="$(go env GOROOT)/misc/wasm/wasm_exec.js"; fi
   cp "$shim" "$OUT/wasm_exec.js"

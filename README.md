@@ -55,6 +55,43 @@ npm install @takeon/ui            # + the React HUD (overridable component regis
 npm install @takeon/editor        # + the world editor component
 ```
 
+The root `@takeon/engine` entry remains the compatible all-in-one API. A host
+that needs planetary globes only can import the lightweight map surface, which
+does not load the simulation runtime:
+
+```ts
+import { getBody, flightLookForBody, bodyTexture } from '@takeon/engine/map';
+
+const earth = getBody('earth');
+if (earth) {
+  const texture = bodyTexture(flightLookForBody(earth), 256, 128);
+}
+```
+
+A host that needs the map/flight scene can import the flight surface and load
+its paired Go WASM as a separate asset:
+
+```ts
+import { createFlightSceneAsync } from '@takeon/engine/flight';
+
+const flight = await createFlightSceneAsync({ canvas, config, destination });
+```
+
+For browser bundlers, copy `dist/go/flight.wasm` and `dist/go/wasm_exec.js` to
+the app's static files and pass their URLs as the second argument when needed:
+
+```ts
+const flight = await createFlightSceneAsync(
+  { canvas, config, destination },
+  { wasmURL: '/takeon/flight.wasm', wasmExecURL: '/takeon/wasm_exec.js' },
+);
+```
+
+Go bridge helpers are opt-in: `@takeon/engine/go` loads the Go runtime
+asynchronously, while `@takeon/engine/go/sync` exposes the legacy synchronous
+capabilities helper. The flight-only JavaScript chunk no longer embeds the Go
+binary; the browser fetches the smaller `dist/go/flight.wasm` when the scene is created.
+
 Releases are tag-driven: bump the package versions (lockstep), add a
 `CHANGELOG.md` entry, and push a `v*` tag — CI builds, tests, and publishes
 anything not already on the registry. The repo needs an `NPM_TOKEN` secret

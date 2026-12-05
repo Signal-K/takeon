@@ -1,4 +1,4 @@
-import { coreCall } from '../go/sync.js';
+import { flightCoreCall } from '../go/flight-call.js';
 import type { FlightCraftLook as FlightCraftLookData } from './craft.js';
 
 /**
@@ -148,12 +148,12 @@ export interface FlightHUD {
 
 /** HUD reading of a state you already hold (pure, Go-worded). */
 export function flightHud(state: FlightState, sites = 0): FlightHUD {
-  return coreCall<FlightHUD>('flight', { kind: 'hudOf', state, sites });
+  return flightCoreCall<FlightHUD>('flight', { kind: 'hudOf', state, sites });
 }
 
 /** The nudge for a finger at (tx, ty), each -1..1 from the middle of the view, x right and y up. */
 export function flightTouchSteer(state: FlightState, tx: number, ty: number): [number, number] {
-  return coreCall<[number, number]>('flight', { kind: 'touchOf', state, fx: tx, fy: ty });
+  return flightCoreCall<[number, number]>('flight', { kind: 'touchOf', state, fx: tx, fy: ty });
 }
 
 export class FlightSim {
@@ -169,14 +169,14 @@ export class FlightSim {
     if (!Number.isSafeInteger(config.seed)) throw new Error('takeon: flight seed must be a safe integer');
     this.config = { ...config, seed: config.seed >>> 0 };
     this.id = opts.resume
-      ? coreCall<number>('flight', { kind: 'restore', snapshot: opts.resume })
-      : coreCall<number>('flight', { kind: 'create', flight: this.config });
+      ? flightCoreCall<number>('flight', { kind: 'restore', snapshot: opts.resume })
+      : flightCoreCall<number>('flight', { kind: 'create', flight: this.config });
     this.current = this.call<FlightState>('state');
   }
 
   private call<T>(kind: string, args: Record<string, unknown> = {}): T {
     if (this.disposed) throw new Error('takeon: flight is disposed');
-    return coreCall<T>('flight', { ...args, kind, engineId: this.id });
+    return flightCoreCall<T>('flight', { ...args, kind, engineId: this.id });
   }
 
   /** The state after the last step. */

@@ -32,5 +32,5 @@ writeFileSync(
 );
 const out = new URL('../dist/go/', import.meta.url);
 mkdirSync(out, { recursive: true });
-for (const name of ['wasm_exec.js', 'takeon.wasm'])
+for (const name of ['wasm_exec.js', 'takeon.wasm', 'flight.wasm'])
   cpSync(new URL('../../../go/dist/' + name, import.meta.url), new URL(name, out));
