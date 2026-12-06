@@ -5,6 +5,7 @@
   "description": "TakeOn \u2014 modular isometric voxel rover game for the Star Sailors ecosystem. Standalone or embeddable (PixiJS/Landnam).",
   "workspaces": [
     "packages/engine",
+    "packages/base-scene",
     "packages/solar-preview",
     "packages/pixi-adapter",
     "packages/ui",
