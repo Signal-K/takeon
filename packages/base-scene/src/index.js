@@ -1,13 +1,13 @@
 const COLORS = {
   skyTop: '#a8d3e9', skyLow: '#d9e8ed', far: '#a7c1d4', hill: '#879fb4',
-  ground: '#8da664', ink: '#253b41',
+  ground: '#7f9a74', ink: '#253b41',
 }
 
 const PARTS = {
-  workshop: { w: 1.26, h: 1 },
-  control: { w: 1.35, h: 1 },
-  storage: { w: 1.63, h: 1 },
-  launchpad: { w: .756, h: 1 },
+  workshop: { w: 2.14, h: 1 },
+  control: { w: 2.28, h: 1 },
+  storage: { w: 1.52, h: 1 },
+  launchpad: { w: .875, h: 1 },
   comms: { w: .565, h: 1 },
   lab: { w: 1.3, h: 1 },
 }
@@ -25,7 +25,7 @@ export function layoutBaseFacilities(width, height, facilities = []) {
   const floor = height * (portrait ? .7 : .72)
   const pad = Math.max(16, width * .055)
   const gap = portrait ? Math.max(12, width * .035) : Math.max(16, width * .035)
-  const maxW = portrait ? width * .37 : Math.min(width * .2, 220)
+  const maxW = portrait ? width * .48 : Math.min(width * .30, 360)
   const rowCount = portrait ? 2 : 1
   const rows = []
   for (let i = 0; i < rowCount; i++) rows.push([])
@@ -55,27 +55,39 @@ function drawTerrain(ctx, w, h, seed) {
     const base = h * (.205 + layer * .045)
     const phase = hash(seed + 5, layer) * Math.PI * 2
     ctx.beginPath(); ctx.moveTo(0, h * (.37 + layer * .02))
-    for (let x = 0; x <= w + 4; x += 4) {
+    const step = Math.max(12, w * .035)
+    for (let x = 0; x <= w + step; x += step) {
       const t = x / Math.max(w, 1) * Math.PI * 3
       const broad = Math.sin(t + phase) * h * .027
-      const smaller = Math.sin(t * 2.3 + phase * .7) * h * .009
-      ctx.lineTo(x, base + broad + smaller)
+      const smaller = Math.sin(t * 1.8 + phase * .7) * h * .012
+      const brokenEdge = (hash(seed + 15 + layer, Math.floor(x / step)) - .5) * h * .012
+      ctx.lineTo(x, base + broad + smaller + brokenEdge)
     }
     ctx.lineTo(w, h * (.40 + layer * .008)); ctx.closePath()
     ctx.fillStyle = [COLORS.far, '#9bb3c6', COLORS.hill][layer]
     ctx.fill()
   }
-  const groundY = h * .69
   ctx.fillStyle = COLORS.ground; ctx.fillRect(0, h * .40, w, h * .60)
-  // A broken tree line and low-poly grass mounds give the base an Earth setting
-  // without baking a background image or filling the playable ground with roads.
-  for (let i = 0; i < Math.ceil(w / Math.max(24, w * .065)); i++) {
-    const stride = Math.max(24, w * .065)
-    const x = i * stride - stride * .4
-    const radius = h * (.008 + hash(seed + 40, i) * .006)
-    const y = h * (.40 + hash(seed + 41, i) * .012)
-    ctx.fillStyle = ['#769450', '#829d52', '#6f8b4b'][i % 3]
-    ctx.beginPath(); ctx.ellipse(x, y, radius * 1.55, radius, hash(seed, i) * .2, 0, Math.PI * 2); ctx.fill()
+  // Layered, irregular tree crowns form a proper distant horizon instead of
+  // the dotted hedge that made the facilities read like floating icons.
+  const stride = Math.max(20, w * .045)
+  for (let i = 0; i < Math.ceil(w / stride) + 2; i++) {
+    const x = i * stride - stride * .5
+    const crownW = stride * (.72 + hash(seed + 40, i) * .72)
+    const crownH = h * (.012 + hash(seed + 41, i) * .016)
+    const y = h * (.405 + hash(seed + 42, i) * .012)
+    const colors = ['#62835e', '#718f63', '#789566', '#66865d']
+    ctx.fillStyle = colors[i % colors.length]
+    ctx.beginPath()
+    ctx.moveTo(x - crownW * .62, y + crownH * .48)
+    ctx.lineTo(x - crownW * .55, y - crownH * .08)
+    ctx.lineTo(x - crownW * .25, y - crownH * .22)
+    ctx.lineTo(x - crownW * .12, y - crownH * .76)
+    ctx.lineTo(x + crownW * .14, y - crownH * .52)
+    ctx.lineTo(x + crownW * .34, y - crownH)
+    ctx.lineTo(x + crownW * .55, y - crownH * .34)
+    ctx.lineTo(x + crownW * .66, y + crownH * .48)
+    ctx.closePath(); ctx.fill()
   }
   // Wide, subdued faceted patches keep the field readable at mobile scale.
   for (let i = 0; i < 10; i++) {
@@ -95,6 +107,16 @@ function drawTerrain(ctx, w, h, seed) {
       else ctx.lineTo(px, py)
     }
     ctx.closePath(); ctx.fill()
+  }
+  // Sparse grass marks make the open field read as terrain while leaving the
+  // construction area clear enough for facilities and future build pieces.
+  ctx.lineWidth = Math.max(1, w * .0015)
+  for (let i = 0; i < Math.floor(w / 45); i++) {
+    const x = hash(seed + 90, i) * w
+    const y = h * (.72 + hash(seed + 91, i) * .24)
+    const size = h * (.006 + hash(seed + 92, i) * .007)
+    ctx.strokeStyle = i % 2 ? 'rgba(70, 105, 69, .34)' : 'rgba(193, 205, 152, .40)'
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - size * .25, y - size); ctx.moveTo(x, y); ctx.lineTo(x + size * .55, y - size * .75); ctx.stroke()
   }
 }
 
@@ -122,12 +144,22 @@ export function drawBaseScene(ctx, width, height, options = {}) {
     const key = item.type === 'workshop' ? 'workshop' : item.type === 'control' ? 'control' : item.type === 'storage' ? 'storage' : item.type === 'launchpad' ? 'gantry' : item.type
     drawAsset(ctx, options.assets?.[key], item)
     if (item.type === 'control' && options.assets?.dish) {
-      drawAsset(ctx, options.assets.dish, { x: item.x + item.width * .56, y: item.y - item.height * .32, width: item.width * .34, height: item.height * .52 })
+      drawAsset(ctx, options.assets.dish, {
+        x: item.x + item.width * .69,
+        y: item.y - item.height * .45,
+        width: item.width * .30,
+        height: item.height * .55,
+      })
     }
   })
   if (options.rocketOnPad) {
     const pad = layout.find(item => item.id === 'launchpad')
-    drawAsset(ctx, options.assets?.rocket, pad ?? { x: 0, y: 0, width: 0, height: 0 })
+    if (pad) drawAsset(ctx, options.assets?.rocket, {
+      x: pad.x + pad.width * .35,
+      y: pad.y + pad.height * .06,
+      width: pad.width * .30,
+      height: pad.height * .91,
+    })
   }
   ctx.restore()
   return layout
