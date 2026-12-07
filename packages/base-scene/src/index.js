@@ -3,14 +3,38 @@ const COLORS = {
   ground: '#7f9a74', ink: '#253b41',
 }
 
-const PARTS = {
-  workshop: { w: 2.14, h: 1 },
-  control: { w: 2.28, h: 1 },
-  storage: { w: 1.52, h: 1 },
-  launchpad: { w: .875, h: 1 },
-  comms: { w: .565, h: 1 },
-  lab: { w: 1.3, h: 1 },
-}
+const DEFAULT_SEED = 12612
+const TERRAIN_TILE_SIZE = 4
+const WORLD_GRID_SIZE = 10
+const TERRAIN_BOUNDS = Object.freeze({ minX: -112, maxX: 112, minZ: -72, maxZ: 72 })
+const VIEW_BOUNDS = Object.freeze({
+  landscape: Object.freeze({ minX: -58, maxX: 58, minZ: -30, maxZ: 30 }),
+  portrait: Object.freeze({ minX: -52, maxX: 52, minZ: -10, maxZ: 10 }),
+})
+
+/** World coordinates are stable game data; pixel positions are camera output. One unit is an abstract scene unit. */
+export const BASE_WORLD_COORDINATES = Object.freeze({
+  launchpad: Object.freeze({ x: -45, z: 0 }),
+  workshop: Object.freeze({ x: -15, z: 0 }),
+  storage: Object.freeze({ x: 15, z: 0 }),
+  control: Object.freeze({ x: 45, z: 0 }),
+})
+
+export const BASE_WORLD_GRID = Object.freeze({ units: 'u', cellSize: WORLD_GRID_SIZE, terrainTileSize: TERRAIN_TILE_SIZE })
+
+const PARTS = Object.freeze({
+  // Fit the production v7 side-on sprites into the generated world. The X/Z
+  // anchors and world widths remain independent of their source image pixels.
+  workshop: { ratio: 68 / 55.165, worldWidth: 23 },
+  control: { ratio: 74 / 55.9, worldWidth: 23 },
+  storage: { ratio: 192 / 205, worldWidth: 16 },
+  launchpad: { ratio: 112 / 98.638, worldWidth: 20 },
+  comms: { ratio: .565, worldWidth: 5 },
+  lab: { ratio: 1.3, worldWidth: 20 },
+})
+
+function mix(a, b, t) { return a + (b - a) * t }
+function smooth(t) { return t * t * (3 - 2 * t) }
 
 function hash(seed, n) {
   let x = (seed ^ Math.imul(n + 1, 0x45d9f3b)) | 0
@@ -19,139 +43,342 @@ function hash(seed, n) {
   return ((x ^ (x >>> 16)) >>> 0) / 4294967296
 }
 
-/** Arrange authored facilities in a responsive, readable line or two-row portrait composition. */
-export function layoutBaseFacilities(width, height, facilities = []) {
+function hash2(seed, x, z) {
+  let value = (seed ^ Math.imul(x | 0, 0x9e3779b1) ^ Math.imul(z | 0, 0x85ebca6b)) | 0
+  value = Math.imul(value ^ (value >>> 16), 0x7feb352d)
+  value = Math.imul(value ^ (value >>> 15), 0x846ca68b)
+  return ((value ^ (value >>> 16)) >>> 0) / 4294967296
+}
+
+/** Smooth deterministic value noise sampled only from world-space lattice coordinates. */
+function noise2(x, z, seed) {
+  const ix = Math.floor(x)
+  const iz = Math.floor(z)
+  const fx = smooth(x - ix)
+  const fz = smooth(z - iz)
+  const a = mix(hash2(seed, ix, iz), hash2(seed, ix + 1, iz), fx)
+  const b = mix(hash2(seed, ix, iz + 1), hash2(seed, ix + 1, iz + 1), fx)
+  return mix(a, b, fz)
+}
+
+export function sampleBaseTerrain(x, z, seed = DEFAULT_SEED) {
+  const broad = noise2(x * .035, z * .035, seed + 101) * 2 - 1
+  const detail = noise2(x * .12, z * .12, seed + 211) * 2 - 1
+  return broad * 2.1 + detail * .45
+}
+
+function stableIdHash(text) {
+  let value = 2166136261
+  for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 16777619)
+  return value >>> 0
+}
+
+function getFacilityWorldPosition(facility) {
+  if (Number.isFinite(facility.worldX) && Number.isFinite(facility.worldZ)) {
+    return { x: facility.worldX, z: facility.worldZ }
+  }
+  if (Number.isFinite(facility.world?.x) && Number.isFinite(facility.world?.z)) {
+    return { x: facility.world.x, z: facility.world.z }
+  }
+  const anchor = BASE_WORLD_COORDINATES[facility.id] ?? BASE_WORLD_COORDINATES[facility.type]
+  if (anchor) return { x: anchor.x, z: anchor.z }
+  const key = stableIdHash(facility.id || facility.type || 'facility')
+  const column = key % 11
+  const row = Math.floor(key / 11) % 5
+  return { x: (column - 5) * WORLD_GRID_SIZE, z: (row - 2) * WORLD_GRID_SIZE }
+}
+
+function projectPlane(camera, x, z) {
+  return {
+    x: x * camera.cosYaw - z * camera.sinYaw,
+    y: (x * camera.sinYaw + z * camera.cosYaw) * camera.verticalScale,
+  }
+}
+
+function createCamera(width, height) {
   const portrait = width < height * .78
-  const floor = height * (portrait ? .7 : .72)
-  const pad = Math.max(16, width * .055)
-  const gap = portrait ? Math.max(12, width * .035) : Math.max(16, width * .035)
-  const maxW = portrait ? width * .48 : Math.min(width * .30, 360)
-  const rowCount = portrait ? 2 : 1
-  const rows = []
-  for (let i = 0; i < rowCount; i++) rows.push([])
-  facilities.forEach((facility, i) => rows[i % rowCount].push({ facility, index: i }))
+  const bounds = portrait ? VIEW_BOUNDS.portrait : VIEW_BOUNDS.landscape
+  // Keep the shared facility row side-on on tall screens. Rotating the plane
+  // made each fixed X anchor appear at a different height over the legacy
+  // runway art; world X/Z values remain identical in either camera.
+  const yaw = 0
+  const verticalScale = portrait ? 1 : .66
+  const camera = { portrait, bounds, yaw, cosYaw: Math.cos(yaw), sinYaw: Math.sin(yaw), verticalScale }
+  const corners = [
+    projectPlane(camera, bounds.minX, bounds.minZ), projectPlane(camera, bounds.minX, bounds.maxZ),
+    projectPlane(camera, bounds.maxX, bounds.minZ), projectPlane(camera, bounds.maxX, bounds.maxZ),
+  ]
+  const minX = Math.min(...corners.map(point => point.x))
+  const maxX = Math.max(...corners.map(point => point.x))
+  const minY = Math.min(...corners.map(point => point.y))
+  const maxY = Math.max(...corners.map(point => point.y))
+  const scaleX = width * (portrait ? .9 : .86) / Math.max(1, maxX - minX)
+  const scaleY = height * (portrait ? .54 : .36) / Math.max(1, maxY - minY)
+  camera.scale = Math.min(scaleX, scaleY)
+  camera.centerX = width / 2 - (minX + maxX) * .5 * camera.scale
+  camera.centerY = height * .635 - (minY + maxY) * .5 * camera.scale
+  camera.screenBounds = { minX: 0, maxX: width, minY: height * .34, maxY: height }
+  camera.width = width
+  camera.height = height
+  camera.project = (x, z, elevation = 0) => {
+    const point = projectPlane(camera, x, z)
+    return { x: camera.centerX + point.x * camera.scale, y: camera.centerY + point.y * camera.scale - elevation * camera.scale }
+  }
+  return camera
+}
+
+/**
+ * Map persistent world coordinates into a viewport camera. The same facility
+ * always has the same (X,Z); only its pixel projection changes with the camera.
+ */
+export function layoutBaseFacilities(width, height, facilities = [], options = {}) {
+  if (width <= 0 || height <= 0) return []
+  const seed = options.seed ?? DEFAULT_SEED
+  const camera = options.camera ?? createCamera(width, height)
   return facilities.map((facility, index) => {
     const part = PARTS[facility.type] ?? PARTS.workshop
-    const row = portrait ? index % 2 : 0
-    const col = portrait ? Math.floor(index / 2) : index
-    const rowItems = rows[row]
-    const cellW = Math.min(maxW, (width - pad * 2 - gap * Math.max(0, rowItems.length - 1)) / Math.max(1, rowItems.length))
-    const total = cellW * rowItems.length + gap * Math.max(0, rowItems.length - 1)
-    const left = (width - total) / 2
-    const itemW = cellW * (portrait ? .96 : .94)
-    const itemH = Math.min(height * .46, itemW * part.h / part.w)
-    const y = floor - itemH - (portrait ? row * height * .26 : 0)
-    return { id: facility.id, type: facility.type, level: Math.max(1, facility.level || 1), label: facility.label, x: left + col * (cellW + gap) + (cellW - itemW) / 2, y, width: itemW, height: itemH, index }
+    const world = getFacilityWorldPosition(facility)
+    const widthPx = part.worldWidth * camera.scale
+    const heightPx = widthPx / part.ratio
+    const base = camera.project(world.x, world.z, sampleBaseTerrain(world.x, world.z, seed))
+    return {
+      ...facility,
+      worldX: world.x,
+      worldZ: world.z,
+      x: base.x - widthPx / 2,
+      y: base.y - heightPx,
+      width: widthPx,
+      height: heightPx,
+      index,
+    }
   })
 }
 
-function drawTerrain(ctx, w, h, seed) {
-  const horizon = h * .42
+function drawSkyAndHills(ctx, width, height, seed) {
+  const horizon = height * .405
   const sky = ctx.createLinearGradient(0, 0, 0, horizon)
-  sky.addColorStop(0, COLORS.skyTop); sky.addColorStop(1, COLORS.skyLow)
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, horizon + 1)
-  // Layered, procedural mountain silhouettes echo the supplied landscape reference.
+  sky.addColorStop(0, COLORS.skyTop)
+  sky.addColorStop(1, COLORS.skyLow)
+  ctx.fillStyle = sky
+  ctx.fillRect(0, 0, width, height)
+
   for (let layer = 0; layer < 3; layer++) {
-    const base = h * (.205 + layer * .045)
+    const base = height * (.21 + layer * .045)
     const phase = hash(seed + 5, layer) * Math.PI * 2
-    ctx.beginPath(); ctx.moveTo(0, h * (.37 + layer * .02))
-    const step = Math.max(12, w * .035)
-    for (let x = 0; x <= w + step; x += step) {
-      const t = x / Math.max(w, 1) * Math.PI * 3
-      const broad = Math.sin(t + phase) * h * .027
-      const smaller = Math.sin(t * 1.8 + phase * .7) * h * .012
-      const brokenEdge = (hash(seed + 15 + layer, Math.floor(x / step)) - .5) * h * .012
-      ctx.lineTo(x, base + broad + smaller + brokenEdge)
+    const step = Math.max(18, width * .035)
+    ctx.beginPath()
+    ctx.moveTo(0, height * (.37 + layer * .018))
+    for (let x = 0; x <= width + step; x += step) {
+      const t = x / Math.max(width, 1) * Math.PI * 3
+      const broad = Math.sin(t + phase) * height * .027
+      const smaller = Math.sin(t * 1.8 + phase * .7) * height * .012
+      const edge = (hash(seed + 15 + layer, Math.floor(x / step)) - .5) * height * .012
+      ctx.lineTo(x, base + broad + smaller + edge)
     }
-    ctx.lineTo(w, h * (.40 + layer * .008)); ctx.closePath()
+    ctx.lineTo(width, height * (.40 + layer * .008))
+    ctx.closePath()
     ctx.fillStyle = [COLORS.far, '#9bb3c6', COLORS.hill][layer]
     ctx.fill()
   }
-  ctx.fillStyle = COLORS.ground; ctx.fillRect(0, h * .40, w, h * .60)
-  // Layered, irregular tree crowns form a proper distant horizon instead of
-  // the dotted hedge that made the facilities read like floating icons.
-  const stride = Math.max(20, w * .045)
-  for (let i = 0; i < Math.ceil(w / stride) + 2; i++) {
-    const x = i * stride - stride * .5
-    const crownW = stride * (.72 + hash(seed + 40, i) * .72)
-    const crownH = h * (.012 + hash(seed + 41, i) * .016)
-    const y = h * (.405 + hash(seed + 42, i) * .012)
-    const colors = ['#62835e', '#718f63', '#789566', '#66865d']
-    ctx.fillStyle = colors[i % colors.length]
+  // Varied low-poly crowns give the generated field a consistent distant
+  // horizon. This backdrop is camera-facing; buildable terrain remains in X/Z.
+  const treeStride = Math.max(14, width * .024)
+  for (let i = 0; i <= Math.ceil(width / treeStride); i++) {
+    const x = i * treeStride
+    const crownWidth = treeStride * (.65 + hash(seed + 701, i) * .9)
+    const crownHeight = height * (.014 + hash(seed + 702, i) * .023)
+    const baseY = horizon + height * (.004 + hash(seed + 703, i) * .018)
     ctx.beginPath()
-    ctx.moveTo(x - crownW * .62, y + crownH * .48)
-    ctx.lineTo(x - crownW * .55, y - crownH * .08)
-    ctx.lineTo(x - crownW * .25, y - crownH * .22)
-    ctx.lineTo(x - crownW * .12, y - crownH * .76)
-    ctx.lineTo(x + crownW * .14, y - crownH * .52)
-    ctx.lineTo(x + crownW * .34, y - crownH)
-    ctx.lineTo(x + crownW * .55, y - crownH * .34)
-    ctx.lineTo(x + crownW * .66, y + crownH * .48)
-    ctx.closePath(); ctx.fill()
+    ctx.moveTo(x - crownWidth * .6, baseY)
+    ctx.lineTo(x - crownWidth * .48, baseY - crownHeight * .35)
+    ctx.lineTo(x - crownWidth * .28, baseY - crownHeight * .28)
+    ctx.lineTo(x - crownWidth * .12, baseY - crownHeight)
+    ctx.lineTo(x + crownWidth * .08, baseY - crownHeight * .62)
+    ctx.lineTo(x + crownWidth * .32, baseY - crownHeight * .84)
+    ctx.lineTo(x + crownWidth * .52, baseY - crownHeight * .22)
+    ctx.lineTo(x + crownWidth * .62, baseY)
+    ctx.closePath()
+    ctx.fillStyle = ['#66875e', '#718f63', '#789567', '#6a895e'][i % 4]
+    ctx.fill()
   }
-  // Wide, subdued faceted patches keep the field readable at mobile scale.
-  for (let i = 0; i < 10; i++) {
-    const x = hash(seed + 70, i) * w
-    const y = h * (.68 + hash(seed + 71, i) * .29)
-    const rx = w * (.045 + hash(seed + 72, i) * .085)
-    const ry = h * (.014 + hash(seed + 73, i) * .025)
-    ctx.fillStyle = i % 2 ? 'rgba(111, 143, 74, .18)' : 'rgba(182, 197, 128, .16)'
-    ctx.beginPath()
-    const vertices = 7
-    for (let point = 0; point < vertices; point++) {
-      const angle = point / vertices * Math.PI * 2
-      const jitter = .7 + hash(seed + 74 + i, point) * .6
-      const px = x + Math.cos(angle) * rx * jitter
-      const py = y + Math.sin(angle) * ry * jitter
-      if (point === 0) ctx.moveTo(px, py)
-      else ctx.lineTo(px, py)
+  ctx.fillStyle = COLORS.ground
+  ctx.fillRect(0, horizon, width, height - horizon)
+  return horizon
+}
+
+function fillTriangle(ctx, a, b, c, color) {
+  ctx.beginPath()
+  ctx.moveTo(a.x, a.y)
+  ctx.lineTo(b.x, b.y)
+  ctx.lineTo(c.x, c.y)
+  ctx.closePath()
+  ctx.fillStyle = color
+  ctx.fill()
+}
+
+function terrainColor(value) {
+  const low = [116, 141, 106]
+  const high = [135, 158, 121]
+  const channels = low.map((channel, index) => Math.round(mix(channel, high[index], value)))
+  return `rgb(${channels[0]} ${channels[1]} ${channels[2]})`
+}
+
+/** The base field is a seedable low-poly mesh sampled on a fixed world grid. */
+function drawWorldTerrain(ctx, camera, seed) {
+  const { minX, maxX, minZ, maxZ } = TERRAIN_BOUNDS
+  const size = TERRAIN_TILE_SIZE
+  const cells = []
+  for (let x = minX; x < maxX; x += size) {
+    for (let z = minZ; z < maxZ; z += size) cells.push({ x, z })
+  }
+  for (const { x, z } of cells) {
+    const p00 = camera.project(x, z, sampleBaseTerrain(x, z, seed))
+    const p10 = camera.project(x + size, z, sampleBaseTerrain(x + size, z, seed))
+    const p11 = camera.project(x + size, z + size, sampleBaseTerrain(x + size, z + size, seed))
+    const p01 = camera.project(x, z + size, sampleBaseTerrain(x, z + size, seed))
+    const variation = noise2((x + size / 2) * .034, (z + size / 2) * .034, seed + 311)
+    const shade = terrainColor(variation)
+    fillTriangle(ctx, p00, p10, p11, shade)
+    fillTriangle(ctx, p00, p11, p01, shade)
+  }
+
+  // World-anchored grass tufts are deterministic and sparse; they do not move
+  // when the viewport changes and do not require any downloaded texture.
+  ctx.lineWidth = Math.max(1, camera.scale * .11)
+  for (let x = minX; x < maxX; x += 12) {
+    for (let z = minZ; z < maxZ; z += 12) {
+      if (hash2(seed + 509, x, z) < .67) continue
+      const px = x + hash2(seed + 510, x, z) * 8
+      const pz = z + hash2(seed + 511, x, z) * 8
+      const point = camera.project(px, pz, sampleBaseTerrain(px, pz, seed))
+      const blade = camera.scale * (1.0 + hash2(seed + 512, x, z) * .8)
+      ctx.strokeStyle = hash2(seed + 513, x, z) > .5 ? 'rgba(64, 99, 65, .36)' : 'rgba(199, 210, 164, .38)'
+      ctx.beginPath()
+      ctx.moveTo(point.x, point.y)
+      ctx.lineTo(point.x - blade * .25, point.y - blade)
+      ctx.moveTo(point.x, point.y)
+      ctx.lineTo(point.x + blade * .45, point.y - blade * .8)
+      ctx.stroke()
     }
-    ctx.closePath(); ctx.fill()
-  }
-  // Sparse grass marks make the open field read as terrain while leaving the
-  // construction area clear enough for facilities and future build pieces.
-  ctx.lineWidth = Math.max(1, w * .0015)
-  for (let i = 0; i < Math.floor(w / 45); i++) {
-    const x = hash(seed + 90, i) * w
-    const y = h * (.72 + hash(seed + 91, i) * .24)
-    const size = h * (.006 + hash(seed + 92, i) * .007)
-    ctx.strokeStyle = i % 2 ? 'rgba(70, 105, 69, .34)' : 'rgba(193, 205, 152, .40)'
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - size * .25, y - size); ctx.moveTo(x, y); ctx.lineTo(x + size * .55, y - size * .75); ctx.stroke()
   }
 }
 
-/** Draw individually-authored transparent props. Each remains a separate scene object. */
+function drawGridLine(ctx, camera, from, to, seed) {
+  const steps = Math.max(2, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 5))
+  ctx.beginPath()
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps
+    const x = mix(from.x, to.x, t)
+    const z = mix(from.z, to.z, t)
+    const point = camera.project(x, z, sampleBaseTerrain(x, z, seed) + .08)
+    if (i === 0) ctx.moveTo(point.x, point.y)
+    else ctx.lineTo(point.x, point.y)
+  }
+  ctx.stroke()
+}
+
+function drawCoordinateDebug(ctx, camera, facilities, seed) {
+  const bounds = camera.bounds
+  const minX = Math.ceil(bounds.minX / WORLD_GRID_SIZE) * WORLD_GRID_SIZE
+  const maxX = Math.floor(bounds.maxX / WORLD_GRID_SIZE) * WORLD_GRID_SIZE
+  const minZ = Math.ceil(bounds.minZ / WORLD_GRID_SIZE) * WORLD_GRID_SIZE
+  const maxZ = Math.floor(bounds.maxZ / WORLD_GRID_SIZE) * WORLD_GRID_SIZE
+  ctx.save()
+  ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace'
+  ctx.textBaseline = 'middle'
+  ctx.beginPath()
+  ctx.rect(0, camera.horizon, camera.width, camera.height - camera.horizon)
+  ctx.clip()
+  for (let x = minX; x <= maxX; x += WORLD_GRID_SIZE) {
+    ctx.strokeStyle = x === 0 ? 'rgba(43, 246, 224, .9)' : (x % 20 === 0 ? 'rgba(37, 220, 210, .50)' : 'rgba(34, 188, 196, .24)')
+    ctx.lineWidth = x === 0 ? 2 : (x % 20 === 0 ? 1.25 : .8)
+    drawGridLine(ctx, camera, { x, z: minZ }, { x, z: maxZ }, seed)
+  }
+  for (let z = minZ; z <= maxZ; z += WORLD_GRID_SIZE) {
+    ctx.strokeStyle = z === 0 ? 'rgba(43, 246, 224, .9)' : (z % 20 === 0 ? 'rgba(37, 220, 210, .50)' : 'rgba(34, 188, 196, .24)')
+    ctx.lineWidth = z === 0 ? 2 : (z % 20 === 0 ? 1.25 : .8)
+    drawGridLine(ctx, camera, { x: minX, z }, { x: maxX, z }, seed)
+  }
+  ctx.restore()
+  ctx.save()
+  ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace'
+  ctx.textBaseline = 'middle'
+
+  for (const item of facilities) {
+    const point = camera.project(item.worldX, item.worldZ, sampleBaseTerrain(item.worldX, item.worldZ, seed) + .2)
+    ctx.strokeStyle = '#5cfff0'
+    ctx.lineWidth = 2
+    ctx.beginPath(); ctx.arc(point.x, point.y, 5, 0, Math.PI * 2); ctx.stroke()
+    const compactId = ({ 'surface-silo': 'silo', 'control-station': 'control' })[item.id] ?? item.id
+    const label = camera.portrait
+      ? `${compactId} X${item.worldX} Z${item.worldZ}`
+      : `${item.id}  X${item.worldX}  Z${item.worldZ}`
+    const width = ctx.measureText(label).width + 12
+    ctx.fillStyle = 'rgba(5, 26, 34, .9)'
+    const labelY = point.y - item.height - 22 - (camera.portrait ? item.index * 20 : 0)
+    ctx.fillRect(point.x - width / 2, labelY, width, 18)
+    ctx.fillStyle = '#c5fff8'
+    ctx.fillText(label, point.x - width / 2 + 6, labelY + 9)
+  }
+  ctx.fillStyle = 'rgba(5, 26, 34, .88)'
+  ctx.fillStyle = '#69fff0'
+  ctx.font = '800 11px ui-monospace, SFMono-Regular, Menlo, monospace'
+  const gridCaption = `WORLD GRID · ${WORLD_GRID_SIZE}u · X east / Z depth · seed ${seed}`
+  ctx.fillStyle = 'rgba(5, 26, 34, .88)'
+  ctx.fillRect(12, 72, ctx.measureText(gridCaption).width + 16, 24)
+  ctx.fillText(`WORLD GRID · ${WORLD_GRID_SIZE}u · X east / Z depth · seed ${seed}`, 20, 84)
+  ctx.restore()
+}
+
+/** Draw one transparent prop at its screen projection while keeping its world anchor stable. */
 function drawAsset(ctx, image, item) {
   if (!image || !image.complete || !image.naturalWidth) return false
   const ratio = image.naturalWidth / image.naturalHeight
-  let w = item.width
-  let h = item.height
-  if (w / h > ratio) w = h * ratio
-  else h = w / ratio
-  ctx.drawImage(image, item.x + (item.width - w) / 2, item.y + item.height - h, w, h)
+  let width = item.width
+  let height = item.height
+  if (width / height > ratio) width = height * ratio
+  else height = width / ratio
+  ctx.drawImage(image, item.x + (item.width - width) / 2, item.y + item.height - height, width, height)
   return true
 }
 
-/** Paint the live, modular base environment into a canvas context. */
+/** Paint seedable world terrain and individually-authored base facilities. */
 export function drawBaseScene(ctx, width, height, options = {}) {
   if (width <= 0 || height <= 0) return []
+  const seed = options.seed ?? DEFAULT_SEED
   const dpr = options.dpr || 1
-  ctx.save(); ctx.scale(dpr, dpr)
-  drawTerrain(ctx, width, height, options.seed ?? 20261206)
-  const facilities = options.facilities ?? []
-  const layout = layoutBaseFacilities(width, height, facilities)
-  layout.forEach(item => {
+  const camera = createCamera(width, height)
+  ctx.save()
+  ctx.scale(dpr, dpr)
+  if (options.environment !== false) {
+    camera.horizon = drawSkyAndHills(ctx, width, height, seed)
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(0, camera.horizon, width, height - camera.horizon)
+    ctx.clip()
+    drawWorldTerrain(ctx, camera, seed)
+    ctx.restore()
+  } else camera.horizon = height * .34
+  const layout = layoutBaseFacilities(width, height, options.facilities ?? [], { camera, seed })
+  if (options.debugCoordinates) drawCoordinateDebug(ctx, camera, layout, seed)
+
+  // Sort by depth so a front facility correctly overlaps a farther one in the
+  // portrait camera, without changing its stable world-coordinate anchor.
+  const depth = item => item.worldX * camera.sinYaw + item.worldZ * camera.cosYaw
+  const drawOrder = [...layout].sort((a, b) => depth(a) - depth(b))
+  for (const item of drawOrder) {
     const key = item.type === 'workshop' ? 'workshop' : item.type === 'control' ? 'control' : item.type === 'storage' ? 'storage' : item.type === 'launchpad' ? 'gantry' : item.type
     drawAsset(ctx, options.assets?.[key], item)
     if (item.type === 'control' && options.assets?.dish) {
       drawAsset(ctx, options.assets.dish, {
         x: item.x + item.width * .69,
-        y: item.y - item.height * .45,
+        y: item.y - item.height * .47,
         width: item.width * .30,
         height: item.height * .55,
       })
     }
-  })
+  }
+
   if (options.rocketOnPad) {
     const pad = layout.find(item => item.id === 'launchpad')
     if (pad) drawAsset(ctx, options.assets?.rocket, {
@@ -165,13 +392,14 @@ export function drawBaseScene(ctx, width, height, options = {}) {
   return layout
 }
 
-export const BASE_SCENE_PARTS = Object.freeze({ ...PARTS })
+export const BASE_SCENE_PARTS = Object.freeze(Object.fromEntries(
+  Object.entries(PARTS).map(([name, part]) => [name, Object.freeze({ w: part.ratio, h: 1, worldWidth: part.worldWidth })]),
+))
 
 export const BASE_SCENE_ASSET_MANIFEST = Object.freeze({
-  workshop: 'assets/workshop-bay.png',
-  control: 'assets/control-cabin.png',
-  storage: 'assets/storage-modules.png',
-  gantry: 'assets/launch-gantry.png',
-  rocket: 'assets/launch-rocket.png',
-  dish: 'assets/communications-dish.png',
+  workshop: 'base/v7/structures/hangar.png',
+  control: 'base/v7/structures/agency.png',
+  storage: 'base/surface_silo_flat.png',
+  gantry: 'base/v7/structures/launchpad.png',
+  rocket: 'base/kit/pad-rocket.png',
 })
