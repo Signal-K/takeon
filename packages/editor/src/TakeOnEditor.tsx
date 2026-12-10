@@ -1,5 +1,7 @@
 import {
   analyzeTerrain,
+  isCoreReady,
+  preloadCore,
   type BodyDef,
   type BodyField,
   type RoverGame,
@@ -55,7 +57,31 @@ const THEME_KEY = 'takeon.editor.theme';
  * or into an Electron window unchanged. Every panel is registered through
  * @takeon/ui's slot registry (see `EDITOR_SLOT_KEYS`).
  */
-export function TakeOnEditor({
+export function TakeOnEditor(props: TakeOnEditorProps) {
+  // The core is a fetched asset; the editor asks it for stats and biomes as
+  // soon as it mounts, so gate the real editor until it is ready.
+  const [ready, setReady] = useState(isCoreReady());
+  const [coreError, setCoreError] = useState('');
+  useEffect(() => {
+    if (ready) return;
+    let live = true;
+    void preloadCore()
+      .then(() => {
+        if (live) setReady(true);
+      })
+      .catch((err: unknown) => {
+        if (live) setCoreError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      live = false;
+    };
+  }, [ready]);
+  if (coreError) return <div className="tke-root">Could not load the editor core: {coreError}</div>;
+  if (!ready) return <div className="tke-root">Loading editor…</div>;
+  return <TakeOnEditorInner {...props} />;
+}
+
+function TakeOnEditorInner({
   bodies,
   storage,
   storageKey,

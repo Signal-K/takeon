@@ -48,9 +48,14 @@ also delegates its transitions to Go.
 
 `@takeon/engine` and `@takeon/pixi` retain their existing entry points and renderer
 APIs. Rover specs remain optional at the game/Pixi boundary. Importing the
-package does not start Go during SSR; the first core operation initializes the
-embedded, synchronously compiled WASM once, preserving the synchronous API.
-There are no per-tick network reads or background polling.
+package does not start Go during SSR.
+
+The WASM is a separate file (`dist/go/takeon.wasm`), not base64 inside the JS
+bundle. Call `await preloadCore()` once before the first mission: it fetches
+and compiles the module, after which the rest of the API stays synchronous.
+`@takeon/ui` (`MissionProvider`, `TakeOnMission`, `TakeOnSurvey`) and
+`@takeon/editor` call it themselves and show their loading state until it
+resolves. There are no per-tick network reads or background polling.
 
 ```sh
 npm ci --ignore-scripts --workspace @takeon/engine --workspace @takeon/pixi
@@ -84,6 +89,20 @@ releases a handle; the Simulation wrapper also registers a GC fallback. Loader
 failures are retryable. Seeds are reduced to uint32. `step` takes finite 0–60
 second deltas. Structured commands such as build/craft use `command(kind, text)`;
 integer orders remain available for movement and existing mobile callers.
+
+### Wire format
+
+Buffers cross as base64, not JSON number arrays: `world` and `terrain` return
+`{ size, maxHeight, voxels }` where `voxels` is one base64 byte per voxel, and
+the `anomalies` request accepts `voxelsBase64`. The host decodes once into a
+`Uint8Array` (`VoxelWorld.loadRaw`). A Moon buffer is 172 kB on the wire
+instead of ~600 kB of JSON numbers.
+
+Per-call replies (`sim`) are typed (`HostStateView`), and the host edit log is
+fingerprinted in Go, so sending the same log on every tick costs a hash rather
+than a parse of every `"x,y,z"` key. Measured on the Moon body: a mission's
+world fetch went 44 ms → 1.2 ms; a warm tick stayed at ~0.3 ms, because at the
+10 Hz tick rate the boundary was never the frame bottleneck.
 
 `coreCapabilities()` (default entry), `core.capabilities` (async entry), and
 mobile `CapabilitiesJSON()` report protocol version, supported operations and

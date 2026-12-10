@@ -18,6 +18,7 @@ import { makeId } from '../util/rng.js';
 import { VoxelWorld } from '../world/world.js';
 import { runWorldLayers } from '../world/layers.js';
 import { coreCall } from '../go/sync.js';
+import { decodeBase64 } from '../util/base64.js';
 import { coreConfig } from './core-config.js';
 import { defaultSpec } from '../parts/assembly.js';
 
@@ -120,16 +121,11 @@ export class Simulation {
       }
     }
 
-    const world = coreCall<{ size: number; maxHeight: number; voxels: number[] }>('world', {
+    const world = coreCall<{ size: number; maxHeight: number; voxels: string }>('world', {
       engineId: this.engineId,
     });
     this.world = new VoxelWorld(world.size, world.maxHeight);
-    for (let y = 0; y < world.size; y++)
-      for (let x = 0; x < world.size; x++)
-        for (let z = 0; z < world.maxHeight; z++) {
-          const m = world.voxels[(y * world.size + x) * world.maxHeight + z];
-          if (m) this.world.setRaw(x, y, z, m);
-        }
+    this.world.loadRaw(decodeBase64(world.voxels));
     runWorldLayers(opts.body, this.seed, this.world);
     const initial = coreCall<CoreState>('hostState', { engineId: this.engineId });
     this.landingSite = initial.landingSite;
@@ -284,21 +280,35 @@ export class Simulation {
   repair() {
     return this.invoke<boolean>('repair');
   }
-  private query(kind: string): number {
-    return coreCall<CoreReply>('sim', { engineId: this.engineId, kind, host: this.host() })
+  /**
+   * Presentation reads (daylight, weather multipliers) run every frame, so
+   * each answer is memoised against the state that decides it. A bridge call
+   * costs ~1 ms; hosts ask several times per frame and the sim only changes
+   * on a tick, so this keeps the frame loop off the JSON boundary.
+   */
+  private readonly envCache = new Map<string, { key: string; value: number }>();
+  private query(kind: string, key: string): number {
+    const cached = this.envCache.get(kind);
+    if (cached?.key === key) return cached.value;
+    const result = coreCall<CoreReply>('sim', { engineId: this.engineId, kind, host: this.host() })
       .result as number;
+    this.envCache.set(kind, { key, value: result });
+    return result;
   }
   daylight() {
-    return this.query('daylight');
+    return this.query('daylight', `${this.time}|${this.weather?.type ?? ''}|${this.weather?.intensity ?? ''}`);
+  }
+  private weatherKey() {
+    return `${this.weather?.type ?? ''}|${this.weather?.intensity ?? ''}`;
   }
   weatherSolarMult() {
-    return this.query('weatherSolarMult');
+    return this.query('weatherSolarMult', this.weatherKey());
   }
   weatherMoveMult() {
-    return this.query('weatherMoveMult');
+    return this.query('weatherMoveMult', this.weatherKey());
   }
   weatherSensorMult() {
-    return this.query('weatherSensorMult');
+    return this.query('weatherSensorMult', this.weatherKey());
   }
   startWeather(type: WeatherType, intensity?: number, duration?: number) {
     this.invoke(

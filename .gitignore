@@ -13,3 +13,11 @@ coverage/
 # Generated from the shared Go runtime
 packages/engine/src/go/artifacts.ts
 packages/engine/src/data/core-catalog.ts
+
+# Package tarballs and compiled binaries (rebuild instead of committing)
+*.tgz
+pocketbase/pocketbase
+go/dist/
+
+# Cloned host repos used for integration checks
+_hosts/

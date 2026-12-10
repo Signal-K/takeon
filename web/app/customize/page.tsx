@@ -13,6 +13,7 @@ import {
   type PartDef,
   type RoverSpec,
 } from '@takeon/engine';
+import { CoreGate } from '../../lib/core-gate';
 import { useSync } from '../../lib/sync-context';
 
 type RequiredCategory = 'chassis' | 'wheels' | 'power' | 'battery';
@@ -238,7 +239,9 @@ function CustomizePageInner() {
 export default function CustomizePage() {
   return (
     <Suspense fallback={<main className="shell">Loading…</main>}>
-      <CustomizePageInner />
+      <CoreGate label="Loading rover workshop…">
+        <CustomizePageInner />
+      </CoreGate>
     </Suspense>
   );
 }

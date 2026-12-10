@@ -96,6 +96,9 @@ type Game struct {
 
 	caches []Vec2             // seeded drop-off caches (dropoff.go)
 	banked map[string]float64 // cargo deposited into a cache, by resource
+	// editsHash fingerprints the last host edit log applied, so an unchanged
+	// map is not re-parsed on every tick.
+	editsHash uint64
 }
 
 // NewGame generates the world for (bodyID, seed) and lands the default rover.

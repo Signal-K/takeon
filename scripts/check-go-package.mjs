@@ -1,11 +1,11 @@
-import { coreCapabilities, Simulation, getBody, defaultSpec, EventBus } from '@takeon/engine';
+import { coreCapabilities, preloadCore, Simulation, getBody, defaultSpec, EventBus } from '@takeon/engine';
 // Runs the built package in Node against real Go WASM. No mocked simulation.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadGoCore } from '@takeon/engine/go';
-const core = await loadGoCore({
-  wasmBytes: await readFile(new URL(import.meta.resolve('@takeon/engine/go/takeon.wasm'))),
-});
+const wasmBytes = await readFile(new URL(import.meta.resolve('@takeon/engine/go/takeon.wasm')));
+await preloadCore({ wasmBytes });
+const core = await loadGoCore({ wasmBytes });
 assert.equal(core.capabilities.protocolVersion, 1);
 assert.match(core.capabilities.sourceHash, /^[a-f0-9]{64}$/);
 assert.equal(

@@ -10,6 +10,8 @@ import {
 } from 'react';
 import {
   createRoverGame,
+  isCoreReady,
+  preloadCore,
   GAME_EVENT_KEYS,
   RESOURCE_NAMES,
   STRUCTURES,
@@ -205,6 +207,27 @@ export function MissionProvider(props: MissionProviderProps) {
   const cb = useRef(props);
   cb.current = props;
 
+  // The core is a fetched asset now, so the mission waits for it once.
+  const [coreReady, setCoreReady] = useState(isCoreReady());
+  useEffect(() => {
+    if (coreReady) return;
+    let live = true;
+    void preloadCore()
+      .then(() => {
+        if (live) setCoreReady(true);
+      })
+      .catch((err: unknown) => {
+        if (!live) return;
+        const message = err instanceof Error ? err.message : String(err);
+        setError(message);
+        setStatus('error');
+        cb.current.onError?.(message);
+      });
+    return () => {
+      live = false;
+    };
+  }, [coreReady]);
+
   const pushToast = useCallback((text: string, kind: ToastKind = 'info') => {
     const id = ++toastSeq;
     setToasts((t) => [...t.slice(-3), { id, text, kind }]);
@@ -219,7 +242,7 @@ export function MissionProvider(props: MissionProviderProps) {
   );
 
   useEffect(() => {
-    if (!canvas) return;
+    if (!canvas || !coreReady) return;
     let game: RoverGame;
     try {
       game = createRoverGame({
@@ -301,7 +324,7 @@ export function MissionProvider(props: MissionProviderProps) {
     // Restarting a mission is a remount concern: only the render surface and
     // the identity of the world/rover may trigger a reboot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvas, body.id, spec.id, resume?.id, seed, controls, audio, view, sync]);
+  }, [canvas, coreReady, body.id, spec.id, resume?.id, seed, controls, audio, view, sync]);
 
   const actions = useMemo<MissionActions>(() => {
     const g = () => gameRef.current;

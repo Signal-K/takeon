@@ -1,4 +1,5 @@
 import { coreCall } from '../go/sync.js';
+import { decodeBase64 } from '../util/base64.js';
 import { coreBody } from './core-data.js';
 import { Material, type BodyDef } from '../types.js';
 import { fbm2 } from '../util/noise/index.js';
@@ -12,17 +13,12 @@ import { VoxelWorld } from './world.js';
  * player edits need to be persisted.
  */
 export function generateTerrain(body: BodyDef, seed = body.seed): VoxelWorld {
-  const data = coreCall<{ size: number; maxHeight: number; voxels: number[] }>('terrain', {
+  const data = coreCall<{ size: number; maxHeight: number; voxels: string }>('terrain', {
     seed: seed >>> 0,
     config: { body: coreBody(body) },
   });
   const world = new VoxelWorld(data.size, data.maxHeight);
-  for (let y = 0; y < data.size; y++)
-    for (let x = 0; x < data.size; x++)
-      for (let z = 0; z < data.maxHeight; z++) {
-        const m = data.voxels[(y * data.size + x) * data.maxHeight + z];
-        if (m) world.setRaw(x, y, z, m);
-      }
+  world.loadRaw(decodeBase64(data.voxels));
   runWorldLayers(body, seed, world);
   return world;
 }
