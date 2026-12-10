@@ -6,6 +6,6 @@ export function generateAnomalies(body: BodyDef, world: VoxelWorld, seed = body.
   return coreCall<Anomaly[]>('anomalies', {
     seed: seed >>> 0,
     config: { body: coreBody(body) },
-    voxels: world.toCoreData(),
+    voxelsBase64: world.toCoreBase64(),
   });
 }

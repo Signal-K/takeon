@@ -1,5 +1,5 @@
 import './styles.css';
-import { createRoverGame, defaultSpec, getBody, type BodyDef, type RoverGame, type RoverSpec, type Vec2 } from '@takeon/engine';
+import { createRoverGame, defaultSpec, getBody, isCoreReady, preloadCore, type BodyDef, type RoverGame, type RoverSpec, type Vec2 } from '@takeon/engine';
 
 type DemoId = 'takeon' | 'landnam';
 type Route = '/' | '/demo' | '/demos' | '/demos/landnam' | '/field/landnam' | '/ecosystem' | '/landnam' | '/language';
@@ -93,7 +93,13 @@ function mountDemo(): () => void {
   const updateTelemetry = () => { if (!game) return; const rover = game.sim.rover; if (position) position.textContent = `Tile ${rover.pos.x}, ${rover.pos.y}`; if (telemetry) telemetry.textContent = `Battery ${Math.round(rover.battery)} · cargo ${rover.cargoUsed}/${rover.stats.cargoCapacity}`; updateRoute(); };
   const resize = () => { const bounds = canvas.getBoundingClientRect(); game?.resize(bounds.width, bounds.height, Math.min(2, window.devicePixelRatio || 1)); };
   const drive = (direction: 0 | 1 | 2 | 3) => { if (!game) return; if (game.sim.rover.moveFrom || game.sim.rover.mining) { if (directionQueue.length < 10) directionQueue.push(direction); setStatus(`${directionQueue.length} drive command${directionQueue.length === 1 ? '' : 's'} queued.`); return; } routeMode = false; waypoints = []; if (game.move(direction)) setStatus('Driving across the surface.', 'success'); };
-  const startGame = () => {
+  const startGame = (): void => {
+    // The core is a fetched asset: load it once, then start.
+    if (!isCoreReady()) {
+      setStatus('Loading field runtime…');
+      void preloadCore().then(startGame).catch(err => setStatus(err instanceof Error ? err.message : 'Could not load the field runtime.', 'warning'));
+      return;
+    }
     disposeGame(); routeMode = false; waypoints = []; directionQueue = [];
     game = createRoverGame({ canvas, body: config.body, spec: config.spec, seed: config.body.seed, audio: false, controls: false });
     const off = [

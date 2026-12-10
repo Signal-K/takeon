@@ -261,6 +261,8 @@ export function mountSurveyScene(opts: MountSurveySceneOptions): MountedSurveySc
 }
 
 export type { RoverGame } from '@takeon/engine';
+/** Hosts embedding a mission in Pixi must load the core once, before mounting. */
+export { preloadCore, isCoreReady } from '@takeon/engine';
 
 function now(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();

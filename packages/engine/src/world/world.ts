@@ -35,8 +35,38 @@ export class VoxelWorld {
   }
 
   /** Read-only transfer to the portable core; never aliases live storage. */
-  toCoreData(): number[] {
-    return Array.from(this.voxels);
+  toCoreBase64(): string {
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < this.voxels.length; i += chunk) {
+      binary += String.fromCharCode(...this.voxels.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  /**
+   * Load a whole world buffer from the core in one copy (one byte per voxel).
+   * Height caches are rebuilt once, so this replaces tens of thousands of
+   * `setRaw` calls that also bumped the render version per voxel.
+   */
+  loadRaw(bytes: Uint8Array): void {
+    if (bytes.length !== this.voxels.length) throw new Error('takeon: invalid world buffer');
+    this.voxels.set(bytes);
+    const { size, maxHeight } = this;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const hi = y * size + x;
+        let top = -1;
+        for (let z = maxHeight - 1; z >= 0; z--) {
+          if (this.voxels[hi * maxHeight + z] !== Material.Air) {
+            top = z;
+            break;
+          }
+        }
+        this.heights[hi] = top;
+      }
+    }
+    this.version++;
   }
 
   inBounds(x: number, y: number): boolean {

@@ -11,11 +11,20 @@ import {
   type RoverSpec,
   type TakeonProfile,
 } from '@takeon/engine';
+import { CoreGate } from '../lib/core-gate';
 import { useSync } from '../lib/sync-context';
 
 type GalleryPhoto = PhotoMeta & { missionId: string; dataUrl?: string | null };
 
 export default function GaragePage() {
+  return (
+    <CoreGate label="Loading mission control…">
+      <GarageInner />
+    </CoreGate>
+  );
+}
+
+function GarageInner() {
   const { sync, ready } = useSync();
   const [profile, setProfile] = useState<TakeonProfile | null>(null);
   const [rovers, setRovers] = useState<RoverSpec[]>([]);

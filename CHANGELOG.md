@@ -7,7 +7,56 @@ npmjs.org. Bump every `package.json` version + add an entry here in the same
 change. Semver: breaking engine/adapter API → major (minor while pre-1.0),
 additive → minor, fixes → patch.
 
-## Unreleased
+## 0.3.0 — the core ships as an asset (breaking)
+
+All four packages move to 0.3.0 together (pre-1.0 breaking changes take a minor
+bump). The dependency ranges are raised to match: `@takeon/ui` and
+`@takeon/editor` require `@takeon/engine@^0.3.0`, `@takeon/editor` also requires
+`@takeon/ui@^0.3.0`, and `@takeon/pixi` requires `@takeon/engine@^0.3.0`.
+
+### repository
+
+- Stop committing build products: the 42 MB `pocketbase/pocketbase` binary and
+  five `*.tgz` package tarballs are removed and gitignored (`*.tgz`,
+  `pocketbase/pocketbase`, `go/dist/`). Run `npm pack` / the PocketBase build
+  when you need them.
+
+### @takeon/engine, @takeon/pixi, @takeon/ui, @takeon/editor
+
+- **The core is an asset, not a bundle string.** `dist/go/takeon.wasm` ships as
+  its own file (4.9 MB); the embedded base64 is gone, so `dist/go/artifacts.js`
+  falls from 6.6 MB to 26 kB. Hosts call `await preloadCore()` once before the
+  first mission; it fetches and compiles the module, then the existing
+  synchronous API works unchanged.
+- **Breaking:** `new Simulation`, `createRoverGame`, `mountRoverGame`,
+  `mountSurveyScene`, `generateTerrain`, `generateAnomalies` and any other core
+  call now throw a clear error if `preloadCore()` has not finished. `preloadCore`
+  and `isCoreReady` are exported from `@takeon/engine` and re-exported from
+  `@takeon/pixi`.
+- `@takeon/ui` (`MissionProvider`, `TakeOnMission`, `TakeOnSurvey`) and
+  `@takeon/editor` preload the core themselves and keep their loading state
+  until it resolves, so the stock screens need no host change. The standalone
+  web app's `/mission` route first-load JS drops from ~6.7 MB to 162 kB.
+- Node hosts and tests pass bytes: `preloadCore({ wasmBytes })`. Browser hosts
+  can pass `wasmUrl`; the default is the copy shipped next to the module.
+
+### @takeon/engine
+
+- **Binary core buffers.** `world` and `terrain` now ship the voxel buffer as
+  one base64 byte per voxel (172 kB for a Moon world, was ~600 kB of JSON
+  numbers), and `VoxelWorld.loadRaw()` copies it in one pass instead of making
+  ~130k `setRaw` calls. Fetching that world fell from 44 ms to 1.2 ms. The
+  `anomalies` call sends the same base64 buffer.
+- The per-call core reply is a typed struct (`HostStateView`) instead of
+  `map[string]any`, and the host edit log is fingerprinted so an unchanged log
+  is not re-parsed through `world.applyEdits` on every tick.
+- `Simulation.daylight()` and the three weather multipliers are memoised
+  against the state that decides them. Both views ask for these every frame;
+  each uncached answer cost a full JSON round trip through the core (~1 ms),
+  so `buildScene` fell from ~0.4 ms to ~0.03 ms per frame in a headless bench.
+  Direct writes to `sim.time` or `sim.weather` still invalidate the answer.
+- The Go core is built with `-ldflags '-s -w'`, so the shipped
+  `takeon.wasm`/`artifacts` pair is ~90 kB smaller.
 
 ### @takeon/engine: solid art (KES-530)
 

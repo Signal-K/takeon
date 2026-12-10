@@ -1,8 +1,17 @@
 # TakeOn cross-platform runtime and terrain presentation
 
-Status: architecture decision for KES-212
+Status: superseded in part by [go-runtime.md](go-runtime.md) (SSL-778)
 
 Date: 2026-10-13
+
+> **Read this first.** This page recorded the KES-212 decision that the
+> TypeScript engine stays the canonical runtime. Since SSL-778 the Go core in
+> `go/` is the canonical simulation and generation implementation, and
+> `packages/engine` is the presentation and host surface over it. The host
+> boundary, parity contract and consumer examples below still hold; the
+> "keep the TypeScript engine canonical" decision and the `Go core` row in the
+> table do not. Current ownership is documented in
+> [go-runtime.md](go-runtime.md).
 
 ## Goal
 

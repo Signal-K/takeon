@@ -268,7 +268,13 @@ export {
   parseWorldState,
 } from './module/state.js';
 
-export { coreCapabilities } from './go/sync.js';
+export {
+  preloadCore,
+  isCoreReady,
+  coreWasmUrl,
+  coreCapabilities,
+  type PreloadCoreOptions,
+} from './go/sync.js';
 
 export {
   SURVEY_ZOOM,

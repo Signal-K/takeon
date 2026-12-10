@@ -21,14 +21,13 @@ writeFileSync(
 );
 execFileSync('bash', ['go/scripts/build.sh', 'wasm'], { cwd: root, stdio: 'inherit' });
 const shim = readFileSync(new URL('../../../go/dist/wasm_exec.js', import.meta.url), 'utf8');
-const wasm = readFileSync(new URL('../../../go/dist/takeon.wasm', import.meta.url));
+// Only the shim (17 kB) is embedded. takeon.wasm ships as its own file in
+// dist/go and is fetched by preloadCore(), so it stays out of the JS bundle.
 writeFileSync(
   new URL('../src/go/artifacts.ts', import.meta.url),
   '// @ts-nocheck\n// Generated from Go; do not edit.\nexport function installGoShim(){\n' +
     shim +
-    '\nreturn globalThis.Go;\n}\nexport const wasmBase64: string =' +
-    JSON.stringify(wasm.toString('base64')) +
-    ';\n',
+    '\nreturn globalThis.Go;\n}\n',
 );
 const out = new URL('../dist/go/', import.meta.url);
 mkdirSync(out, { recursive: true });

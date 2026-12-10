@@ -1,4 +1,11 @@
-import { EventBus, Simulation, type BodyDef, type RoverSpec, type VoxelWorld } from '@takeon/engine';
+import {
+  EventBus,
+  preloadCore,
+  Simulation,
+  type BodyDef,
+  type RoverSpec,
+  type VoxelWorld,
+} from '@takeon/engine';
 import { useEffect, useMemo, useState } from 'react';
 
 /**
@@ -50,17 +57,28 @@ export function useEditorSim(body: BodyDef, spec: RoverSpec, enabled = true, deb
   useEffect(() => {
     if (!enabled) return;
     setPending(true);
+    let cancelled = false;
     const timer = setTimeout(() => {
-      const started = now();
-      try {
-        const sim = new Simulation({ body, spec, events: new EventBus() });
-        setBuilt((b) => ({ sim, ms: now() - started, error: null, version: b.version + 1 }));
-      } catch (err) {
-        setBuilt((b) => ({ ...b, error: err instanceof Error ? err.message : String(err) }));
-      }
-      setPending(false);
+      void (async () => {
+        try {
+          await preloadCore();
+          if (cancelled) return;
+          const started = now();
+          const sim = new Simulation({ body, spec, events: new EventBus() });
+          if (cancelled) {
+            sim.dispose();
+            return;
+          }
+          setBuilt((b) => ({ sim, ms: now() - started, error: null, version: b.version + 1 }));
+        } catch (err) {
+          if (!cancelled)
+            setBuilt((b) => ({ ...b, error: err instanceof Error ? err.message : String(err) }));
+        }
+        if (!cancelled) setPending(false);
+      })();
     }, debounceMs);
     return () => {
+      cancelled = true;
       clearTimeout(timer);
       setPending(false);
     };
