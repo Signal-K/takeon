@@ -39,8 +39,9 @@ const ALLOWED: Record<string, string[]> = {
   survey: ['core', 'sim', 'render', 'world', 'util'],
   // Field: continuous top-down terrain + rover for mobile scenes (KES-541). Self-contained.
   field: ['util'],
-  // The packaged client's page entry: builds a game from a config and wraps it in the host bridge.
-  runtime: ['core', 'world', 'parts', 'scene'],
+  // The packaged client's page entry: builds a game from a config and wraps it
+  // in the host bridge, and preloads the Go core that the game mounts.
+  runtime: ['core', 'world', 'parts', 'scene', 'go'],
 
   // Space flight: its rules are in Go, so it needs only the bridge and the noise fields.
   flight: ['go', 'util'],

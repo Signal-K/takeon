@@ -3,6 +3,7 @@ import type { ViewKind } from '../scene/types.js';
 import { getBody } from '../world/registry.js';
 import { defaultSpec } from '../parts/assembly.js';
 import { RoverGame } from '../core/game.js';
+import { preloadCore } from '../go/sync.js';
 import { createHostRuntime } from '../core/host.js';
 import type { HostOutbound, HostRuntime, RuntimeClock } from '../core/host.js';
 
@@ -80,8 +81,18 @@ export function findBridge(g: BridgeGlobals = globalThis as unknown as BridgeGlo
  * `window.takeon.receive(msg)` for the shell to call (`evaluateJavaScript`, `evaluateJavascript`, or a `message` event
  * with `{ takeon: msg }`). A bad config is reported to the shell as `{ kind: 'error', error: 'invalid' }`.
  */
-export function boot(): HostRuntime | null {
+export async function boot(): Promise<HostRuntime | null> {
   const g = globalThis as unknown as Window & { TAKEON_CONFIG?: RuntimeConfig; takeon?: { receive(msg: unknown): void } };
+  try {
+    // The core is a fetched asset (dist/go/takeon.wasm, one level above this page);
+    // load it before the first mount.
+    const base = g.document?.baseURI;
+    await preloadCore(base ? { wasmUrl: new URL('../go/takeon.wasm', base) } : undefined);
+  } catch {
+    // The core asset is missing or blocked: report it as an invalid start.
+    findBridge(g as unknown as BridgeGlobals).send({ v: 1, kind: 'error', error: 'invalid' });
+    return null;
+  }
   const bridge = findBridge(g as unknown as BridgeGlobals);
   const canvas = (g.document?.getElementById('takeon') as HTMLCanvasElement | null) ?? null;
   let config: RuntimeConfig | undefined = g.TAKEON_CONFIG;

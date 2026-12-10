@@ -31,9 +31,17 @@ export function isCoreReady(): boolean {
   return prepared !== undefined;
 }
 
-/** The URL the engine looks for takeon.wasm by default. */
+/**
+ * The URL the engine looks for takeon.wasm by default: next to this module,
+ * or — in the single-file IIFE runtime, where `import.meta` is empty — next
+ * to the page.
+ */
 export function coreWasmUrl(): URL {
-  return new URL('./takeon.wasm', import.meta.url);
+  const metaUrl = (import.meta as { url?: string }).url;
+  if (metaUrl) return new URL('./takeon.wasm', metaUrl);
+  const doc = (globalThis as { document?: { baseURI?: string } }).document;
+  if (doc?.baseURI) return new URL('takeon.wasm', doc.baseURI);
+  throw new Error('takeon: no module or page URL. Pass preloadCore({ wasmUrl }) or preloadCore({ wasmBytes }).');
 }
 
 /**
