@@ -67,7 +67,10 @@ bump). The dependency ranges are raised to match: `@takeon/ui` and
 - `preloadImagery()` fetches and decodes the zip once; `isImageryReady()`
   reports the state. Both are exported from `@takeon/engine` and re-exported
   from `@takeon/pixi`. Pass `imageryBytes` for Node/embedded hosts. Hosts that
-  stay on the surface never download it.
+  stay on the surface never download it. The default URL is the zip next to the
+  `takeon.wasm` that `preloadCore()` loaded, so a host that passes `wasmUrl`
+  gets the matching imagery path; the packaged runtime finds
+  `../go/takeon-imagery.zip`.
 - **Behaviour change for globe hosts:** `SampleObservedSurface` and
   `SampleLunarSurface` (and the styled globe samples built on them) return a
   clear "imagery is not loaded" error until the asset is loaded. The voxel

@@ -84,4 +84,14 @@ describe('imagery preload', () => {
     await engine.preloadImagery({ imageryBytes });
     expect(engine.isImageryReady()).toBe(true);
   });
+
+  it('finds the zip next to the core the host loaded', async () => {
+    vi.resetModules();
+    const engine = await import('../src/index.js');
+
+    // The packaged runtime loads the core from ../go/takeon.wasm, so imagery
+    // must come from the same folder, not from the page folder.
+    await engine.preloadCore({ wasmUrl });
+    expect(engine.imageryAssetUrl().href).toBe(imageryUrl.href);
+  });
 });

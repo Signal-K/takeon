@@ -39,6 +39,8 @@ interface Prepared {
 
 let prepared: Prepared | undefined;
 let loading: Promise<void> | undefined;
+/** The URL the host loaded the core from, so the imagery zip is found next to it. */
+let wasmOrigin: URL | undefined;
 let imageryLoading: Promise<ImageryStatus> | undefined;
 let transport: CoreTransport | undefined;
 
@@ -73,9 +75,11 @@ export function preloadCore(options: PreloadCoreOptions = {}): Promise<void> {
   if (!loading) {
     loading = (async () => {
       const shim = installGoShim() as GoConstructor;
-      const bytes = await readBytes(options.wasmUrl ?? coreWasmUrl(), options.wasmBytes);
+      const url = options.wasmBytes ? undefined : absoluteUrl(options.wasmUrl ?? coreWasmUrl());
+      const bytes = await readBytes(url ?? coreWasmUrl(), options.wasmBytes);
       const module = await WebAssembly.compile(bytes);
       prepared = { shim, module };
+      if (url) wasmOrigin = url;
     })().catch((error) => {
       loading = undefined;
       throw error;
@@ -85,10 +89,14 @@ export function preloadCore(options: PreloadCoreOptions = {}): Promise<void> {
 }
 
 /**
- * The URL the engine looks for takeon-imagery.zip by default, next to this
- * module or — in the single-file IIFE runtime — next to the page.
+ * The URL the engine looks for takeon-imagery.zip by default: next to the
+ * takeon.wasm that `preloadCore()` loaded, else next to this module, else — in
+ * the single-file IIFE runtime — next to the page. The packaged runtime loads
+ * the core from `../go/takeon.wasm`, so its imagery comes from
+ * `../go/takeon-imagery.zip` and not from the page folder.
  */
 export function imageryAssetUrl(): URL {
+  if (wasmOrigin) return new URL('takeon-imagery.zip', wasmOrigin);
   const metaUrl = (import.meta as { url?: string }).url;
   if (metaUrl) return new URL('./takeon-imagery.zip', metaUrl);
   const doc = (globalThis as { document?: { baseURI?: string } }).document;
@@ -96,6 +104,12 @@ export function imageryAssetUrl(): URL {
   throw new Error(
     'takeon: no module or page URL. Pass preloadImagery({ imageryUrl }) or preloadImagery({ imageryBytes }).',
   );
+}
+
+function absoluteUrl(url: string | URL): URL {
+  if (typeof url !== 'string') return url;
+  const doc = (globalThis as { document?: { baseURI?: string } }).document;
+  return new URL(url, doc?.baseURI ?? undefined);
 }
 
 /** True once the optional globe imagery is decoded and ready. */

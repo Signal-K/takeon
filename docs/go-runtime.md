@@ -73,7 +73,10 @@ artifacts asynchronously for headless or custom hosts.
 Globe imagery is a second asset, `dist/go/takeon-imagery.zip` (4.6 MB).
 `preloadCore()` does not fetch it. Call `await preloadImagery()` only when you
 render a planet or moon; it decodes the maps once through the `loadImagery`
-bridge op, and `isImageryReady()` reports the state. Without it the core keeps
+bridge op, and `isImageryReady()` reports the state. The zip is looked up next
+to the `takeon.wasm` that `preloadCore()` loaded, so the packaged runtime
+finds `../go/takeon-imagery.zip`; pass `imageryUrl` or `imageryBytes` yourself
+when neither is served beside the core. Without the asset the core keeps
 working and `SampleObservedSurface`/`SampleLunarSurface` return an explicit
 "imagery is not loaded" error. The maps used to be embedded in the WASM, which
 added ~30 MB for every host.
