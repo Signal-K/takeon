@@ -17,6 +17,21 @@ export interface PreloadCoreOptions {
   wasmUrl?: string | URL;
 }
 
+export interface PreloadImageryOptions {
+  /** Raw zip bytes, for Node hosts, tests and embedded builds. */
+  imageryBytes?: BufferSource;
+  /** Where to fetch takeon-imagery.zip. Defaults to the copy shipped next to this module. */
+  imageryUrl?: string | URL;
+}
+
+/** What the optional globe imagery contains. */
+export interface ImageryStatus {
+  loaded: boolean;
+  images?: string[];
+  /** Size of the zip, in bytes. */
+  bytes: number;
+}
+
 interface Prepared {
   shim: GoConstructor;
   module: WebAssembly.Module;
@@ -24,6 +39,7 @@ interface Prepared {
 
 let prepared: Prepared | undefined;
 let loading: Promise<void> | undefined;
+let imageryLoading: Promise<ImageryStatus> | undefined;
 let transport: CoreTransport | undefined;
 
 /** True once `preloadCore()` has finished. */
@@ -68,6 +84,79 @@ export function preloadCore(options: PreloadCoreOptions = {}): Promise<void> {
   return loading;
 }
 
+/**
+ * The URL the engine looks for takeon-imagery.zip by default, next to this
+ * module or — in the single-file IIFE runtime — next to the page.
+ */
+export function imageryAssetUrl(): URL {
+  const metaUrl = (import.meta as { url?: string }).url;
+  if (metaUrl) return new URL('./takeon-imagery.zip', metaUrl);
+  const doc = (globalThis as { document?: { baseURI?: string } }).document;
+  if (doc?.baseURI) return new URL('takeon-imagery.zip', doc.baseURI);
+  throw new Error(
+    'takeon: no module or page URL. Pass preloadImagery({ imageryUrl }) or preloadImagery({ imageryBytes }).',
+  );
+}
+
+/** True once the optional globe imagery is decoded and ready. */
+export function isImageryReady(): boolean {
+  if (!prepared) return false;
+  try {
+    return coreCall<ImageryStatus>('imageryStatus').loaded;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Fetch and decode the optional globe imagery. Call it only if you render a
+ * globe: the rover game never needs it, so hosts that stay on the surface
+ * should not download it. Safe to call more than once; later calls reuse the
+ * same load.
+ *
+ * ```ts
+ * await preloadCore();
+ * await preloadImagery();                  // browser: fetches the shipped zip
+ * await preloadImagery({ imageryBytes });  // Node/embedders: pass the bytes
+ * ```
+ */
+export function preloadImagery(options: PreloadImageryOptions = {}): Promise<ImageryStatus> {
+  if (!imageryLoading) {
+    imageryLoading = (async () => {
+      if (!prepared) {
+        throw new Error(
+          'takeon: the core is not loaded. Await preloadCore() before preloadImagery().',
+        );
+      }
+      const current = coreCall<ImageryStatus>('imageryStatus');
+      if (current.loaded) return current;
+      const bytes = await readBytes(options.imageryUrl ?? imageryAssetUrl(), options.imageryBytes);
+      return coreCall<ImageryStatus>('loadImagery', { imageryBase64: toBase64(bytes) });
+    })().catch((error) => {
+      imageryLoading = undefined;
+      throw error;
+    });
+  }
+  return imageryLoading;
+}
+
+function toBase64(bytes: BufferSource): string {
+  const view =
+    bytes instanceof ArrayBuffer
+      ? new Uint8Array(bytes)
+      : new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const nodeBuffer = (globalThis as { Buffer?: { from: (b: Uint8Array) => { toString: (enc: string) => string } } })
+    .Buffer;
+  if (nodeBuffer) return nodeBuffer.from(view).toString('base64');
+  // Browser: build the binary string in chunks so the call stack stays small.
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < view.length; i += chunk) {
+    binary += String.fromCharCode(...view.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
 async function readBytes(
   url: string | URL,
   given: BufferSource | undefined,
@@ -86,7 +175,7 @@ async function readBytes(
     | undefined;
   if (fs) return (await fs.readFile(url as URL)) as unknown as BufferSource;
   throw new Error(
-    'takeon: cannot read this wasm URL here. Pass preloadCore({ wasmBytes }) or preloadCore({ wasmUrl }).',
+    'takeon: cannot read this URL here. Pass the bytes directly (preloadCore({ wasmBytes }) or preloadImagery({ imageryBytes })).',
   );
 }
 

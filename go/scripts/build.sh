@@ -17,6 +17,8 @@ t_wasm() {
   local shim="$(go env GOROOT)/lib/wasm/wasm_exec.js"
   if [ ! -f "$shim" ]; then shim="$(go env GOROOT)/misc/wasm/wasm_exec.js"; fi
   cp "$shim" "$OUT/wasm_exec.js"
+  # Optional globe imagery ships beside the wasm, not inside it.
+  go run ./cmd/pack-imagery -out "$OUT/takeon-imagery.zip"
 }
 # Apple Silicon only and stripped (about 9 MB, 3.5 MB zipped); TAKEON_IOS_TARGETS=ios,iossimulator,macos adds Intel.
 t_ios()     { rm -rf "$OUT/Takeon.xcframework" "$OUT/Takeon.xcframework.zip"

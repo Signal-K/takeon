@@ -15,6 +15,10 @@ func main() {
 	seed := flag.Uint("seed", 11, "terrain seed")
 	output := flag.String("out", "/tmp/solar-style-grid.bin", "float32 radius grid")
 	flag.Parse()
+	// Mars and the Moon need the imagery asset; other bodies do not.
+	if _, err := takeon.LoadImageryFS(os.DirFS("data")); err != nil {
+		log.Printf("globe imagery unavailable (run from go/): %v", err)
+	}
 	f, err := os.Create(*output)
 	if err != nil {
 		log.Fatal(err)

@@ -2,9 +2,19 @@ package mobile
 
 import (
 	"encoding/json"
+	"fmt"
 	takeon "github.com/Signal-K/takeon-go"
+	"os"
 	"testing"
 )
+
+func TestMain(m *testing.M) {
+	if _, err := takeon.LoadImageryFS(os.DirFS("../data")); err != nil {
+		fmt.Fprintf(os.Stderr, "imagery: %v\n", err)
+		os.Exit(1)
+	}
+	os.Exit(m.Run())
+}
 
 func TestSolarMobile(t *testing.T) {
 	value, err := SolarSampleJSON("mars", 42, 10, 20)

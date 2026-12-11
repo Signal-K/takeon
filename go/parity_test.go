@@ -93,6 +93,11 @@ func load(t *testing.T, name string, v any) {
 }
 
 func TestMain(m *testing.M) {
+	// The maps are host-fetched now; tests load the canonical files from go/data.
+	if _, err := LoadImageryFS(os.DirFS("data")); err != nil {
+		fmt.Fprintf(os.Stderr, "imagery: %v\n", err)
+		os.Exit(1)
+	}
 	code := m.Run()
 	sort.SliceStable(rows, func(i, j int) bool { return false })
 	fmt.Println("\n=== takeon-go parity summary ===")

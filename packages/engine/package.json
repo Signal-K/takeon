@@ -20,6 +20,7 @@
       "import": "./dist/go/index.js"
     },
     "./go/takeon.wasm": "./dist/go/takeon.wasm",
+    "./go/takeon-imagery.zip": "./dist/go/takeon-imagery.zip",
     "./go/wasm_exec": "./dist/go/wasm_exec.js",
     "./runtime": "./dist/runtime/takeon-runtime.js",
     "./runtime/index.html": "./dist/runtime/index.html",

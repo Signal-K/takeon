@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
  * loaded the core for every other test file.
  */
 const wasmUrl = new URL('../dist/go/takeon.wasm', import.meta.url);
+const imageryUrl = new URL('../dist/go/takeon-imagery.zip', import.meta.url);
 
 describe('core preload', () => {
   it('a synchronous call before preload throws a clear error', async () => {
@@ -50,5 +51,37 @@ describe('core preload', () => {
     sim.tick();
     expect(sim.time).toBeGreaterThan(0);
     sim.dispose();
+  });
+});
+
+describe('imagery preload', () => {
+  it('needs the core first and stays off until asked', async () => {
+    vi.resetModules();
+    const engine = await import('../src/index.js');
+
+    expect(engine.isImageryReady()).toBe(false);
+    await expect(
+      engine.preloadImagery({ imageryBytes: new Uint8Array() }),
+    ).rejects.toThrow(/preloadCore/);
+  });
+
+  it('loads the optional zip once and reports what it holds', async () => {
+    vi.resetModules();
+    const engine = await import('../src/index.js');
+    await engine.preloadCore({ wasmBytes: await readFile(wasmUrl) });
+
+    const imageryBytes = await readFile(imageryUrl);
+    const first = engine.preloadImagery({ imageryBytes });
+    const second = engine.preloadImagery({ imageryBytes });
+    expect(second).toBe(first);
+
+    const status = await first;
+    expect(status.loaded).toBe(true);
+    expect(status.images).toContain('planetary/mars_mola.png');
+    expect(status.bytes).toBeGreaterThan(0);
+
+    // A second call after it is ready resolves without loading again.
+    await engine.preloadImagery({ imageryBytes });
+    expect(engine.isImageryReady()).toBe(true);
   });
 });

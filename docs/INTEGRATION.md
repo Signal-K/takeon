@@ -21,6 +21,7 @@ map (`game.setView('flat')`). If neither suits your game, take
 import { createRoverGame, getBody, defaultSpec, preloadCore } from '@takeon/engine';
 
 await preloadCore();   // fetches and compiles takeon.wasm once
+// await preloadImagery();   // only if you draw a globe: fetches the NASA maps
 
 const game = createRoverGame({
   canvas: myCanvasElement,

@@ -9,6 +9,7 @@ import (
 	"log"
 	"math"
 	"net/http"
+	"os"
 	"strconv"
 
 	takeon "github.com/Signal-K/takeon-go"
@@ -188,6 +189,10 @@ func makeLandingMesh(id string, seed uint32) (mesh, error) {
 func main() {
 	addr := flag.String("addr", "127.0.0.1:4343", "listen address")
 	flag.Parse()
+	// The imagery asset is not embedded; the studio reads the canonical maps.
+	if _, err := takeon.LoadImageryFS(os.DirFS("data")); err != nil {
+		log.Fatalf("globe imagery (run from go/): %v", err)
+	}
 	http.HandleFunc("/api/profiles", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(takeon.SolarProfiles())

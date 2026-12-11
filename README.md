@@ -46,6 +46,9 @@ import { preloadCore } from '@takeon/engine';
 await preloadCore();      // fetches and compiles takeon.wasm
 ```
 
+Globe imagery is a separate, optional asset. Call `await preloadImagery()`
+only if you draw a planet or moon. The rover game never needs it.
+
 The web app persists to `localStorage` when no backend is configured — fully
 playable offline.
 
@@ -127,6 +130,15 @@ Two data channels feed generation:
   falls back to procedural relief, so nothing breaks in sandboxes/CI. The
   script also writes a manifest (`dem/expected.ts`) that `test/dem.test.ts`
   checks, so once fetched the data can't silently regress to the fallback.
+- **Globe imagery** — the NASA maps the solar renderer samples (Mars MOLA
+  height, Mercury/Mars/Venus/Earth mosaics, lunar LOLA/LROC) are not embedded
+  in the core. `go/scripts/build.sh wasm` packs them into
+  `go/dist/takeon-imagery.zip` (4.6 MB), and a host that shows a globe calls
+  `await preloadImagery()` once. Surface-only hosts never download it. The
+  30 MB of full-resolution sources are resampled to the limits of the 1024×512
+  render mesh (Mars height 1440×720, colour maps 2048×1024); `go run
+  ./cmd/shrink-imagery` regenerates them. `SampleObservedSurface` and
+  `SampleLunarSurface` return a clear "imagery is not loaded" error until then.
 - **Spectroscopy-informed mineralogy** — each body carries `minerals` vein
   weights derived from published surveys: TES/GRS hematite abundance makes
   Mars iron-dominated; Clementine UVVIS / M3 TiO₂ maps make the lunar maria
@@ -259,9 +271,11 @@ npm test               # engine unit tests (terrain determinism, sim, economy,
 - Presentation reads that the core owns (daylight, weather multipliers) are
   memoised against the state that decides them, so a frame does not cross the
   core bridge; before, each view asked several times per frame at ~1 ms each.
-- The Go core ships as its own file (`dist/go/takeon.wasm`, 4.9 MB, ~1.4 MB
+- The Go core ships as its own file (`dist/go/takeon.wasm`, 6.2 MB, ~1.7 MB
   gzipped) instead of base64 inside the JS bundle, which is now ~26 kB for the
   shim. `await preloadCore()` fetches and compiles it once (~20 ms warm, a few
   hundred ms on a cold cache); after that the API is synchronous as before.
   `@takeon/ui` and `@takeon/editor` call it for you, so the stock screens just
   show their loading state a moment longer. See [docs/go-runtime.md](docs/go-runtime.md).
+  The NASA globe maps used to add 30 MB to that file; they are now a 4.6 MB
+  asset that only globe views fetch.

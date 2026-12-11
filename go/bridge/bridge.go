@@ -32,6 +32,7 @@ type Request struct {
 
 	Voxels   []int                   `json:"voxels"`
 	VoxelsB64 string                 `json:"voxelsBase64"`
+	ImageryB64 string                `json:"imageryBase64"`
 	Op       string                  `json:"op"`
 	EngineID int                     `json:"engineId"`
 	Seed     uint32                  `json:"seed"`
@@ -259,6 +260,16 @@ func (s *Session) dispatch(r Request) (any, error) {
 	}
 	if r.Op == "capabilities" {
 		return takeon.Capabilities(), nil
+	}
+	if r.Op == "loadImagery" {
+		raw, err := base64.StdEncoding.DecodeString(r.ImageryB64)
+		if err != nil {
+			return nil, fmt.Errorf("takeon: imageryBase64: %w", err)
+		}
+		return takeon.LoadImageryZip(raw)
+	}
+	if r.Op == "imageryStatus" {
+		return takeon.ImageryStatusOf(), nil
 	}
 	if r.Op == "create" {
 		var e *takeon.Game

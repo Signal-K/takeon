@@ -88,7 +88,26 @@ resolution is limited by the input maps and image interpolation.
 
 `SampleObservedSurface` exposes imagery and, for Mars only, measured elevation;
 its missing elevation must not be interpreted as zero. Other bodies may still use procedural terrain or imagery only, and this observational data is not yet integrated with Landnam's
-scene or voxel generation. The API embeds the images, increasing binary size.
+scene or voxel generation.
+
+The images are **not embedded in the core**. `go/scripts/build.sh wasm` packs
+them into `takeon-imagery.zip` (4.6 MB, next to `takeon.wasm`), and a host calls
+`await preloadImagery()` only when it draws a globe. `SampleObservedSurface` and
+`SampleLunarSurface` return a clear "imagery is not loaded" error until then, so
+a surface-only host pays nothing. The full-resolution NASA sources (30 MB) are
+resampled to what the densest render mesh (1024×512) can show:
+
+| Map | Shipped | Source |
+|---|---|---|
+| Mars MOLA height | 1440×720 16-bit (1.3 MB) | 5760×2880 (17.5 MB) |
+| Mercury mosaic | 2048×1024 JPEG (0.5 MB) | 6132×3066 (6.6 MB) |
+| Earth / Venus / Mars colour | 2048×1024 or native JPEG | native |
+| Gas giants | 720×360 JPEG | native |
+| Lunar LOLA / LROC | 1440×720 + 2048×1024 (2 MB) | already at this size |
+
+Regenerate with `go run ./cmd/shrink-imagery -in <full-res maps>`. The rims of
+features smaller than the 15 km Mars cell lose height (mean error 56 m, p95
+248 m against the full map): that is the resolution limit, not a format loss.
 
 ### Earth and Mercury imagery
 

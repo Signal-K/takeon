@@ -70,6 +70,14 @@ stops packaging. The default engine embeds the paired artifacts to preserve the
 synchronous API; the additive `@takeon/engine/go` entry can load standalone
 artifacts asynchronously for headless or custom hosts.
 
+Globe imagery is a second asset, `dist/go/takeon-imagery.zip` (4.6 MB).
+`preloadCore()` does not fetch it. Call `await preloadImagery()` only when you
+render a planet or moon; it decodes the maps once through the `loadImagery`
+bridge op, and `isImageryReady()` reports the state. Without it the core keeps
+working and `SampleObservedSurface`/`SampleLunarSurface` return an explicit
+"imagery is not loaded" error. The maps used to be embedded in the WASM, which
+added ~30 MB for every host.
+
 ```js
 import { readFile } from 'node:fs/promises';
 import { loadGoCore } from '@takeon/engine/go';

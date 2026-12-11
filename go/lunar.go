@@ -1,27 +1,16 @@
 package takeon
 
 import (
-	"bytes"
-	_ "embed"
 	"fmt"
 	"image"
-	_ "image/jpeg"
-	_ "image/png"
 	"math"
-	"sync"
 )
 
 // NASA SVS CGI Moon Kit: LRO LOLA 4 pixels/degree elevation and 2K LROC
-// colour mosaic. https://svs.gsfc.nasa.gov/4720/
-//
-//go:embed data/lunar/ldem_4_uint.png
-var lunarElevationPNG []byte
-
-//go:embed data/lunar/lroc_color_2k.jpg
-var lunarColorJPG []byte
-var lunarOnce sync.Once
-var lunarElevation, lunarColor image.Image
-var lunarErr error
+// colour mosaic. https://svs.gsfc.nasa.gov/4720/ — loaded from the optional
+// imagery asset (see imagery.go), not embedded in the core.
+var lunarElevationName = "lunar/ldem_4_uint.png"
+var lunarColorName = "lunar/lroc_color_2k.jpg"
 
 // LunarSurfaceSample is a visualization of NASA LRO observations, not a game
 // survey or a new research finding. Elevation is relative to 1,737,400 m.
@@ -32,13 +21,6 @@ type LunarSurfaceSample struct {
 	Blue            float64 `json:"blue"`
 }
 
-func loadLunar() {
-	lunarElevation, _, lunarErr = image.Decode(bytes.NewReader(lunarElevationPNG))
-	if lunarErr != nil {
-		return
-	}
-	lunarColor, _, lunarErr = image.Decode(bytes.NewReader(lunarColorJPG))
-}
 func lunarPixel(im image.Image, lat, lon float64) (float64, float64, float64) {
 	bounds := im.Bounds()
 	w, h := bounds.Dx(), bounds.Dy()
@@ -65,15 +47,22 @@ func lunarPixel(im image.Image, lat, lon float64) (float64, float64, float64) {
 	mix := func(a, b, c, d float64) float64 { return ((a*(1-fx)+b*fx)*(1-fy) + (c*(1-fx)+d*fx)*fy) / 65535 }
 	return mix(r0, r1, r2, r3), mix(g0, g1, g2, g3), mix(b0, b1, b2, b3)
 }
+
+// SampleLunarSurface returns the measured lunar elevation and colour. It
+// returns ErrImageryNotLoaded until LoadImageryZip has run.
 func SampleLunarSurface(lat, lon float64) (LunarSurfaceSample, error) {
 	if math.IsNaN(lat) || math.IsInf(lat, 0) || lat < -90 || lat > 90 || math.IsNaN(lon) || math.IsInf(lon, 0) || lon < -180 || lon > 180 {
 		return LunarSurfaceSample{}, fmt.Errorf("takeon: invalid latitude or longitude")
 	}
-	lunarOnce.Do(loadLunar)
-	if lunarErr != nil {
-		return LunarSurfaceSample{}, lunarErr
+	elevation, err := imageryImage(lunarElevationName)
+	if err != nil {
+		return LunarSurfaceSample{}, err
 	}
-	elevation, _, _ := lunarPixel(lunarElevation, lat, lon)
-	r, g, b := lunarPixel(lunarColor, lat, lon)
-	return LunarSurfaceSample{elevation*65535*.5 - 10000, r, g, b}, nil
+	colour, err := imageryImage(lunarColorName)
+	if err != nil {
+		return LunarSurfaceSample{}, err
+	}
+	e, _, _ := lunarPixel(elevation, lat, lon)
+	r, g, b := lunarPixel(colour, lat, lon)
+	return LunarSurfaceSample{ElevationMeters: e*65535*.5 - 10000, Red: r, Green: g, Blue: b}, nil
 }

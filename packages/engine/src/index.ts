@@ -273,7 +273,12 @@ export {
   isCoreReady,
   coreWasmUrl,
   coreCapabilities,
+  preloadImagery,
+  isImageryReady,
+  imageryAssetUrl,
   type PreloadCoreOptions,
+  type PreloadImageryOptions,
+  type ImageryStatus,
 } from './go/sync.js';
 
 export {

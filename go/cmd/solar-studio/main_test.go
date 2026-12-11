@@ -1,11 +1,21 @@
 package main
 
 import (
+	"fmt"
 	"math"
+	"os"
 	"testing"
 
 	takeon "github.com/Signal-K/takeon-go"
 )
+
+func TestMain(m *testing.M) {
+	if _, err := takeon.LoadImageryFS(os.DirFS("../../data")); err != nil {
+		fmt.Fprintf(os.Stderr, "imagery: %v\n", err)
+		os.Exit(1)
+	}
+	os.Exit(m.Run())
+}
 
 func TestGeneratedMesh(t *testing.T) {
 	m, err := makeMesh("mars", 42, 16, 32)

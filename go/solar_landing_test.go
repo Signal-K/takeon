@@ -44,6 +44,13 @@ func TestSolarLanding(t *testing.T) {
 
 // These saved coordinates represent persisted destinations, not a snapshot of
 // implementation details: changes would move terrain underneath an active run.
+//
+// The Mars row moved once, on purpose: the MOLA height map was cut from
+// 5760×2880 to 1440×720 so it can leave the core. The sampling formula is
+// unchanged, but the map it reads is the box average of each 15 km cell, so
+// this point is 481 m lower (1.4e-4 of the planet radius). The Moon row is
+// unchanged because its map is already at 4 px/degree. Do not update these
+// numbers again without the same kind of deliberate data change.
 func TestSavedSolarLandingsV1(t *testing.T) {
 	for _, tc := range []struct {
 		id                       string
@@ -51,7 +58,7 @@ func TestSavedSolarLandingsV1(t *testing.T) {
 		lat, lon, center, corner float64
 		biome                    string
 	}{
-		{"mars", 42, 18.4, 77.2, 0.963652426224116, 0.963922676933357, "red-desert"},
+		{"mars", 42, 18.4, 77.2, 0.963510216458664, 0.963975917824343, "red-desert"},
 		{"moon", 7, -20.5, 120.25, 1.003002823479115, 1.003404101275979, "regolith"},
 		{"eros", 123, 12, -40, 0.998821772128219, 0.997985240065255, "regolith"},
 	} {

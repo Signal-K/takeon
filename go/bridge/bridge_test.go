@@ -1,10 +1,25 @@
 package bridge
 
 import (
+	"archive/zip"
+	"bytes"
+	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	takeon "github.com/Signal-K/takeon-go"
+	"os"
 	"testing"
 )
+
+// The globe samplers need the optional imagery asset; load the canonical
+// files from go/data, the same set the build packs.
+func TestMain(m *testing.M) {
+	if _, err := takeon.LoadImageryFS(os.DirFS("../data")); err != nil {
+		fmt.Fprintf(os.Stderr, "imagery: %v\n", err)
+		os.Exit(1)
+	}
+	os.Exit(m.Run())
+}
 
 func request(t *testing.T, s *Session, r Request) response {
 	t.Helper()
@@ -27,6 +42,38 @@ func success(t *testing.T, s *Session, r Request) any {
 	return out.Value
 }
 func encoded(v any) string { b, _ := json.Marshal(v); return string(b) }
+
+func TestImageryLoadContract(t *testing.T) {
+	var s Session
+	status := success(t, &s, Request{Op: "imageryStatus"}).(map[string]any)
+	if status["loaded"] != true {
+		t.Fatalf("bridge does not report the loaded imagery: %v", status)
+	}
+	if images, _ := status["images"].([]any); len(images) != 10 {
+		t.Fatalf("imagery status lists %d images: %v", len(images), status)
+	}
+	if request(t, &s, Request{Op: "loadImagery", ImageryB64: "not base64"}).OK {
+		t.Fatal("invalid base64 accepted")
+	}
+
+	// A zip that is valid but does not hold the manifest must be rejected.
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	w, err := zw.Create("planetary/earth.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write([]byte{0xff, 0xd8, 0xff, 0xd9}); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	out := request(t, &s, Request{Op: "loadImagery", ImageryB64: base64.StdEncoding.EncodeToString(buf.Bytes())})
+	if out.OK {
+		t.Fatal("an asset without the manifest was accepted")
+	}
+}
 
 func TestLandingVersionCompatibility(t *testing.T) {
 	var s Session

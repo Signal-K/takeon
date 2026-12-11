@@ -58,6 +58,29 @@ bump). The dependency ranges are raised to match: `@takeon/ui` and
 - The Go core is built with `-ldflags '-s -w'`, so the shipped
   `takeon.wasm`/`artifacts` pair is ~90 kB smaller.
 
+### globe imagery is an optional asset
+
+- **The NASA maps leave the core.** `takeon.wasm` was 36.5 MB, mostly because it
+  embedded 30 MB of planet and moon imagery. The maps are now one separate
+  asset, `dist/go/takeon-imagery.zip` (4.6 MB), and the WASM falls to 6.2 MB
+  (1.7 MB gzipped). The published engine tarball drops from 31 MB to 6.4 MB.
+- `preloadImagery()` fetches and decodes the zip once; `isImageryReady()`
+  reports the state. Both are exported from `@takeon/engine` and re-exported
+  from `@takeon/pixi`. Pass `imageryBytes` for Node/embedded hosts. Hosts that
+  stay on the surface never download it.
+- **Behaviour change for globe hosts:** `SampleObservedSurface` and
+  `SampleLunarSurface` (and the styled globe samples built on them) return a
+  clear "imagery is not loaded" error until the asset is loaded. The voxel
+  game, terrain generation and all other core calls are unchanged.
+- **Textures cut to what the renderer can show.** The 5760×2880 Mars MOLA map
+  becomes 1440×720 16-bit (17.5 MB → 1.3 MB); the 6132×3066 Mercury mosaic
+  becomes 2048×1024 JPEG (6.6 MB → 0.5 MB); the remaining colour maps are
+  capped at 2048 wide. Height error against the full map is 56 m mean, 248 m
+  95th percentile — below the 15 km cell the downsample creates. Regenerate
+  with `go run ./cmd/shrink-imagery -in <full-res maps>`.
+- The build packs the asset (`go/scripts/build.sh wasm` runs
+  `cmd/pack-imagery`), and the engine package publishes it next to the wasm.
+
 ### @takeon/engine: solid art (KES-530)
 
 - `render/solid.ts`: entities modelled as boxes, discs and frustums in world units and drawn through the terrain projection, so they keep the ground's perspective at any camera elevation. `roverModel` (a one-tile rover that follows the build) and `structureModel` (pad, habitat, frame, solar, beacon, rig, cache, refinery, generator, pylon).
