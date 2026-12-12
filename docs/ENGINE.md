@@ -151,6 +151,10 @@ changes what the core charges. A refusal raises `upgradeFailed` with a reason.
 In the mission view, tap the lander's tile to fit the next module from the
 context menu.
 
+`upgradeMobility` is a core command in the same way. The core checks the hold,
+charges the tier cost from `mobilityCosts` in the same `rules.json`, and stops
+at tier 3. The rover has no target structure, so no reach check applies.
+
 A kit can be added or replaced at runtime with `registerLanderKit`, once its
 structure type exists in the build catalog.
 

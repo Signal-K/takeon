@@ -37,7 +37,7 @@ P photo, X scan, drag pans, wheel/pinch zooms, tap = tap-to-drive. Pass
 `controls: false` to drive everything through the API instead:
 `game.move(dir)`, `game.mine()`, `game.photo()`, `game.scan()`,
 `game.build(type)`, `game.craft(id)`, `game.placeBlock()`, `game.repair()`,
-`game.deposit()`, `game.launchCargo()`, `game.upgradeMobility()`,
+`game.deposit()`, `game.launchCargo()`, `game.upgradeMobility()` (a core command too: the hold is charged in Go),
 `game.upgradeStructure(id)` (fits the next lander module),
 `game.walkTo(x, y)`, `game.orderMine(x, y)`, `game.rotateView()`,
 `game.save()`.

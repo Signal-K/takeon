@@ -265,6 +265,8 @@ func (g *Game) Command(kind, arg string) (any, error) {
 		return g.Demolish(arg), nil
 	case "upgradeStructure":
 		return g.UpgradeStructure(arg), nil
+	case "upgradeMobility":
+		return g.UpgradeMobility(), nil
 	case "scan":
 		return g.Scan(), nil
 	case "photo":
@@ -304,8 +306,6 @@ func (g *Game) HostCommand(kind, text string, arg int, dt float64) (any, error) 
 		return g.DepositCargo(), nil
 	case "launchCargo":
 		return g.LaunchCargo(), nil
-	case "upgradeMobility":
-		return g.UpgradeMobility(), nil
 	case "placeBlock":
 		return g.PlaceBlock(), nil
 	case "repair":
