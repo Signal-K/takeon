@@ -1,10 +1,10 @@
 /*
- * @takeon/ui — pulp sci-fi skin.
+ * @takeon/ui — quiet instrument skin.
  *
- * Visual direction is a homage to Out There: Ω: comic-book space pulp read as
- * instrumentation. Hex cells for anything you press, notched panel frames with
- * hairline neon edges, segmented gauges instead of smooth bars, and uppercase
- * condensed type. Nothing is loaded from the network — no web fonts, no
+ * Visual direction is a homage to Out There: Ω: light cream controls floating
+ * over a warm planet, dark warm ink for type, one amber accent. Soft shadows
+ * and thin neutral borders replace neon edges, and labels read as plain words
+ * rather than chrome. Nothing is loaded from the network — no web fonts, no
  * images: the whole look is variables, borders and clip-paths.
  *
  * Everything is driven by `--tk-*` custom properties, so a host game can
@@ -17,24 +17,23 @@
 }
 
 :where(.tk-mission, .tk-scope) {
-  --tk-bg: #060a14;
-  --tk-panel: rgba(10, 18, 33, 0.88);
-  --tk-panel-solid: #0b1424;
-  --tk-panel-raised: #12203a;
-  --tk-border: #29506b;
-  --tk-hairline: rgba(126, 224, 226, 0.35);
-  --tk-text: #e6f3f7;
-  --tk-text-dim: #7ba2b8;
-  --tk-accent: #5fe3d8;
-  --tk-accent-2: #ffb03a;
-  --tk-good: #6fdc8c;
-  --tk-warn: #ffb03a;
-  --tk-bad: #ff5f5f;
-  --tk-radius: 2px;
-  --tk-notch: 10px;
-  --tk-font: 'Barlow Condensed', 'Roboto Condensed', 'Avenir Next Condensed', 'Helvetica Neue',
-    system-ui, -apple-system, sans-serif;
-  --tk-glow: 0 0 14px rgba(95, 227, 216, 0.18);
+  --tk-bg: #241d17;
+  --tk-panel: rgba(246, 240, 229, 0.92);
+  --tk-panel-solid: #f6f0e5;
+  --tk-panel-raised: #fffaf1;
+  --tk-border: #d3c6b1;
+  --tk-hairline: rgba(42, 38, 34, 0.16);
+  --tk-text: #2a2622;
+  --tk-text-dim: #746a5c;
+  --tk-accent: #b86c15;
+  --tk-accent-2: #d9862b;
+  --tk-good: #3f8269;
+  --tk-warn: #b86c15;
+  --tk-bad: #a8402a;
+  --tk-radius: 10px;
+  --tk-notch: 8px;
+  --tk-font: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --tk-glow: 0 2px 10px rgba(42, 38, 34, 0.14);
 }
 
 /* Notched frame: the signature panel silhouette (corner cut top-left and
@@ -57,18 +56,17 @@
   background: var(--tk-bg);
   color: var(--tk-text);
   font-family: var(--tk-font);
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
 }
 
-/* Vignette: pushes the eye to the middle of the scene, the way a comic panel
-   darkens toward its border. Never intercepts input. */
+/* Vignette: a light warm wash toward the edges. Never intercepts input. */
 .tk-mission::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 4;
-  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(3, 6, 14, 0.55) 100%);
+  background: radial-gradient(ellipse at 50% 45%, transparent 70%, rgba(36, 29, 23, 0.22) 100%);
 }
 
 .tk-canvas {
@@ -95,23 +93,23 @@
 .tk-btn {
   font: inherit;
   font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--tk-text);
   cursor: pointer;
   border: 1px solid var(--tk-border);
   background: var(--tk-panel);
   border-radius: var(--tk-radius);
   padding: 8px 14px;
-  transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 1px 3px rgba(42, 38, 34, 0.08);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
   touch-action: manipulation;
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 
 .tk-btn:hover:not(:disabled) {
   border-color: var(--tk-accent);
   color: var(--tk-accent);
-  box-shadow: var(--tk-glow);
+  background: var(--tk-panel-raised);
 }
 
 .tk-btn:active:not(:disabled) {
@@ -130,9 +128,9 @@
 }
 
 .tk-btn-primary {
-  background: linear-gradient(135deg, rgba(95, 227, 216, 0.22), rgba(95, 227, 216, 0.06));
+  background: var(--tk-accent);
   border-color: var(--tk-accent);
-  color: var(--tk-accent);
+  color: #fffaf1;
   font-weight: 600;
 }
 
@@ -165,8 +163,7 @@
   padding: 8px 14px;
   background: var(--tk-panel);
   border: 1px solid var(--tk-border);
-  border-top-color: var(--tk-hairline);
-  box-shadow: inset 0 1px 0 rgba(126, 224, 226, 0.12);
+  box-shadow: 0 2px 8px rgba(42, 38, 34, 0.12);
   clip-path: polygon(
     var(--tk-notch) 0,
     100% 0,
@@ -194,7 +191,6 @@
   font-size: 15px;
   line-height: 1;
   color: var(--tk-meter-colour);
-  filter: drop-shadow(0 0 6px currentColor);
 }
 
 .tk-meter-body {
@@ -208,8 +204,7 @@
   align-items: baseline;
   gap: 10px;
   font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.02em;
   color: var(--tk-text-dim);
 }
 
@@ -231,8 +226,9 @@
   display: block;
   height: 7px;
   margin-top: 4px;
-  background: rgba(126, 224, 226, 0.1);
-  border: 1px solid rgba(126, 224, 226, 0.22);
+  background: rgba(42, 38, 34, 0.1);
+  border: none;
+  border-radius: 3px;
   overflow: hidden;
 }
 
@@ -240,7 +236,7 @@
   display: block;
   height: 100%;
   background: var(--tk-meter-colour);
-  box-shadow: 0 0 10px var(--tk-meter-colour);
+  border-radius: 3px;
   transition: width 0.3s;
 }
 
@@ -272,20 +268,18 @@
   padding: 6px 12px;
   font-family: inherit;
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.01em;
   color: var(--tk-text-dim);
   white-space: nowrap;
-  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  border-radius: 999px;
 }
 
 .tk-chip b {
   font-size: 13px;
   color: var(--tk-accent);
-  filter: drop-shadow(0 0 6px rgba(95, 227, 216, 0.5));
 }
 
-.tk-chip[data-tone='warn'] b { color: var(--tk-accent-2); filter: drop-shadow(0 0 6px rgba(255, 176, 58, 0.5)); }
+.tk-chip[data-tone='warn'] b { color: var(--tk-accent-2); }
 .tk-chip[data-tone='bad'] b { color: var(--tk-bad); }
 
 button.tk-chip {
@@ -313,7 +307,8 @@ button.tk-chip:hover {
 .tk-dpad button {
   font: inherit;
   font-size: 17px;
-  color: var(--tk-text-dim);
+  font-weight: 400;
+  color: var(--tk-text);
   border: none;
   padding: 0;
   cursor: pointer;
@@ -321,8 +316,8 @@ button.tk-chip:hover {
   -webkit-user-select: none;
   touch-action: manipulation;
   background: var(--tk-panel);
-  box-shadow: inset 0 0 0 1px var(--tk-border);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(42, 38, 34, 0.1);
   transition: color 0.12s, background 0.12s;
 }
 
@@ -332,7 +327,7 @@ button.tk-chip:hover {
 }
 
 .tk-dpad button:active {
-  color: var(--tk-bg);
+  color: #fffaf1;
   background: var(--tk-accent);
 }
 
@@ -367,16 +362,16 @@ button.tk-chip:hover {
   justify-content: center;
   gap: 3px;
   font-family: inherit;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--tk-text-dim);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--tk-text);
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
   background: var(--tk-panel);
-  box-shadow: inset 0 0 0 1px var(--tk-border);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(42, 38, 34, 0.1);
   transition: color 0.12s, background 0.12s;
 }
 
@@ -395,11 +390,10 @@ button.tk-chip:hover {
 .tk-action:hover {
   color: var(--tk-accent);
   background: var(--tk-panel-raised);
-  box-shadow: inset 0 0 0 1px var(--tk-accent);
 }
 
 .tk-action:active {
-  color: var(--tk-bg);
+  color: #fffaf1;
   background: var(--tk-accent);
 }
 
@@ -410,18 +404,19 @@ button.tk-chip:hover {
 
 .tk-action-label {
   font-size: 9px;
+  font-weight: 500;
+  color: var(--tk-text-dim);
 }
 
 /* The tray opener reads as a distinct "more" control, not just another tool,
    so a dashed ring marks it apart from the honeycomb around it. */
 .tk-action-more {
-  box-shadow: inset 0 0 0 1px var(--tk-border), inset 0 0 0 3px transparent;
+  box-shadow: 0 1px 3px rgba(42, 38, 34, 0.1);
 }
 
 .tk-action-more[aria-expanded='true'] {
   color: var(--tk-accent);
   background: var(--tk-panel-raised);
-  box-shadow: inset 0 0 0 1px var(--tk-accent);
 }
 
 /* Invisible click-catcher so an outside tap closes the tray; sits under it
@@ -447,16 +442,15 @@ button.tk-chip:hover {
   gap: 2px;
   background: var(--tk-panel-solid);
   border: 1px solid var(--tk-border);
-  border-right: 2px solid var(--tk-accent);
+  border-radius: var(--tk-radius);
   padding: 8px;
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 8px 24px rgba(42, 38, 34, 0.18);
 }
 
 .tk-tray-head {
-  font-size: 10px;
-  color: var(--tk-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
+  font-size: 11px;
+  color: var(--tk-text-dim);
+  letter-spacing: 0.02em;
   padding: 2px 10px 6px;
   border-bottom: 1px solid var(--tk-border);
   margin-bottom: 4px;
@@ -468,9 +462,10 @@ button.tk-chip:hover {
   gap: 10px;
   font: inherit;
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--tk-text);
+  border-radius: 8px;
   background: none;
   border: 1px solid transparent;
   padding: 9px 10px;
@@ -481,7 +476,7 @@ button.tk-chip:hover {
 .tk-tray button:hover {
   border-color: var(--tk-hairline);
   color: var(--tk-accent);
-  background: rgba(95, 227, 216, 0.07);
+  background: var(--tk-panel-raised);
 }
 
 .tk-tray-icon {
@@ -526,8 +521,7 @@ button.tk-chip:hover {
   margin-top: 4px;
   text-align: center;
   font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.04em;
   color: var(--tk-text-dim);
 }
 
@@ -581,17 +575,18 @@ button.tk-chip:hover {
   gap: 2px;
   background: var(--tk-panel-solid);
   border: 1px solid var(--tk-border);
-  border-left: 2px solid var(--tk-accent);
+  border-radius: var(--tk-radius);
   padding: 8px;
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 8px 24px rgba(42, 38, 34, 0.18);
 }
 
 .tk-tilemenu button {
   font: inherit;
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--tk-text);
+  border-radius: 8px;
   background: none;
   border: 1px solid transparent;
   padding: 8px 10px;
@@ -602,14 +597,13 @@ button.tk-chip:hover {
 .tk-tilemenu button:hover {
   border-color: var(--tk-hairline);
   color: var(--tk-accent);
-  background: rgba(95, 227, 216, 0.07);
+  background: var(--tk-panel-raised);
 }
 
 .tk-tilemenu-head {
-  font-size: 10px;
-  color: var(--tk-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
+  font-size: 11px;
+  color: var(--tk-text-dim);
+  letter-spacing: 0.02em;
   padding: 2px 10px 6px;
   border-bottom: 1px solid var(--tk-border);
   margin-bottom: 4px;
@@ -636,19 +630,19 @@ button.tk-chip:hover {
   max-width: 100%;
   background: var(--tk-panel-solid);
   border: 1px solid var(--tk-border);
-  border-left: 3px solid var(--tk-accent);
-  padding: 9px 14px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--tk-text);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 6px 18px rgba(42, 38, 34, 0.16);
   animation: tk-toast-in 0.18s ease-out;
 }
 
-.tk-toast-warn { border-left-color: var(--tk-warn); }
-.tk-toast-good { border-left-color: var(--tk-good); }
-.tk-toast-bad { border-left-color: var(--tk-bad); color: #ffd9d9; }
+.tk-toast-warn { border-color: var(--tk-warn); }
+.tk-toast-good { border-color: var(--tk-good); }
+.tk-toast-bad { border-color: var(--tk-bad); color: var(--tk-bad); }
 
 @keyframes tk-toast-in {
   from { opacity: 0; transform: translateY(6px); }
@@ -660,7 +654,7 @@ button.tk-chip:hover {
 .tk-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(3, 6, 14, 0.78);
+  background: rgba(36, 29, 23, 0.55);
   z-index: 30;
   display: flex;
   align-items: flex-end;
@@ -675,7 +669,8 @@ button.tk-chip:hover {
   display: flex;
   flex-direction: column;
   color: var(--tk-text);
-  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.6);
+  border-radius: var(--tk-radius);
+  box-shadow: 0 -8px 30px rgba(42, 38, 34, 0.22);
 }
 
 @media (min-width: 700px) {
@@ -698,16 +693,15 @@ button.tk-chip:hover {
   gap: 10px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--tk-border);
-  background: linear-gradient(90deg, rgba(95, 227, 216, 0.14), transparent 70%);
+  background: none;
 }
 
 .tk-modal-title {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--tk-accent);
+  letter-spacing: 0;
+  color: var(--tk-text);
 }
 
 .tk-modal-close {
@@ -758,15 +752,14 @@ button.tk-chip:hover {
   color: var(--tk-text);
   cursor: pointer;
   border: 1px solid var(--tk-border);
-  border-left: 2px solid var(--tk-border);
-  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--tk-radius);
+  background: var(--tk-panel-raised);
   padding: 10px 14px;
 }
 
 .tk-option:hover:not(:disabled) {
-  border-color: var(--tk-hairline);
-  border-left-color: var(--tk-accent);
-  background: rgba(95, 227, 216, 0.06);
+  border-color: var(--tk-accent);
+  background: #fffdf7;
 }
 
 .tk-option:disabled {
@@ -782,8 +775,8 @@ button.tk-chip:hover {
 
 .tk-option-info b {
   font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .tk-option-desc {
@@ -796,11 +789,11 @@ button.tk-chip:hover {
 .tk-tag {
   font-size: 10px;
   padding: 3px 9px;
-  background: rgba(126, 224, 226, 0.08);
+  background: var(--tk-panel-raised);
   border: 1px solid var(--tk-border);
+  border-radius: 999px;
   color: var(--tk-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
@@ -822,15 +815,14 @@ button.tk-chip:hover {
 .tk-table td {
   text-align: left;
   padding: 7px 4px;
-  border-bottom: 1px solid rgba(41, 80, 107, 0.5);
+  border-bottom: 1px solid var(--tk-border);
 }
 
 .tk-table th {
-  color: var(--tk-accent);
+  color: var(--tk-text-dim);
   font-weight: 500;
   font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.02em;
 }
 
 /* ── Small screens ──────────────────────────────────────────────────── */

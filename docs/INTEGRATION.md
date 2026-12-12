@@ -18,7 +18,9 @@ map (`game.setView('flat')`). If neither suits your game, take
 ## 1. Drop-in canvas (any host)
 
 ```ts
-import { createRoverGame, getBody, defaultSpec } from '@takeon/engine';
+import { createRoverGame, getBody, defaultSpec, preloadCore } from '@takeon/engine';
+
+await preloadCore();   // fetches and compiles takeon.wasm once
 
 const game = createRoverGame({
   canvas: myCanvasElement,
@@ -35,7 +37,9 @@ P photo, X scan, drag pans, wheel/pinch zooms, tap = tap-to-drive. Pass
 `controls: false` to drive everything through the API instead:
 `game.move(dir)`, `game.mine()`, `game.photo()`, `game.scan()`,
 `game.build(type)`, `game.craft(id)`, `game.placeBlock()`, `game.repair()`,
-`game.deposit()`, `game.launchCargo()`, `game.upgradeMobility()`,
+`game.deposit()`, `game.launchCargo()`, `game.upgradeMobility()` and `game.upgradeArm()` (core commands too: the hold
+is charged in Go),
+`game.upgradeStructure(id)` (fits the next lander module),
 `game.walkTo(x, y)`, `game.orderMine(x, y)`, `game.rotateView()`,
 `game.save()`.
 
@@ -50,7 +54,9 @@ live inside a Pixi scene (a building interior, a minigame window, a tab):
 
 ```ts
 import * as PIXI from 'pixi.js';
-import { mountRoverGame } from '@takeon/pixi';
+import { mountRoverGame, preloadCore } from '@takeon/pixi';
+
+await preloadCore();   // once, before the first mount
 
 const mounted = mountRoverGame({
   pixi: PIXI, stage: app.stage, ticker: app.ticker, view: app.canvas,

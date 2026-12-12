@@ -2,6 +2,7 @@
 package bridge
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	takeon "github.com/Signal-K/takeon-go"
@@ -17,6 +18,7 @@ type Request struct {
 	Raw     json.RawMessage    `json:"raw"`
 
 	Voxels   []int              `json:"voxels"`
+	VoxelsB64 string            `json:"voxelsBase64"`
 	Op       string             `json:"op"`
 	EngineID int                `json:"engineId"`
 	Seed     uint32             `json:"seed"`
@@ -133,11 +135,21 @@ func (s *Session) dispatch(r Request) (any, error) {
 		}
 		b := r.Config.Body
 		w := takeon.NewVoxelWorld(b.Size, b.MaxHeight)
-		if len(r.Voxels) != b.Size*b.Size*b.MaxHeight {
-			return nil, fmt.Errorf("takeon: invalid world data")
-		}
-		if err := w.ImportVoxels(r.Voxels); err != nil {
-			return nil, err
+		if r.VoxelsB64 != "" {
+			raw, err := base64.StdEncoding.DecodeString(r.VoxelsB64)
+			if err != nil {
+				return nil, err
+			}
+			if err := w.ImportBytes(raw); err != nil {
+				return nil, err
+			}
+		} else {
+			if len(r.Voxels) != b.Size*b.Size*b.MaxHeight {
+				return nil, fmt.Errorf("takeon: invalid world data")
+			}
+			if err := w.ImportVoxels(r.Voxels); err != nil {
+				return nil, err
+			}
 		}
 
 		return takeon.GenerateAnomalies(b, w, int64(r.Seed)), nil
@@ -239,7 +251,7 @@ func (s *Session) dispatch(r Request) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		return map[string]any{"result": value, "state": e.HostState(), "events": json.RawMessage(events)}, nil
+		return simReply{Result: value, State: e.HostState(), Events: json.RawMessage(events)}, nil
 	default:
 		return nil, fmt.Errorf("takeon: unsupported operation %q", r.Op)
 	}

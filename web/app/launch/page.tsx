@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { canReach, computeStats, listBodies, type RoverSpec } from '@takeon/engine';
+import { CoreGate } from '../../lib/core-gate';
 import { useSync } from '../../lib/sync-context';
 
 function LaunchPageInner() {
@@ -89,7 +90,9 @@ function LaunchPageInner() {
 export default function LaunchPage() {
   return (
     <Suspense fallback={<main className="shell">Loading…</main>}>
-      <LaunchPageInner />
+      <CoreGate label="Loading launch window…">
+        <LaunchPageInner />
+      </CoreGate>
     </Suspense>
   );
 }

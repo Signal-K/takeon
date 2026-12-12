@@ -9,7 +9,14 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  ARM_TOOLS,
   createRoverGame,
+  getArmPose,
+  getArmTool,
+  isCoreReady,
+  preloadCore,
+  setArmPose,
+  setArmTool,
   GAME_EVENT_KEYS,
   RESOURCE_NAMES,
   STRUCTURES,
@@ -72,6 +79,10 @@ export interface MissionHud {
   /** Which action buttons the fitted parts support. */
   can: { mine: boolean; photo: boolean; scan: boolean };
   mobility: number;
+  /** Manipulator arm level, 0..3. */
+  arm: number;
+  /** Tool head the manipulator carries, e.g. "Scoop". */
+  armTool: string;
   /** Which renderer is live: the iso diorama or the flat 2D map. */
   view: ViewKind;
   structures: number;
@@ -103,6 +114,14 @@ export interface MissionActions {
   deposit(): void;
   launchCargo(): void;
   upgradeMobility(): void;
+  /** Swing the manipulator arm; delta in -1..1 steps. */
+  armSwing(delta: number): void;
+  /** Raise or lower the manipulator arm; delta in 0..1 steps. */
+  armLift(delta: number): void;
+  /** Cycle the tool head on the arm (-1 or +1). */
+  armTool(delta: number): void;
+  /** Fit the next arm tier; the core charges the hold. */
+  upgradeArm(): void;
   rotateView(): void;
   /** Switch renderer: 'iso' diorama or 'flat' top-down map. */
   setView(view: ViewKind): void;
@@ -111,6 +130,8 @@ export interface MissionActions {
   centreCamera(): void;
   demolish(id: string): void;
   rotateStructure(id: string): void;
+  /** Fit the next module of a lander kit; the core charges the hold. */
+  upgradeStructure(id: string): void;
   /** Persist immediately (also runs on autosave and on tab hide). */
   save(): Promise<void>;
   /** Bank the yield and finish. Resolves with the credits awarded. */
@@ -205,6 +226,27 @@ export function MissionProvider(props: MissionProviderProps) {
   const cb = useRef(props);
   cb.current = props;
 
+  // The core is a fetched asset now, so the mission waits for it once.
+  const [coreReady, setCoreReady] = useState(isCoreReady());
+  useEffect(() => {
+    if (coreReady) return;
+    let live = true;
+    void preloadCore()
+      .then(() => {
+        if (live) setCoreReady(true);
+      })
+      .catch((err: unknown) => {
+        if (!live) return;
+        const message = err instanceof Error ? err.message : String(err);
+        setError(message);
+        setStatus('error');
+        cb.current.onError?.(message);
+      });
+    return () => {
+      live = false;
+    };
+  }, [coreReady]);
+
   const pushToast = useCallback((text: string, kind: ToastKind = 'info') => {
     const id = ++toastSeq;
     setToasts((t) => [...t.slice(-3), { id, text, kind }]);
@@ -219,7 +261,7 @@ export function MissionProvider(props: MissionProviderProps) {
   );
 
   useEffect(() => {
-    if (!canvas) return;
+    if (!canvas || !coreReady) return;
     let game: RoverGame;
     try {
       game = createRoverGame({
@@ -301,7 +343,7 @@ export function MissionProvider(props: MissionProviderProps) {
     // Restarting a mission is a remount concern: only the render surface and
     // the identity of the world/rover may trigger a reboot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvas, body.id, spec.id, resume?.id, seed, controls, audio, view, sync]);
+  }, [canvas, coreReady, body.id, spec.id, resume?.id, seed, controls, audio, view, sync]);
 
   const actions = useMemo<MissionActions>(() => {
     const g = () => gameRef.current;
@@ -319,8 +361,20 @@ export function MissionProvider(props: MissionProviderProps) {
       repair: () => g()?.repair(),
       demolish: (id) => g()?.demolish(id),
       rotateStructure: (id) => g()?.rotateStructure(id),
+      upgradeStructure: (id) => {
+        g()?.upgradeStructure(id);
+      },
       launchCargo: () => g()?.launchCargo(),
       upgradeMobility: () => g()?.upgradeMobility(),
+      armSwing: (delta) => setArmPose({ swing: getArmPose().swing + delta }),
+      armLift: (delta) => setArmPose({ lift: getArmPose().lift + delta }),
+      armTool: (delta) => {
+        const i = ARM_TOOLS.indexOf(getArmTool());
+        const next = ARM_TOOLS[(i + delta + ARM_TOOLS.length) % ARM_TOOLS.length];
+        setArmTool(next);
+      },
+      upgradeArm: () =>
+        (g() as unknown as { upgradeArm?: () => boolean } | null)?.upgradeArm?.(),
       rotateView: () => g()?.rotateView(),
       setView: (view) => g()?.setView(view),
       toggleView: () => g()?.toggleView() ?? 'iso',
@@ -425,6 +479,13 @@ export function useMissionActions(): MissionActions {
   return useMission().actions;
 }
 
+const TOOL_NAMES: Record<string, string> = {
+  'tool-scoop': 'Scoop',
+  'tool-drill': 'Drill',
+  'tool-gripper': 'Gripper',
+  'tool-cam': 'Camera',
+};
+
 function sampleHud(game: RoverGame): MissionHud {
   const r = game.sim.rover;
   const w = game.sim.weather;
@@ -459,6 +520,8 @@ function sampleHud(game: RoverGame): MissionHud {
       scan: r.stats.scanRadius > 0,
     },
     mobility: r.upgrades?.mobility ?? 0,
+    arm: (r.upgrades as { arm?: number } | undefined)?.arm ?? 0,
+    armTool: TOOL_NAMES[getArmTool()] ?? getArmTool(),
     view: game.view,
     structures: game.sim.structures.length,
     anomalies: {
@@ -521,7 +584,14 @@ function wireEvents(
     toast(`🚀 ${auto ? 'Auto-launch' : 'Launch'}: ${total} units away`, 'good'),
   );
   on('launchFailed', ({ reason }) => toast(reason, 'warn'));
-  on('upgraded', ({ level }) => toast(`Mobility kit fitted (tier ${level})`, 'good'));
+  on('upgraded', (payload) =>
+    toast(
+      payload.kind === 'structure'
+        ? `🔧 Module fitted: ${payload.name ?? `tier ${payload.level}`}`
+        : `Mobility kit fitted (tier ${payload.level})`,
+      'good',
+    ),
+  );
   on('upgradeFailed', ({ reason }) => toast(reason, 'warn'));
   on('habitatComplete', () => toast('🏠 Habitat complete', 'good'));
   on('damaged', ({ amount, reason }) => {

@@ -42,11 +42,13 @@ func TestExpandedGameplayAgainstTypeScript(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			got := g.HostState()
-			got["result"] = result
-			b, _ := json.Marshal(got)
+			b, _ := json.Marshal(g.HostState())
 			var actual map[string]any
 			_ = json.Unmarshal(b, &actual)
+			rb, _ := json.Marshal(result)
+			var resultValue any
+			_ = json.Unmarshal(rb, &resultValue)
+			actual["result"] = resultValue
 			var compare func(string, any, any)
 			compare = func(path string, want, got any) {
 				switch w := want.(type) {

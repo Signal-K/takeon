@@ -1,6 +1,8 @@
 import type { Anomaly, Structure } from '../types.js';
 import { shade } from './sprites.js';
 import { roundRect } from './rover.js';
+import { drawLander } from './lander-rig.js';
+import { getLanderKit } from '../world/lander-kits.js';
 
 /**
  * Procedural entity art for structures, launches and anomalies, drawn as
@@ -21,6 +23,14 @@ export function drawStructure(
   daylight: number,
   powered = false,
 ): void {
+  // Landers are their own kit: a landed craft assembled from module sheets,
+  // with levels that deploy more hardware. See `lander-rig.ts`.
+  const kit = getLanderKit(st.type);
+  if (kit) {
+    drawLander(ctx, x, y, s, kit, st, time, daylight, powered);
+    return;
+  }
+
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);

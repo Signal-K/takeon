@@ -5,7 +5,8 @@
  *   npx -y esbuild packages/engine/scripts/golden.ts --bundle --platform=node \
  *     --format=esm --outfile=/tmp/takeon-golden.mjs && node /tmp/takeon-golden.mjs golden
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { preloadCore } from '../src/go/sync.js';
 import { mulberry32, hash2, hash3 } from '../src/util/rng.js';
 import { valueNoise2, fbm2, perlin2, simplex2, worley2, makeNoise } from '../src/util/noise/index.js';
 import type { NoiseConfig } from '../src/util/noise/index.js';
@@ -18,6 +19,9 @@ import { EventBus } from '../src/util/events.js';
 import { CHUNK_SIZE } from '../src/world/biomes.js';
 import { PARTS } from '../src/parts/catalog.js';
 
+await preloadCore({
+  wasmBytes: readFileSync(new URL('../dist/go/takeon.wasm', import.meta.url)),
+});
 const out = process.argv[2] ?? 'golden';
 mkdirSync(out, { recursive: true });
 const dump = (name: string, data: unknown) => writeFileSync(`${out}/${name}.json`, JSON.stringify(data));

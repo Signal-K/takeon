@@ -645,7 +645,8 @@ describe('save schema versioning', () => {
       events: new EventBus(),
       resume: legacy,
     });
-    expect(resumed.rover.upgrades).toEqual({ mobility: 0 });
+    // Pre-arm saves must gain tier zero without spending cargo or changing mobility.
+    expect(resumed.rover.upgrades).toEqual({ mobility: 0, arm: 0 });
     expect(resumed.status).toBe('active');
     expect(resumed.serialize().schemaVersion).toBe(MISSION_SCHEMA_VERSION);
   });

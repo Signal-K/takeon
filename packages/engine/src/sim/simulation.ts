@@ -18,6 +18,7 @@ import { makeId } from '../util/rng.js';
 import { VoxelWorld } from '../world/world.js';
 import { runWorldLayers } from '../world/layers.js';
 import { coreCall } from '../go/sync.js';
+import { decodeBase64 } from '../util/base64.js';
 import { coreConfig } from './core-config.js';
 import { defaultSpec } from '../parts/assembly.js';
 
@@ -76,6 +77,8 @@ const releasedEngines =
         }
       });
 
+import { getLanderKit, landerLevel, landerSettled } from '../world/lander-kits.js';
+
 /** Compatibility projection over the Go simulation. The host may edit public
  * fields as before; command costs, rules, world edits and ticks run only in Go. */
 export class Simulation {
@@ -120,16 +123,11 @@ export class Simulation {
       }
     }
 
-    const world = coreCall<{ size: number; maxHeight: number; voxels: number[] }>('world', {
+    const world = coreCall<{ size: number; maxHeight: number; voxels: string }>('world', {
       engineId: this.engineId,
     });
     this.world = new VoxelWorld(world.size, world.maxHeight);
-    for (let y = 0; y < world.size; y++)
-      for (let x = 0; x < world.size; x++)
-        for (let z = 0; z < world.maxHeight; z++) {
-          const m = world.voxels[(y * world.size + x) * world.maxHeight + z];
-          if (m) this.world.setRaw(x, y, z, m);
-        }
+    this.world.loadRaw(decodeBase64(world.voxels));
     runWorldLayers(opts.body, this.seed, this.world);
     const initial = coreCall<CoreState>('hostState', { engineId: this.engineId });
     this.landingSite = initial.landingSite;
@@ -192,7 +190,14 @@ export class Simulation {
     const previous = new Map(this.structures.map((v) => [v.id, v]));
     this.structures = s.structures.map((v) => {
       const existing = previous.get(v.id);
-      return existing ? Object.assign(existing, v) : v;
+      if (!existing) return v;
+      const merged = Object.assign(existing, v);
+      // Lander build-out is host-side animation state. Never let an older
+      // core snapshot pull a lander back down a level while it deploys.
+      if (getLanderKit(merged.type) && (existing.progress ?? 0) > (merged.progress ?? 0)) {
+        merged.progress = existing.progress;
+      }
+      return merged;
     });
     const anomalies = new Map(this.anomalies.map((a) => [a.id, a]));
     this.anomalies = s.anomalies.map((a) => {
@@ -244,6 +249,27 @@ export class Simulation {
   }
   tick() {
     this.invoke('tick');
+    this.settleLanders();
+  }
+
+  /** Advance each lander's deploy animation towards its current level. */
+  private settleLanders(): void {
+    for (const s of this.structures) {
+      const kit = getLanderKit(s.type);
+      if (!kit) continue;
+      const target = landerSettled(landerLevel(s));
+      const p = s.progress ?? 0;
+      if (p < target) s.progress = Math.min(target, p + 0.05);
+    }
+  }
+
+  /**
+   * Fit the next module of a lander kit. The core finds the structure,
+   * checks the one-tile reach, charges the hold and moves progress to the
+   * start of the new level; `settleLanders` then unfolds it.
+   */
+  upgradeStructure(id: string): boolean {
+    return this.invoke<boolean>('upgradeStructure', id);
   }
   move(dir: 0 | 1 | 2 | 3) {
     return this.invoke<boolean>('move', '', dir);
@@ -275,6 +301,10 @@ export class Simulation {
   upgradeMobility() {
     return this.invoke<boolean>('upgradeMobility');
   }
+  /** Fit the next manipulator-arm tier. The core charges the hold. */
+  upgradeArm() {
+    return this.invoke<boolean>('upgradeArm');
+  }
   craft(id: string) {
     return this.invoke<boolean>('craft', id);
   }
@@ -284,21 +314,35 @@ export class Simulation {
   repair() {
     return this.invoke<boolean>('repair');
   }
-  private query(kind: string): number {
-    return coreCall<CoreReply>('sim', { engineId: this.engineId, kind, host: this.host() })
+  /**
+   * Presentation reads (daylight, weather multipliers) run every frame, so
+   * each answer is memoised against the state that decides it. A bridge call
+   * costs ~1 ms; hosts ask several times per frame and the sim only changes
+   * on a tick, so this keeps the frame loop off the JSON boundary.
+   */
+  private readonly envCache = new Map<string, { key: string; value: number }>();
+  private query(kind: string, key: string): number {
+    const cached = this.envCache.get(kind);
+    if (cached?.key === key) return cached.value;
+    const result = coreCall<CoreReply>('sim', { engineId: this.engineId, kind, host: this.host() })
       .result as number;
+    this.envCache.set(kind, { key, value: result });
+    return result;
   }
   daylight() {
-    return this.query('daylight');
+    return this.query('daylight', `${this.time}|${this.weather?.type ?? ''}|${this.weather?.intensity ?? ''}`);
+  }
+  private weatherKey() {
+    return `${this.weather?.type ?? ''}|${this.weather?.intensity ?? ''}`;
   }
   weatherSolarMult() {
-    return this.query('weatherSolarMult');
+    return this.query('weatherSolarMult', this.weatherKey());
   }
   weatherMoveMult() {
-    return this.query('weatherMoveMult');
+    return this.query('weatherMoveMult', this.weatherKey());
   }
   weatherSensorMult() {
-    return this.query('weatherSensorMult');
+    return this.query('weatherSensorMult', this.weatherKey());
   }
   startWeather(type: WeatherType, intensity?: number, duration?: number) {
     this.invoke(

@@ -115,6 +115,21 @@ func (w *VoxelWorld) applyEdits(edits map[string]int) {
 	}
 }
 
+// ImportBytes loads a raw one-byte-per-voxel buffer (the binary world transfer)
+// without manufacturing player edits for every cell.
+func (w *VoxelWorld) ImportBytes(data []byte) error {
+	if len(data) != len(w.voxels) {
+		return fmt.Errorf("takeon: invalid voxel buffer")
+	}
+	copy(w.voxels, data)
+	for y := 0; y < w.Size; y++ {
+		for x := 0; x < w.Size; x++ {
+			w.recomputeHeight(x, y)
+		}
+	}
+	return nil
+}
+
 // ImportVoxels loads a host's read-only world projection without manufacturing
 // player edits for every cell (authoring/anomaly queries must remain bounded).
 func (w *VoxelWorld) ImportVoxels(data []int) error {

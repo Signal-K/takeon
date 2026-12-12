@@ -182,6 +182,8 @@ export const BODY_FIELDS: BodyField[] = [
   { path: 'maxHeight', label: 'Max height', kind: 'number', group: 'world', min: 4, max: 40, step: 1, unit: 'voxels', affectsTerrain: true },
   { path: 'seed', label: 'Seed', kind: 'number', group: 'world', min: 0, max: 999999, step: 1, affectsTerrain: true },
   { path: 'dem', label: 'DEM patch', kind: 'text', group: 'world', affectsTerrain: true, help: 'Embedded real-elevation patch id (mars-jezero, moon-imbrium). Blank = fully procedural.' },
+  { path: 'radiusKm', label: 'Radius', kind: 'number', group: 'world', min: 1, max: 100000, step: 1, unit: 'km', help: 'Real body radius. Anchors grid coordinates to latitude/longitude so orbit, plan and side-scroll scenes agree.' },
+  { path: 'spanKm', label: 'Surface span', kind: 'number', group: 'world', min: 1, max: 50000, step: 10, unit: 'km', help: 'Ground distance the whole grid covers. Blank = 10 km per tile. Does not change terrain generation.' },
 
   { path: 'terrain.roughness', label: 'Roughness', kind: 'number', group: 'terrain', min: 0, max: 1, step: 0.01, affectsTerrain: true, help: 'Noise frequency and vertical amplitude.' },
   { path: 'terrain.craters', label: 'Craters', kind: 'number', group: 'terrain', min: 0, max: 40, step: 1, affectsTerrain: true, help: 'Ignored when a DEM patch supplies real relief.' },
@@ -305,6 +307,12 @@ export function validateBody(def: BodyDef): BodyValidation {
   }
   if (!num(def.maxHeight) || def.maxHeight < 4 || def.maxHeight > MAX_BODY_HEIGHT) {
     errors.push(`maxHeight must be between 4 and ${MAX_BODY_HEIGHT}`);
+  }
+  if (def.radiusKm !== undefined && (!num(def.radiusKm) || def.radiusKm <= 0)) {
+    errors.push('radiusKm must be greater than 0');
+  }
+  if (def.spanKm !== undefined && (!num(def.spanKm) || def.spanKm <= 0)) {
+    errors.push('spanKm must be greater than 0');
   }
   if (!num(def.seed) || def.seed < 0) errors.push('seed must be a non-negative number');
   if (!num(def.gravity) || def.gravity <= 0) errors.push('gravity must be greater than 0');

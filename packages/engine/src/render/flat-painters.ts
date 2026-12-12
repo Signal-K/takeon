@@ -1,5 +1,8 @@
 import type { Anomaly, RoverState, Structure } from '../types.js';
 import type { SceneEntity, SceneEntityKind } from '../scene/types.js';
+import { topSheet } from './rover-rig.js';
+import { drawLanderGlyph } from './lander-rig.js';
+import { getLanderKit, landerLevel } from '../world/lander-kits.js';
 
 /**
  * Top-down entity painters for the 2D view.
@@ -49,23 +52,18 @@ registerFlatPainter('rover', (ctx, entity, p) => {
   // Halo so the rover never disappears against bright terrain.
   ctx.fillStyle = 'rgba(8,12,22,0.45)';
   ctx.beginPath();
-  ctx.arc(0, 0, r * 1.7, 0, Math.PI * 2);
+  ctx.arc(0, 0, r * 1.55, 0, Math.PI * 2);
   ctx.fill();
 
-  // Hull: a rounded chevron pointing where it is facing.
+  // Top-down rover: the same modules as the isometric vehicle — wheels,
+  // hull, solar deck and mast — from their own top sheet. Facing 0 points
+  // along +x. One sheet unit is 1/9 of the glyph radius.
+  const u = r / 9;
+  const sheet = topSheet(colour);
   ctx.save();
-  ctx.rotate((p.facing * Math.PI) / 2 + Math.PI / 4);
-  ctx.fillStyle = colour;
-  ctx.strokeStyle = 'rgba(10,14,24,0.85)';
-  ctx.lineWidth = Math.max(1, r * 0.22);
-  ctx.beginPath();
-  ctx.moveTo(r * 1.25, 0);
-  ctx.lineTo(-r * 0.85, r * 0.95);
-  ctx.lineTo(-r * 0.35, 0);
-  ctx.lineTo(-r * 0.85, -r * 0.95);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  ctx.rotate((p.facing * Math.PI) / 2);
+  ctx.scale(u, u);
+  for (const frame of ['wheels', 'hull', 'solar', 'mast']) sheet.draw(ctx, frame);
   ctx.restore();
 
   // Status dot: charge state, matching the HUD's language.
@@ -88,6 +86,8 @@ registerFlatPainter('rover', (ctx, entity, p) => {
 });
 
 const STRUCTURE_GLYPHS: Record<string, { colour: string; glyph: string }> = {
+  'lander-viking': { colour: '#c3cad4', glyph: '◭' },
+  'lander-pathfinder': { colour: '#d3cfc2', glyph: '◮' },
   'solar-array': { colour: '#4a7fd4', glyph: '▤' },
   beacon: { colour: '#ffd166', glyph: '▲' },
   'drill-rig': { colour: '#c96f4a', glyph: '⌁' },
@@ -118,7 +118,11 @@ registerFlatPainter('structure', (ctx, entity, p) => {
     ctx.fillRect(-size / 2, -size / 2, size, size * (1 - progress));
   }
 
-  if (size > 9) {
+  const kit = st ? getLanderKit(st.type) : undefined;
+  if (kit && st) {
+    // Landers get a shaped glyph, not a letter: the outline says which one.
+    drawLanderGlyph(ctx, kit, landerLevel(st), size * 0.52, p.facing);
+  } else if (size > 9) {
     ctx.fillStyle = 'rgba(8,12,22,0.9)';
     ctx.font = `${Math.round(size * 0.72)}px system-ui, sans-serif`;
     ctx.textAlign = 'center';

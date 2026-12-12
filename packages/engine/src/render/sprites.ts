@@ -19,8 +19,20 @@ export const TILE_H = Math.round(TILE_W * Math.sin(CAMERA_ELEVATION));
 /** Cliff height scale: (TILE_W / 2) * cos(elevation). */
 export const TILE_Z = Math.round((TILE_W / 2) * Math.cos(CAMERA_ELEVATION));
 
-export function shade(hex: string, f: number): string {
-  const n = parseInt(hex.slice(1), 16);
+/**
+ * Scale a colour's brightness. Accepts `#rrggbb` and the `rgb(r,g,b)` form
+ * this function returns, so colours can be shaded more than once.
+ */
+export function shade(colour: string, f: number): string {
+  let n = 0;
+  if (colour.startsWith('#')) {
+    n = parseInt(colour.slice(1), 16);
+  } else {
+    const m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(colour);
+    if (!m) return colour;
+    n = (Number(m[1]) << 16) | (Number(m[2]) << 8) | Number(m[3]);
+  }
+  if (!Number.isFinite(n)) return colour;
   const r = Math.max(0, Math.min(255, Math.round(((n >> 16) & 255) * f)));
   const g = Math.max(0, Math.min(255, Math.round(((n >> 8) & 255) * f)));
   const b = Math.max(0, Math.min(255, Math.round((n & 255) * f)));

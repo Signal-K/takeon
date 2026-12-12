@@ -1,6 +1,7 @@
 package takeon
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -47,6 +48,12 @@ func NewConfiguredGame(seed int64, data HostData) (*Game, error) {
 		}
 		if len(resolved.MobilityCosts) < 3 {
 			return nil, fmt.Errorf("takeon: three mobility costs required")
+		}
+		if resolved.ArmCosts == nil {
+			resolved.ArmCosts = defaultRules.ArmCosts
+		}
+		if len(resolved.ArmCosts) < 3 {
+			return nil, fmt.Errorf("takeon: three arm costs required")
 		}
 		data.Rules = &resolved
 	}
@@ -100,6 +107,7 @@ type HostView struct {
 		Stats    RoverStats `json:"stats"`
 		Upgrades struct {
 			Mobility int `json:"mobility"`
+			Arm      int `json:"arm"`
 		} `json:"upgrades"`
 	} `json:"rover"`
 	Structures []*Structure       `json:"structures"`
@@ -109,6 +117,22 @@ type HostView struct {
 	Banked     map[string]float64 `json:"banked"`
 	Weather    *Weather           `json:"weather"`
 	Edits      map[string]int     `json:"edits"`
+}
+
+// editsHash fingerprints a host edit log so an unchanged map can be skipped
+// instead of re-parsing every "x,y,z" key on every tick.
+func editsHash(edits map[string]int) uint64 {
+	h := uint64(0x9e3779b97f4a7c15) ^ uint64(len(edits))
+	for k, v := range edits {
+		x := uint64(1469598103934665603)
+		for i := 0; i < len(k); i++ {
+			x ^= uint64(k[i])
+			x *= 1099511628211
+		}
+		x ^= uint64(v) * 1099511628211
+		h ^= x
+	}
+	return h
 }
 
 func (g *Game) ApplyHost(data HostView) {
@@ -121,6 +145,13 @@ func (g *Game) ApplyHost(data HostView) {
 	}
 	if g.mobility > 3 {
 		g.mobility = 3
+	}
+	g.arm = data.Rover.Upgrades.Arm
+	if g.arm < 0 {
+		g.arm = 0
+	}
+	if g.arm > ArmLevels-1 {
+		g.arm = ArmLevels - 1
 	}
 	if g.rover.Facing < 0 || g.rover.Facing > 3 {
 		g.rover.Facing = 0
@@ -139,41 +170,104 @@ func (g *Game) ApplyHost(data HostView) {
 			s.Buffer = map[string]float64{}
 		}
 	}
-	g.world.applyEdits(data.Edits)
+	h := editsHash(data.Edits)
+	if h != g.editsHash {
+		g.world.applyEdits(data.Edits)
+		g.editsHash = h
+	}
 }
-func (g *Game) HostState() map[string]any {
-	r := map[string]any{}
-	b, _ := json.Marshal(g.rover)
-	_ = json.Unmarshal(b, &r)
-	r["stats"] = g.stats
-	r["spec"] = g.spec
-	r["upgrades"] = map[string]int{"mobility": g.mobility}
-	powered := []string{}
+
+// HostStateView is the typed host projection. A typed struct replaces the old
+// marshal-into-map round trip, which cost more than the rules it carried.
+type HostRover struct {
+	Rover
+	Stats    RoverStats `json:"stats"`
+	Spec     RoverSpec  `json:"spec"`
+	Upgrades struct {
+		Mobility int `json:"mobility"`
+		Arm      int `json:"arm"`
+	} `json:"upgrades"`
+}
+
+type HostStateView struct {
+	Time        float64            `json:"time"`
+	Rover       HostRover          `json:"rover"`
+	Structures  []*Structure       `json:"structures"`
+	Anomalies   []Anomaly          `json:"anomalies"`
+	Photos      []Photo            `json:"photos"`
+	Status      string             `json:"status"`
+	Banked      map[string]float64 `json:"banked"`
+	Weather     *Weather           `json:"weather"`
+	Edits       map[string]int     `json:"edits"`
+	Powered     []string           `json:"powered"`
+	Launches    []Marker           `json:"launches"`
+	LandingSite Vec2               `json:"landingSite"`
+}
+
+func (g *Game) HostState() HostStateView {
+	powered := make([]string, 0, len(g.structures))
 	for _, s := range g.structures {
 		if g.powered[s.ID] {
 			powered = append(powered, s.ID)
 		}
 	}
-	structures := g.structures
-	if structures == nil {
-		structures = []*Structure{}
+	v := HostStateView{
+		Time:        g.time,
+		Structures:  nonNilStructures(g.structures),
+		Anomalies:   nonNilAnomalies(g.anoms),
+		Photos:      nonNilPhotos(g.photos),
+		Status:      g.status,
+		Banked:      g.banked,
+		Weather:     g.weather,
+		Edits:       g.world.Edits,
+		Powered:     powered,
+		Launches:    nonNilMarkers(g.launches),
+		LandingSite: g.landing,
 	}
-	photos := g.photos
-	if photos == nil {
-		photos = []Photo{}
+	if v.Banked == nil {
+		v.Banked = map[string]float64{}
 	}
-	launches := g.launches
-	if launches == nil {
-		launches = []Marker{}
-	}
-	return map[string]any{"time": g.time, "rover": r, "structures": structures, "anomalies": g.anoms, "photos": photos, "status": g.status, "banked": g.banked, "weather": g.weather, "edits": g.world.Edits, "powered": powered, "launches": launches, "landingSite": g.landing}
+	v.Rover.Rover = g.rover
+	v.Rover.Stats = g.stats
+	v.Rover.Spec = g.spec
+	v.Rover.Upgrades.Mobility = g.mobility
+	v.Rover.Upgrades.Arm = g.arm
+	return v
 }
-func (g *Game) WorldData() map[string]any {
-	data := make([]int, len(g.world.voxels))
-	for i, v := range g.world.voxels {
-		data[i] = int(v)
+
+func nonNilStructures(v []*Structure) []*Structure {
+	if v == nil {
+		return []*Structure{}
 	}
-	return map[string]any{"size": g.world.Size, "maxHeight": g.world.MaxHeight, "voxels": data}
+	return v
+}
+func nonNilAnomalies(v []Anomaly) []Anomaly {
+	if v == nil {
+		return []Anomaly{}
+	}
+	return v
+}
+func nonNilPhotos(v []Photo) []Photo {
+	if v == nil {
+		return []Photo{}
+	}
+	return v
+}
+func nonNilMarkers(v []Marker) []Marker {
+	if v == nil {
+		return []Marker{}
+	}
+	return v
+}
+
+// WorldData ships the voxel buffer as base64 (one byte per voxel) instead of a
+// JSON array of numbers, which was ~8x larger and had to be re-typed in JS.
+func (g *Game) WorldData() map[string]any {
+	return map[string]any{
+		"size":      g.world.Size,
+		"maxHeight": g.world.MaxHeight,
+		"voxels":    base64.StdEncoding.EncodeToString(g.world.voxels),
+	}
 }
 func (g *Game) Command(kind, arg string) (any, error) {
 	switch kind {
@@ -185,6 +279,12 @@ func (g *Game) Command(kind, arg string) (any, error) {
 		return g.RotateStructure(arg), nil
 	case "demolish":
 		return g.Demolish(arg), nil
+	case "upgradeStructure":
+		return g.UpgradeStructure(arg), nil
+	case "upgradeMobility":
+		return g.UpgradeMobility(), nil
+	case "upgradeArm":
+		return g.UpgradeArm(), nil
 	case "scan":
 		return g.Scan(), nil
 	case "photo":
@@ -224,8 +324,6 @@ func (g *Game) HostCommand(kind, text string, arg int, dt float64) (any, error) 
 		return g.DepositCargo(), nil
 	case "launchCargo":
 		return g.LaunchCargo(), nil
-	case "upgradeMobility":
-		return g.UpgradeMobility(), nil
 	case "placeBlock":
 		return g.PlaceBlock(), nil
 	case "repair":

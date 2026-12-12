@@ -73,25 +73,97 @@ on TakeOn may want no diorama at all.
 To add a third view (WebGL, Pixi, SVG…), implement `SceneView` and draw from
 `buildScene(sim)`; nothing else needs to know.
 
-## Entities are assembled from parts
+## One place, many scenes
 
-The rover is not one painter — it is a list of registered parts, each with a
-condition, an order and whether it rides the suspension:
+A scene is one representation of a place, not the place itself. Every body has
+one coordinate frame: grid tiles map to metres east/north/up, and those map to
+latitude/longitude on the body's sphere (`world/frame.ts`). Scene windows crop
+that frame at any span, and projections (`render/projections.ts`) draw it from
+orbit, top-down, oblique (the iso diorama), side-scroll or a 3D camera. Every
+scene entity carries its body point, so the same crater keeps one coordinate
+whether you see it from orbit, in a 1000 km side-scroll slice or in the 3D
+diorama. See [COORDINATES.md](COORDINATES.md).
+
+## The rover is modules, and each module has a sheet
+
+The rover is not one painter and not one drawing. It is a set of modules —
+chassis, six wheels, rocker-bogie arms, solar deck, RTG, dish, camera mast,
+sampling arm, crates, charge strip, scanner, beacon, damage. Every module has
+its own sprite sheet in `render/rover-rig.ts`, built once at 12 pixels per
+body unit and drawn as a cell.
+
+All modules live in the same body space: `f` forward, `s` starboard, `z` up.
+One camera (30° elevation, 30° yaw) projects that space, so no part can drift
+into a different angle. The wheel, the deck and the mast always agree.
 
 ```ts
-import { registerRoverPart } from '@takeon/engine';
+import { registerRoverPart, roverProj } from '@takeon/engine';
 
 registerRoverPart({
   id: 'my-game/pennant',
   order: 76,
   sprung: true,
   when: (p) => p.has.scanner,          // build-driven
-  draw: (ctx, p) => { /* vector art in rover-local space */ },
+  draw: (ctx, p) => {
+    const at = roverProj(-4, 0, 6);    // body space -> sprite space
+    // draw a host part at `at`, or compose your own sprite sheet
+  },
 });
 ```
 
+A sheet holds frames in one art space, so animating a module means picking a
+frame: 12 wheel spin frames, 8 dish sweep frames, 6 arm swing frames, 6 charge
+levels, 4 damage levels, 2 beacon states, 3 crate loads, 8 track scrolls.
+
+## Landers are kits too
+
+`lander-viking` and `lander-pathfinder` are buildable landers. Each is a kit:
+base modules it lands with, then one module group per upgrade level.
+
+- **Viking** lands as a gold-foil descent stage on three legs. It builds out
+  with a camera mast, then a dish and solar deck, then a sample boom and RTG.
+- **Pathfinder** lands inside airbags with its four petals folded. It opens
+  the petals and lowers a ramp, then raises a mast and solar panels, then fits
+  a comms dish and instrument boom.
+
+Every module has its own sprite sheet (`render/lander-rig.ts`), drawn in the
+rover's body space, so a lander and a rover share one camera.
+
+A lander's level lives in `Structure.progress`, which the core already saves:
+`0..0.25` level 0, `0.5` level 2, and so on. The fraction inside a level is
+its deploy animation, so a mast rises instead of popping.
+
+```ts
+import { game, getLanderKit, landerLevel, nextLanderTier } from '@takeon/engine';
+
+const kit = getLanderKit('lander-viking')!;
+const level = landerLevel(structure);          // 0..3
+const next = nextLanderTier(kit, level);       // { level, name, cost } | null
+game.upgradeStructure(structure.id);            // fit it, paid from the hold
+```
+
+The core owns the upgrade. `upgradeStructure` is a core command: the Go core
+finds the structure, checks the one-tile reach, charges the hold and moves
+progress to the start of the new level. The tier costs live in
+`go/data/rules.json` under `landerKits`, so a host that changes the catalog
+changes what the core charges. A refusal raises `upgradeFailed` with a reason.
+
+In the mission view, tap the lander's tile to fit the next module from the
+context menu.
+
+`upgradeArm` is a core command in the same way: three tiers paid from the
+hold, costs read from `armCosts` in `rules.json`, capped at tier 3. The host
+draws the longer arm and its tool head.
+
+`upgradeMobility` is a core command in the same way. The core checks the hold,
+charges the tier cost from `mobilityCosts` in the same `rules.json`, and stops
+at tier 3. The rover has no target structure, so no reach check applies.
+
+A kit can be added or replaced at runtime with `registerLanderKit`, once its
+structure type exists in the build catalog.
+
 The built-in set reacts to the build *and* the live state: drivetrain (wheels
-or tracks, upgraded by mobility kits), solar wings with a daylight glint, an
+or tracks, upgraded by mobility kits), solar deck with a daylight glint, an
 RTG that glows at night, camera mast, sweeping dish, scanner whip with a pulse,
 tool arm that swings and throws chips while drilling, crates that stack as the
 hold fills, a five-LED charge strip, scorch marks and sparks as the hull wears,

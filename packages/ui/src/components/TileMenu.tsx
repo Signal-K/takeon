@@ -1,4 +1,11 @@
-import { MATERIALS, RESOURCE_NAMES } from '@takeon/engine';
+import {
+  MATERIALS,
+  RESOURCE_NAMES,
+  getLanderKit,
+  landerLevel,
+  nextLanderTier,
+  type ResourceKey,
+} from '@takeon/engine';
 import type { CSSProperties } from 'react';
 import { useMission } from '../mission-context.js';
 import { createSlot, cx, Slot, useLabels, useSlotClass } from '../registry.js';
@@ -25,6 +32,8 @@ function DefaultTileMenu({ className, style }: TileMenuProps) {
   const canMine = height > 0 && (hud?.can.mine ?? false);
   const yieldName = material.yields ? RESOURCE_NAMES[material.yields.resource] : null;
   const structure = game.sim.structures.find((s) => s.pos.x === tile.x && s.pos.y === tile.y);
+  const kit = structure ? getLanderKit(structure.type) : undefined;
+  const tier = kit && structure ? nextLanderTier(kit, landerLevel(structure)) : null;
 
   return (
     <div
@@ -57,6 +66,21 @@ function DefaultTileMenu({ className, style }: TileMenuProps) {
           }}
         >
           ⛏ {labels['tile.mine'] ?? `Mine ${yieldName ?? material.name}`}
+        </button>
+      )}
+      {structure && kit && (
+        <button
+          type="button"
+          onClick={() => {
+            actions.upgradeStructure(structure.id);
+            setTileMenu(null);
+          }}
+        >
+          {tier
+            ? `🔧 Fit: ${tier.name} · ${Object.entries(tier.cost)
+                .map(([res, qty]) => `${qty} ${RESOURCE_NAMES[res as ResourceKey]}`)
+                .join(' + ')}`
+            : '✅ All modules fitted'}
         </button>
       )}
       {structure && (

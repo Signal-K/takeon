@@ -26,6 +26,7 @@ like [Landnam](https://github.com/Signal-K/planet-hunters-experiment-1) — via
 | `desktop` | Optional Electron shell to run the editor as a Mac/Windows/Linux app (not an npm workspace) |
 | `pocketbase` | Go PocketBase **spoke** backend (port 8094) following the Star Sailors hub-and-spoke pattern: JS `pb_migrations`, custom `/api/takeon/*` routes, auth delegated to the shared backend, discovery cross-post hook |
 | `docs/ENGINE.md` | How the engine is structured: layers, scenes, views, entity parts, noise, registries |
+| `docs/COORDINATES.md` | One coordinate system per body, and how orbit / top-down / side-scroll / 3D scenes share it |
 | `docs/INTEGRATION.md` | How to embed TakeOn in Landnam / any PixiJS game, or behind your own storage |
 | `docs/CROSS_PLATFORM.md` | Canonical runtime, shared terrain presentation, host boundary, and web/native parity plan |
 | `docs/UI.md` | Adapting/replacing the UI from a game built on TakeOn |
@@ -37,6 +38,13 @@ like [Landnam](https://github.com/Signal-K/planet-hunters-experiment-1) — via
 npm install
 npm run build          # engine → pixi adapter → ui → editor → web
 npm run dev            # http://localhost:3400  (editor at /editor)
+```
+
+Hosts load the core once before the first mission:
+
+```ts
+import { preloadCore } from '@takeon/engine';
+await preloadCore();      // fetches and compiles takeon.wasm
 ```
 
 The web app persists to `localStorage` when no backend is configured — fully
@@ -158,8 +166,10 @@ Or run everything with Docker: `docker compose up`.
 
 ```ts
 import * as PIXI from 'pixi.js';
-import { getBody } from '@takeon/engine';
+import { getBody, preloadCore } from '@takeon/engine';
 import { mountRoverGame } from '@takeon/pixi';
+
+await preloadCore();          // fetch + compile takeon.wasm once
 
 const mounted = mountRoverGame({
   pixi: PIXI,
@@ -247,4 +257,12 @@ npm test               # engine unit tests (terrain determinism, sim, economy,
   voxel changes.
 - The sim runs at a fixed 10 Hz decoupled from rendering; rover movement is
   interpolated.
-- The whole standalone app is static-exportable; first-load JS is ~125 kB.
+- Presentation reads that the core owns (daylight, weather multipliers) are
+  memoised against the state that decides them, so a frame does not cross the
+  core bridge; before, each view asked several times per frame at ~1 ms each.
+- The Go core ships as its own file (`dist/go/takeon.wasm`, 4.9 MB, ~1.4 MB
+  gzipped) instead of base64 inside the JS bundle, which is now ~26 kB for the
+  shim. `await preloadCore()` fetches and compiles it once (~20 ms warm, a few
+  hundred ms on a cold cache); after that the API is synchronous as before.
+  `@takeon/ui` and `@takeon/editor` call it for you, so the stock screens just
+  show their loading state a moment longer. See [docs/go-runtime.md](docs/go-runtime.md).

@@ -3,9 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "dev": "next dev -p 3400",
-    "build": "next build",
-    "start": "next start -p 3400",
+    "copy:core": "node scripts/copy-core.mjs",
+    "dev": "npm run copy:core && next dev -p 3400",
+    "build": "npm run copy:core && next build",
+    "start": "npm run copy:core && next start -p 3400",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

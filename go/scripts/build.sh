@@ -9,7 +9,7 @@ JAVAPKG=com.signalk.takeon
 what="${1:-all}"
 # Hash only canonical runtime source/content, excluding tests and build products.
 CORE_HASH="$(find . -type f \( -name '*.go' -o -name '*.json' \) ! -name '*_test.go' ! -path './dist/*' ! -path './android/*' -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256 | awk '{print $1}')"
-CORE_LDFLAGS="-X github.com/Signal-K/takeon-go.CoreSourceHash=$CORE_HASH"
+CORE_LDFLAGS="-s -w -X github.com/Signal-K/takeon-go.CoreSourceHash=$CORE_HASH"
 
 t_test()    { go test ./... ; GOOS=js GOARCH=wasm go vet ./... ; }
 t_wasm() {
