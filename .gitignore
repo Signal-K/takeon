@@ -18,6 +18,7 @@ packages/engine/src/data/core-catalog.ts
 *.tgz
 pocketbase/pocketbase
 go/dist/
+web/public/takeon.wasm
 
 # Cloned host repos used for integration checks
 _hosts/

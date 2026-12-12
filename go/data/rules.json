@@ -91,6 +91,79 @@
         "copper": 2
       },
       "description": "Relays power onward, extending the grid to distant drills and pads."
+    },
+    "lander-viking": {
+      "type": "lander-viking",
+      "name": "Viking Lander",
+      "cost": {
+        "iron-plate": 3,
+        "titanium": 3,
+        "copper": 2
+      },
+      "description": "Three-legged science lander. Fit a mast, dish, solar deck, sample boom and RTG to build it out."
+    },
+    "lander-pathfinder": {
+      "type": "lander-pathfinder",
+      "name": "Pathfinder Lander",
+      "cost": {
+        "iron": 6,
+        "silica": 4,
+        "copper": 2
+      },
+      "description": "Airbag lander with four petals. Open the petals, lower the ramp and raise the mast."
+    }
+  },
+  "landerKits": {
+    "lander-viking": {
+      "tiers": [
+        {
+          "name": "Deploy mast",
+          "cost": {
+            "iron": 3,
+            "copper": 2
+          }
+        },
+        {
+          "name": "Raise dish and solar deck",
+          "cost": {
+            "iron-plate": 2,
+            "silica": 4
+          }
+        },
+        {
+          "name": "Fit sample boom and RTG",
+          "cost": {
+            "iron-plate": 2,
+            "titanium": 3,
+            "alloy": 1
+          }
+        }
+      ]
+    },
+    "lander-pathfinder": {
+      "tiers": [
+        {
+          "name": "Open petals and lower ramp",
+          "cost": {
+            "iron": 2,
+            "silica": 1
+          }
+        },
+        {
+          "name": "Raise mast and solar panels",
+          "cost": {
+            "copper": 2,
+            "silica": 3
+          }
+        },
+        {
+          "name": "Fit comms dish and instrument boom",
+          "cost": {
+            "iron-plate": 2,
+            "titanium": 2
+          }
+        }
+      ]
     }
   },
   "recipes": [

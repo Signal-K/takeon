@@ -1,4 +1,5 @@
 import type { ActiveWeather, Anomaly, BodyDef, RoverState, Structure, Vec2 } from '../types.js';
+import type { BodyFrame, BodyPoint, ScenePerspective } from '../world/frame.js';
 
 /**
  * The scene model: a renderer-agnostic description of what is on screen.
@@ -11,8 +12,9 @@ import type { ActiveWeather, Anomaly, BodyDef, RoverState, Structure, Vec2 } fro
  */
 
 /** How a scene is being looked at. `iso` is the voxel diorama; `flat` is the
- * top-down 2D map — the same world, drawn two ways. */
-export type ViewKind = 'iso' | 'flat';
+ * top-down 2D map — the same world, drawn two ways. The union stays open so
+ * a host can name its own view (orbit, side-scroll, 3D) without a fork. */
+export type ViewKind = 'iso' | 'flat' | (string & {});
 
 export type SceneEntityKind = 'rover' | 'structure' | 'anomaly' | 'marker' | (string & {});
 
@@ -23,6 +25,12 @@ export interface SceneEntity {
   pos: Vec2;
   /** Surface height in voxels at that tile. */
   z: number;
+  /**
+   * The same position in the body's shared frame (metres east/north/up).
+   * This is what stays constant across orbit, plan, oblique and side-scroll
+   * representations of the same place — `pos` is only this grid's indexing.
+   */
+  point?: BodyPoint;
   /** SE, SW, NW, NE in world space. */
   facing?: 0 | 1 | 2 | 3;
   /** Sub-type the painter switches on (structure type, anomaly type…). */
@@ -46,6 +54,10 @@ export interface Scene {
   id: string;
   name: string;
   view: ViewKind;
+  /** The coordinate frame this scene's tiles index into. */
+  frame?: BodyFrame;
+  /** The perspective this frame is drawn from (defaults from `view`). */
+  perspective?: ScenePerspective;
   /** World edge length in tiles. */
   size: number;
   maxHeight: number;

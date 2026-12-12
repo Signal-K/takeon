@@ -15,7 +15,7 @@ export function CoreGate({ children, label = 'Loading…' }: { children: ReactNo
   useEffect(() => {
     if (ready) return;
     let live = true;
-    void preloadCore()
+    void preloadCore({ wasmUrl: '/takeon.wasm' })
       .then(() => {
         if (live) setReady(true);
       })

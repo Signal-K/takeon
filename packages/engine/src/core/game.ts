@@ -373,6 +373,11 @@ export class RoverGame {
     return this.sim.upgradeMobility();
   }
 
+  /** Fit the next module of a lander kit, paid from the rover's hold. */
+  upgradeStructure(id: string): boolean {
+    return this.sim.upgradeStructure(id);
+  }
+
   save(): MissionState {
     return this.sim.serialize();
   }

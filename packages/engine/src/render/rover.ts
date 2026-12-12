@@ -1,15 +1,46 @@
 import type { ResourceKey, RoverState } from '../types.js';
 import { shade } from './sprites.js';
+import {
+  ARM_FRAMES,
+  DISH_FRAMES,
+  TAU,
+  TRACK_FRAMES,
+  ROVER_RIG,
+  ROVER_GROUND_Y,
+  WHEEL_FRAMES,
+  DAMAGE_FRAMES,
+  armSheet,
+  beaconSheet,
+  bogieSheet,
+  chargeSheet,
+  crateSheet,
+  damageSheet,
+  dishSheet,
+  hullSheet,
+  mastSheet,
+  proj,
+  rtgSheet,
+  scannerSheet,
+  solarSheet,
+  tracksSheet,
+  wheelSheet,
+} from './rover-rig.js';
 
 /**
- * The rover, assembled from **parts** rather than drawn as one blob.
+ * The rover is a set of **modules**, and every module has its own sprite
+ * sheet.
  *
- * Each part declares when it applies (`when`), where it sits in the painter
- * order (`order`) and whether it rides the suspension (`sprung`). That makes
- * the rover's look a function of its build and its live state — fit a scanner
- * and the whip antenna appears; fill the hold and crates stack on the deck;
- * take damage and scorch marks show — and it lets a host game add its own
- * hardware with `registerRoverPart` instead of forking the painter.
+ * A module is a part of the vehicle with one footprint in body space: the
+ * chassis, a wheel, the solar deck, the dish, the mast, the arm, a crate,
+ * the charge strip. Each one bakes its frames into a sheet (see
+ * `rover-rig.ts`) and the painter only places those sheets. All modules use
+ * one projection, so a wheel, the deck and the mast always agree on the
+ * camera angle and on where the ground is.
+ *
+ * The part list is still the extension point: a part declares when it
+ * applies, where it sits in the painter order and whether it rides the
+ * suspension, so a host can add hardware with `registerRoverPart` without
+ * forking the painter.
  */
 
 export interface RoverPaintContext {
@@ -50,10 +81,8 @@ export interface RoverPart {
   draw(ctx: CanvasRenderingContext2D, p: RoverPaintContext): void;
 }
 
-/** Rover render scale relative to a tile — oversized for a chunky,
- * readable diorama look. */
-/** Larger than a tile so the closer 60° camera still reads the rover as the subject. */
-export const ROVER_SCALE = 2.05;
+/** Rover render scale relative to a tile. */
+export const ROVER_SCALE = 3.0;
 
 const parts: RoverPart[] = [];
 
@@ -123,7 +152,7 @@ export function roverPaintContext(
 
 /**
  * Draw the rover at screen position (x, y) with camera zoom `s`.
- * Vector drawing means it stays crisp at any zoom with no asset pipeline.
+ * Every module is a stamped sheet cell; nothing is drawn at a second angle.
  */
 export function drawRover(
   ctx: CanvasRenderingContext2D,
@@ -145,6 +174,7 @@ export function drawRover(
   ctx.rotate(turnLean);
   ctx.scale(s * ROVER_SCALE * p.flip, s * ROVER_SCALE);
   ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
 
   // Unsprung parts (shadow, drivetrain) sit on the ground.
   for (const part of ordered) {
@@ -156,8 +186,8 @@ export function drawRover(
   }
 
   // Everything above the wheels bobs and leans with the chassis.
-  const bob = p.moving ? Math.sin(p.time * 16) * 0.55 : Math.sin(p.time * 1.8) * 0.14;
-  const tilt = p.moving ? Math.sin(p.time * 16) * 0.02 : 0;
+  const bob = p.moving ? Math.sin(p.time * 16) * 0.45 : Math.sin(p.time * 1.8) * 0.12;
+  const tilt = p.moving ? Math.sin(p.time * 16) * 0.015 : 0;
   ctx.translate(0, bob);
   ctx.transform(1, 0, tilt, 1, 0, 0);
 
@@ -172,207 +202,113 @@ export function drawRover(
   ctx.restore();
 }
 
-// ── Built-in parts ──────────────────────────────────────────────────────
+// ── Frame helpers ───────────────────────────────────────────────────────
+
+/** Place a module sheet cell at a body point, with no extra skew. */
+function stamp(
+  ctx: CanvasRenderingContext2D,
+  sheet: { draw(c: CanvasRenderingContext2D, name: string, alpha?: number): boolean },
+  frame: string,
+  f: number,
+  s: number,
+  z = 0,
+): void {
+  const p = proj(f, s, z);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  sheet.draw(ctx, frame);
+  ctx.restore();
+}
+
+function wheelFrame(spin: number): string {
+  const u = ((spin / TAU) % 1 + 1) % 1;
+  return String(Math.floor(u * WHEEL_FRAMES) % WHEEL_FRAMES);
+}
+
+function trackFrame(spin: number): string {
+  const u = ((spin * 0.4) % 1 + 1) % 1;
+  return String(Math.floor(u * TRACK_FRAMES) % TRACK_FRAMES);
+}
+
+function chargeFrame(charge: number): string {
+  return String(Math.max(0, Math.min(5, Math.round(charge * 5))));
+}
+
+/** The wheel radius grows with a mobility kit, so wheels scale too. */
+function wheelScale(p: RoverPaintContext): number {
+  return 1 + p.mobility * 0.06;
+}
+
+// ── Ground shadow ───────────────────────────────────────────────────────
 
 registerRoverPart({
   id: 'shadow',
   order: 0,
   draw(ctx) {
-    const sh = ctx.createRadialGradient(0, 4.2, 2, 0, 4.2, 16);
-    sh.addColorStop(0, 'rgba(18,28,40,0.38)');
-    sh.addColorStop(1, 'rgba(18,28,40,0)');
+    // The shadow lies in the ground plane, so it squashes with the same
+    // camera as the wheels: 0.67 for every unit of width.
+    const g = proj(0, 0, 0);
+    ctx.save();
+    ctx.translate(g.x, g.y);
+    ctx.scale(1, 0.5);
+    const sh = ctx.createRadialGradient(0, 0, 2, 0, 0, 10.4);
+    sh.addColorStop(0, 'rgba(14,24,36,0.5)');
+    sh.addColorStop(0.6, 'rgba(14,24,36,0.24)');
+    sh.addColorStop(1, 'rgba(14,24,36,0)');
     ctx.fillStyle = sh;
     ctx.beginPath();
-    ctx.ellipse(0, 4.2, 15, 4.6, 0, 0, Math.PI * 2);
+    ctx.arc(0, 0, 10.4, 0, TAU);
     ctx.fill();
+    ctx.restore();
   },
 });
 
+// ── Drivetrain: far side first, behind the hull ─────────────────────────
+
 registerRoverPart({
-  id: 'tracks',
-  order: 10,
+  id: 'tracks-far',
+  order: 8,
   when: (p) => p.tracks,
   draw(ctx, p) {
-    // Tread loop with scrolling cleats + spinning road wheels. A mobility
-    // kit fits a taller, grippier track.
-    const th = 8 + p.mobility * 1.3;
-    const rw = 2.1 + p.mobility * 0.35;
-    ctx.fillStyle = '#23222b';
-    roundRect(ctx, -12, -3.5, 24, th, 3.5);
-    ctx.fill();
-    ctx.fillStyle = '#3a3844';
-    const scroll = (((p.spin * 2) % 2.5) + 2.5) % 2.5;
-    for (let i = -10 + scroll; i <= 10; i += 2.5) ctx.fillRect(i, -3.5, 1.1, th);
-    for (const wx of [-8, -2.5, 3, 8.5]) {
-      ctx.save();
-      ctx.translate(wx, 0.5 + (th - 8) * 0.5);
-      ctx.rotate(p.spin);
-      ctx.fillStyle = '#4d4b59';
-      ctx.beginPath();
-      ctx.arc(0, 0, rw, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#6c6a78';
-      ctx.lineWidth = 0.5;
-      ctx.beginPath();
-      ctx.moveTo(-rw + 0.5, 0);
-      ctx.lineTo(rw - 0.5, 0);
-      ctx.moveTo(0, -rw + 0.5);
-      ctx.lineTo(0, rw - 0.5);
-      ctx.stroke();
-      ctx.restore();
-    }
+    stamp(ctx, tracksSheet(true), trackFrame(p.spin), 0, 0);
   },
 });
 
 registerRoverPart({
-  id: 'wheels',
+  id: 'wheels-far',
   order: 10,
   when: (p) => !p.tracks,
   draw(ctx, p) {
-    // Rocker-bogie: suspension arms first, then spinning spoked wheels.
-    ctx.strokeStyle = '#8a8f98';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(-8, 1);
-    ctx.lineTo(-3, -5);
-    ctx.lineTo(1, -5);
-    ctx.moveTo(1, -5);
-    ctx.lineTo(4, -1);
-    ctx.lineTo(8, 1);
-    ctx.moveTo(0, 1);
-    ctx.lineTo(-3, -5);
-    ctx.stroke();
-    // A mobility kit swaps in larger, knobblier wheels.
-    const wr = 3.6 + p.mobility * 0.7;
-    for (const wx of [-8, 0, 8]) {
-      const wg = ctx.createRadialGradient(wx - 1, 0.2, 0.4, wx, 1.6, wr + 0.4);
-      wg.addColorStop(0, '#4a4954');
-      wg.addColorStop(1, '#1d1c24');
-      ctx.fillStyle = wg;
-      ctx.beginPath();
-      // Elliptical: the 60° camera looks down onto the tyre.
-      ctx.ellipse(wx, 2.1, wr, wr * 0.76, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.save();
-      ctx.translate(wx, 2.1);
-      ctx.rotate(p.spin);
-      ctx.strokeStyle = '#15141b';
-      ctx.lineWidth = 0.7 + p.mobility * 0.12;
-      for (let a = 0; a < Math.PI * 2; a += Math.PI / 5) {
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * (wr - 0.7), Math.sin(a) * (wr - 0.7));
-        ctx.lineTo(Math.cos(a) * wr, Math.sin(a) * wr);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = '#6c6a78';
-      ctx.lineWidth = 0.6;
-      for (let a = 0; a < Math.PI * 2; a += Math.PI / 3) {
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(a) * (wr - 1), Math.sin(a) * (wr - 1));
-        ctx.stroke();
-      }
-      ctx.restore();
-      ctx.fillStyle = '#9aa0ab';
-      ctx.beginPath();
-      ctx.arc(wx, 2.1, 1, 0, Math.PI * 2);
-      ctx.fill();
+    const k = wheelScale(p);
+    ctx.save();
+    ctx.scale(k, k);
+    stamp(ctx, bogieSheet(true), 'bogie', 0, 0);
+    for (const f of ROVER_RIG.axles) {
+      stamp(ctx, wheelSheet(true), wheelFrame(p.spin), f, ROVER_RIG.wheel.s);
     }
+    ctx.restore();
   },
 });
 
-registerRoverPart({
-  id: 'wheel-dust',
-  order: 12,
-  when: (p) => p.moving,
-  draw(ctx, p) {
-    // Puffs kicked up at the contact patch while driving.
-    for (let i = 0; i < 3; i++) {
-      const phase = (p.time * 6 + i * 0.7) % 1;
-      const r = 0.8 + phase * 2.6;
-      ctx.fillStyle = `rgba(214,228,236,${0.22 * (1 - phase)})`;
-      ctx.beginPath();
-      ctx.arc(-9 - phase * 5, 3.2 - phase * 1.6, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  },
-});
+// ── Chassis ─────────────────────────────────────────────────────────────
 
 registerRoverPart({
   id: 'chassis',
   order: 20,
   sprung: true,
   draw(ctx, p) {
-    // Near flank. At 60° it is a short band under the deck, not a side elevation.
-    const flank = ctx.createLinearGradient(0, -8, 0, 1);
-    flank.addColorStop(0, shade(p.body, 0.96));
-    flank.addColorStop(1, shade(p.body, 0.62));
-    ctx.fillStyle = flank;
-    roundRect(ctx, -12, -7.4, 24, 8.4, 2.4);
-    ctx.fill();
-    // Roof — the face the higher camera actually sees.
-    const roof = ctx.createLinearGradient(0, -16, 0, -7);
-    roof.addColorStop(0, shade(p.body, 1.32));
-    roof.addColorStop(0.65, shade(p.body, 1.08));
-    roof.addColorStop(1, shade(p.body, 0.9));
-    ctx.fillStyle = roof;
-    roundRect(ctx, -11.2, -15.4, 22.4, 8.6, 4.4);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(40,58,74,0.22)';
-    ctx.lineWidth = 0.45;
-    ctx.beginPath();
-    ctx.moveTo(-10.4, -11.2);
-    ctx.lineTo(10.6, -11.2);
-    ctx.stroke();
-    // Mobility-kit pips: one ice-blue stud per upgrade level on the deck.
-    for (let i = 0; i < p.mobility; i++) {
-      ctx.fillStyle = '#8ec8de';
-      ctx.beginPath();
-      ctx.arc(-8 + i * 2.2, -13.6, 0.65, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    stamp(ctx, hullSheet(p.body), 'body', 0, 0);
   },
 });
 
-registerRoverPart({
-  id: 'insulation',
-  order: 25,
-  sprung: true,
-  draw(ctx) {
-    // Aft tank. Blue-grey, never the old gold foil — the survey rover has no orange.
-    const tank = ctx.createLinearGradient(-12, -13, -6, -6);
-    tank.addColorStop(0, '#c5d4e0');
-    tank.addColorStop(0.45, '#8ea6b8');
-    tank.addColorStop(1, '#5e7588');
-    ctx.fillStyle = tank;
-    roundRect(ctx, -10.8, -13.2, 5.4, 6.2, 1);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(40,58,74,0.35)';
-    ctx.lineWidth = 0.4;
-    for (let i = 1; i < 4; i++) {
-      ctx.beginPath();
-      ctx.moveTo(-10.8, -13.2 + i * 1.5);
-      ctx.lineTo(-5.4, -13.2 + i * 1.5);
-      ctx.stroke();
-    }
-  },
-});
+// ── Deck hardware ───────────────────────────────────────────────────────
 
 registerRoverPart({
   id: 'charge-strip',
   order: 27,
   sprung: true,
   draw(ctx, p) {
-    // Five-LED charge strip on the flank: readable state at a glance, and it
-    // blinks red once the battery is nearly flat.
-    const lit = Math.round(p.charge * 5);
-    const alarm = p.charge < 0.2 && Math.sin(p.time * 8) > 0;
-    for (let i = 0; i < 5; i++) {
-      const on = i < lit;
-      ctx.fillStyle = on ? (p.charge < 0.25 ? '#ff6b6b' : '#6fdc8c') : 'rgba(20,24,34,0.6)';
-      if (!on && alarm && i === 0) ctx.fillStyle = '#ff6b6b';
-      ctx.fillRect(-2.6 + i * 1.4, -4.4, 1, 1.7);
-    }
+    stamp(ctx, chargeSheet(), chargeFrame(p.charge), 0, 0);
   },
 });
 
@@ -382,26 +318,9 @@ registerRoverPart({
   sprung: true,
   when: (p) => p.load > 0.02,
   draw(ctx, p) {
-    // Crates stack on the rear deck as the hold fills.
-    const crates = Math.min(3, Math.ceil(p.load * 3));
+    const n = Math.min(3, Math.ceil(p.load * 3));
     const colour = CARGO_COLOURS[p.cargoTop ?? 'regolith'] ?? '#b08968';
-    for (let i = 0; i < crates; i++) {
-      const w = 4.2 - i * 0.5;
-      const h = 2.4;
-      const cx = -6.5 + (i % 2) * 4.4;
-      const cy = -12.4 - Math.floor(i / 2) * 2.6;
-      ctx.fillStyle = shade(colour, 1.08);
-      roundRect(ctx, cx, cy - h, w, h, 0.5);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(15,12,28,0.45)';
-      ctx.lineWidth = 0.35;
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-      ctx.beginPath();
-      ctx.moveTo(cx + 0.4, cy - h + 0.6);
-      ctx.lineTo(cx + w - 0.4, cy - h + 0.6);
-      ctx.stroke();
-    }
+    stamp(ctx, crateSheet(colour), String(n), 0, 0);
   },
 });
 
@@ -426,95 +345,61 @@ registerRoverPart({
   order: 40,
   sprung: true,
   when: (p) => p.has.solar,
+  draw(ctx) {
+    stamp(ctx, solarSheet(), 'array', 0, 0);
+  },
+});
+
+registerRoverPart({
+  id: 'solar-glint',
+  order: 41,
+  sprung: true,
+  when: (p) => p.has.solar && p.daylight > 0.35,
   draw(ctx, p) {
-    for (const [ox, w] of [
-      [-22, 10],
-      [12, 10],
-    ] as [number, number][]) {
-      // Panels seen from above: short in screen-Y, sitting on the roof line.
-      const pg = ctx.createLinearGradient(ox, -14, ox + w, -8);
-      pg.addColorStop(0, '#1d3a6f');
-      pg.addColorStop(0.5, '#2c569c');
-      pg.addColorStop(1, '#1a3260');
-      ctx.fillStyle = pg;
-      roundRect(ctx, ox, -13.6, w, 5.2, 0.8);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(150,190,255,0.35)';
-      ctx.lineWidth = 0.4;
-      for (let i = 1; i < 5; i++) {
-        ctx.beginPath();
-        ctx.moveTo(ox + (i * w) / 5, -13.6);
-        ctx.lineTo(ox + (i * w) / 5, -8.4);
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.moveTo(ox, -11);
-      ctx.lineTo(ox + w, -11);
-      ctx.stroke();
-      // Static sheen, plus a glint that tracks across the panel in daylight.
-      ctx.fillStyle = 'rgba(255,255,255,0.10)';
-      ctx.beginPath();
-      ctx.moveTo(ox + 1, -13.6);
-      ctx.lineTo(ox + 4, -13.6);
-      ctx.lineTo(ox + 2, -8.4);
-      ctx.lineTo(ox, -8.4);
-      ctx.closePath();
-      ctx.fill();
-      if (p.daylight > 0.35) {
-        const t = (p.time * 0.25) % 1;
-        ctx.fillStyle = `rgba(255,255,255,${0.16 * p.daylight})`;
-        ctx.beginPath();
-        ctx.moveTo(ox + t * w, -13.6);
-        ctx.lineTo(ox + t * w + 1.6, -13.6);
-        ctx.lineTo(ox + t * w - 0.4, -8.4);
-        ctx.lineTo(ox + t * w - 2, -8.4);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-    // Wing struts.
-    ctx.strokeStyle = '#8a8f98';
-    ctx.lineWidth = 0.9;
+    // The glint is light, not hardware, so it is drawn over the sheet.
+    const b = ROVER_RIG.solar;
+    const t = (p.time * 0.22) % 1;
+    const f = b.f0 + 0.5 + t * (b.f1 - b.f0 - 1.0);
+    const a = proj(f, b.s0 + 0.4, b.z1 + 0.03);
+    const c = proj(f + 1.1, b.s1 - 0.4, b.z1 + 0.03);
+    ctx.fillStyle = `rgba(255,255,255,${0.16 * p.daylight})`;
     ctx.beginPath();
-    ctx.moveTo(-11, -11);
-    ctx.lineTo(-12.5, -11);
-    ctx.moveTo(11, -11);
-    ctx.lineTo(12.5, -11);
-    ctx.stroke();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(a.x + 1.0, a.y - 0.35);
+    ctx.lineTo(c.x + 0.4, c.y + 0.2);
+    ctx.lineTo(c.x - 0.6, c.y + 0.55);
+    ctx.closePath();
+    ctx.fill();
   },
 });
 
 registerRoverPart({
   id: 'rtg',
-  order: 40,
+  order: 42,
   sprung: true,
   when: (p) => p.has.rtg,
   draw(ctx, p) {
-    // Waste heat: the fin stack glows at night, when the RTG is the only
-    // thing keeping the battery alive.
     if (p.daylight < 0.5) {
-      const glow = ctx.createRadialGradient(-14, -5, 0.5, -14, -5, 7);
-      glow.addColorStop(0, `rgba(150,190,214,${0.28 * (1 - p.daylight)})`);
+      const c = proj(-0.3, 2.5, 5.2);
+      const glow = ctx.createRadialGradient(c.x, c.y, 0.5, c.x, c.y, 5.2);
+      glow.addColorStop(0, `rgba(150,190,214,${0.3 * (1 - p.daylight)})`);
       glow.addColorStop(1, 'rgba(150,190,214,0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(-14, -5, 7, 0, Math.PI * 2);
+      ctx.arc(c.x, c.y, 5.2, 0, TAU);
       ctx.fill();
     }
-    const rg = ctx.createLinearGradient(-16, -9, -12, -2);
-    rg.addColorStop(0, '#767c86');
-    rg.addColorStop(1, '#3f434c');
-    ctx.fillStyle = rg;
-    roundRect(ctx, -16, -8.5, 4, 7, 1.6);
-    ctx.fill();
-    ctx.strokeStyle = '#9aa0ab';
-    ctx.lineWidth = 0.6;
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath();
-      ctx.moveTo(-17, -7.8 + i * 1.8);
-      ctx.lineTo(-11.2, -7.8 + i * 1.8);
-      ctx.stroke();
-    }
+    stamp(ctx, rtgSheet(), 'canister', 0, 0);
+  },
+});
+
+registerRoverPart({
+  id: 'dish',
+  order: 46,
+  sprung: true,
+  draw(ctx, p) {
+    const i = Math.floor(((p.time * 0.42) % 1 + 1) % 1 * DISH_FRAMES) % DISH_FRAMES;
+    stamp(ctx, dishSheet(), String(i), 0, 0);
   },
 });
 
@@ -524,80 +409,71 @@ registerRoverPart({
   sprung: true,
   when: (p) => p.has.camera,
   draw(ctx) {
-    ctx.strokeStyle = '#9aa3ad';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(4.5, -11);
-    ctx.lineTo(4.5, -19.5);
-    ctx.stroke();
-    const hg = ctx.createLinearGradient(1.5, -23, 8, -19);
-    hg.addColorStop(0, '#f2f4f8');
-    hg.addColorStop(1, '#b9c0cb');
-    ctx.fillStyle = hg;
-    roundRect(ctx, 1.5, -23, 6.5, 3.8, 1);
-    ctx.fill();
-    // Stereo eyes + laser dot.
-    ctx.fillStyle = '#1a1e28';
-    ctx.beginPath();
-    ctx.arc(6.7, -21.2, 0.95, 0, Math.PI * 2);
-    ctx.arc(4.3, -21.2, 0.75, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#8fd0ff';
-    ctx.beginPath();
-    ctx.arc(6.7, -21.2, 0.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#e05555';
-    ctx.beginPath();
-    ctx.arc(2.6, -21.9, 0.35, 0, Math.PI * 2);
-    ctx.fill();
-  },
-});
-
-registerRoverPart({
-  id: 'dish',
-  order: 50,
-  sprung: true,
-  draw(ctx, p) {
-    // High-gain dish (every rover phones home). It sweeps slowly, so a parked
-    // rover still has something alive about it.
-    ctx.save();
-    ctx.translate(-2.5, -13.6);
-    ctx.rotate(-0.5 + Math.sin(p.time * 0.4) * 0.22);
-    const dg = ctx.createLinearGradient(-2.4, -1, 2.4, 1);
-    dg.addColorStop(0, '#e8ecf2');
-    dg.addColorStop(1, '#aab2bf');
-    ctx.fillStyle = dg;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 2.5, 1.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#7c8490';
-    ctx.lineWidth = 0.5;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, 2.4);
-    ctx.stroke();
-    ctx.restore();
+    stamp(ctx, mastSheet(), 'mast', 0, 0);
   },
 });
 
 registerRoverPart({
   id: 'scanner',
-  order: 50,
+  order: 52,
   sprung: true,
   when: (p) => p.has.scanner,
   draw(ctx, p) {
-    // Whip antenna with a tip light that pulses as the sounder listens.
-    ctx.strokeStyle = '#9aa3ad';
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    ctx.moveTo(-7.5, -11);
-    ctx.lineTo(-8.5, -18.5);
-    ctx.stroke();
+    stamp(ctx, scannerSheet(), 'whip', 0, 0);
+    const tip = proj(-9.3, -2.3, 9.35);
     const pulse = 0.55 + 0.45 * Math.abs(Math.sin(p.time * 2.2));
     ctx.fillStyle = `rgba(126,220,236,${pulse})`;
     ctx.beginPath();
-    ctx.arc(-8.5, -19, 0.7 + pulse * 0.25, 0, Math.PI * 2);
+    ctx.arc(tip.x, tip.y, 0.55 + pulse * 0.25, 0, TAU);
     ctx.fill();
+  },
+});
+
+// ── Near side: drawn last so it reads in front of the hull ──────────────
+
+// The near drivetrain must sit in the body pass: it is drawn after the hull
+// so the wheels read in front of the flank. It still does not bob much.
+registerRoverPart({
+  id: 'tracks-near',
+  order: 54,
+  sprung: true,
+  when: (p) => p.tracks,
+  draw(ctx, p) {
+    stamp(ctx, tracksSheet(false), trackFrame(p.spin), 0, 0);
+  },
+});
+
+registerRoverPart({
+  id: 'wheels-near',
+  order: 56,
+  sprung: true,
+  when: (p) => !p.tracks,
+  draw(ctx, p) {
+    const k = wheelScale(p);
+    ctx.save();
+    ctx.scale(k, k);
+    stamp(ctx, bogieSheet(false), 'bogie', 0, 0);
+    for (const f of ROVER_RIG.axles) {
+      stamp(ctx, wheelSheet(false), wheelFrame(p.spin), f, -ROVER_RIG.wheel.s);
+    }
+    ctx.restore();
+  },
+});
+
+registerRoverPart({
+  id: 'wheel-dust',
+  order: 58,
+  when: (p) => p.moving,
+  draw(ctx, p) {
+    const g = proj(0, 0, 0);
+    for (let i = 0; i < 3; i++) {
+      const phase = (p.time * 6 + i * 0.7) % 1;
+      const rad = 0.7 + phase * 2.4;
+      ctx.fillStyle = `rgba(214,228,236,${0.22 * (1 - phase)})`;
+      ctx.beginPath();
+      ctx.arc(g.x - 10 - phase * 4.2, g.y + 0.4 - phase * 1.4, rad, 0, TAU);
+      ctx.fill();
+    }
   },
 });
 
@@ -607,39 +483,23 @@ registerRoverPart({
   sprung: true,
   when: (p) => p.has.tool,
   draw(ctx, p) {
-    const swing = p.mining ? Math.sin(p.time * 18) * 1.2 : 0;
-    ctx.strokeStyle = '#8a9099';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(10, -6.5);
-    ctx.lineTo(14.5, -4);
-    ctx.lineTo(17, 0.5 + swing);
-    ctx.stroke();
-    // Elbow joint.
-    ctx.fillStyle = '#5f656e';
-    ctx.beginPath();
-    ctx.arc(14.5, -4, 1.1, 0, Math.PI * 2);
-    ctx.fill();
-    // Drill head.
-    ctx.fillStyle = p.mining ? '#9fd4e6' : '#767d87';
-    ctx.beginPath();
-    ctx.moveTo(15.6, -0.4 + swing);
-    ctx.lineTo(19.5, 2.4 + swing);
-    ctx.lineTo(16, 3.4 + swing);
-    ctx.closePath();
-    ctx.fill();
-    // Chips fly while the drill is biting.
+    const swing = p.mining ? 0.55 + Math.sin(p.time * 14) * 0.45 : 0.5 + Math.sin(p.time * 1.5) * 0.08;
+    const i = Math.max(0, Math.min(ARM_FRAMES - 1, Math.round(swing * (ARM_FRAMES - 1))));
+    stamp(ctx, armSheet(), String(i), 0, 0);
     if (p.mining) {
-      for (let i = 0; i < 4; i++) {
-        const t = (p.time * 5 + i * 0.25) % 1;
+      const tip = proj(11.9, -3.9, 0.6);
+      for (let k = 0; k < 4; k++) {
+        const t = (p.time * 5 + k * 0.25) % 1;
         ctx.fillStyle = `rgba(210,230,240,${0.7 * (1 - t)})`;
         ctx.beginPath();
-        ctx.arc(18 + t * 4, 2.4 + swing - t * 3.5 + i, 0.45, 0, Math.PI * 2);
+        ctx.arc(tip.x + t * 3.2, tip.y - t * 2.6 + k * 0.35, 0.4, 0, TAU);
         ctx.fill();
       }
     }
   },
 });
+
+// ── Overlays ────────────────────────────────────────────────────────────
 
 registerRoverPart({
   id: 'damage',
@@ -647,26 +507,16 @@ registerRoverPart({
   sprung: true,
   when: (p) => p.integrity < 0.7,
   draw(ctx, p) {
-    // Scorch marks appear as the hull wears; below a third it sparks.
     const wear = 1 - p.integrity;
-    ctx.fillStyle = `rgba(30,22,26,${0.28 + wear * 0.4})`;
-    ctx.beginPath();
-    ctx.ellipse(-5.5, -8, 2.6 * wear + 0.8, 1.5 * wear + 0.5, 0.3, 0, Math.PI * 2);
-    ctx.ellipse(6, -6.4, 2.1 * wear + 0.6, 1.2 * wear + 0.4, -0.4, 0, Math.PI * 2);
-    ctx.fill();
+    const i = Math.max(1, Math.min(DAMAGE_FRAMES, Math.ceil(wear * DAMAGE_FRAMES)));
+    stamp(ctx, damageSheet(), String(i), 0, 0);
     if (p.integrity < 0.35) {
-      ctx.strokeStyle = 'rgba(60,48,52,0.75)';
-      ctx.lineWidth = 0.5;
-      ctx.beginPath();
-      ctx.moveTo(-2, -10.5);
-      ctx.lineTo(0.5, -7.5);
-      ctx.lineTo(-1, -5.5);
-      ctx.stroke();
       const spark = (p.time * 3) % 1;
-      if (spark < 0.22) {
-        ctx.fillStyle = `rgba(180,220,235,${1 - spark / 0.22})`;
+      if (spark < 0.25) {
+        const c = proj(0.4, 0, 4.9);
+        ctx.fillStyle = `rgba(190,225,240,${1 - spark / 0.25})`;
         ctx.beginPath();
-        ctx.arc(0.5 + spark * 3, -7.5 + spark * 4, 0.5, 0, Math.PI * 2);
+        ctx.arc(c.x + spark * 3, c.y + spark * 3, 0.45, 0, TAU);
         ctx.fill();
       }
     }
@@ -678,41 +528,11 @@ registerRoverPart({
   order: 78,
   sprung: true,
   draw(ctx, p) {
-    // Status strobe on the deck: steady amber, urgent red when the hull or
-    // battery is in trouble.
     const urgent = p.integrity < 0.35 || p.charge < 0.15;
     const period = urgent ? 0.45 : 1.4;
-    const on = (p.time % period) / period < 0.28;
+    const on = (p.time % period) / period < 0.34;
     if (!on) return;
-    const colour = urgent ? '255,90,90' : '126,216,232';
-    const glow = ctx.createRadialGradient(-0.5, -13, 0.2, -0.5, -13, 3.4);
-    glow.addColorStop(0, `rgba(${colour},0.85)`);
-    glow.addColorStop(1, `rgba(${colour},0)`);
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(-0.5, -13, 3.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = `rgb(${colour})`;
-    ctx.beginPath();
-    ctx.arc(-0.5, -13, 0.75, 0, Math.PI * 2);
-    ctx.fill();
-  },
-});
-
-registerRoverPart({
-  id: 'heading',
-  order: 88,
-  sprung: true,
-  draw(ctx, p) {
-    // Travel chevron, the same cyan as the formation ring.
-    const bob = Math.sin(p.time * 2.4) * 0.35;
-    ctx.fillStyle = 'rgba(110, 224, 240, 0.95)';
-    ctx.beginPath();
-    ctx.moveTo(16, -20 + bob);
-    ctx.lineTo(20.2, -17.2 + bob);
-    ctx.lineTo(16, -14.4 + bob);
-    ctx.closePath();
-    ctx.fill();
+    stamp(ctx, beaconSheet(), urgent ? 'urgent' : 'idle', 0, 0);
   },
 });
 
@@ -722,19 +542,37 @@ registerRoverPart({
   sprung: true,
   when: (p) => p.daylight < 0.35,
   draw(ctx, p) {
+    // Beam only: the lamp housings are part of the chassis sheet.
     const strength = 1 - p.daylight / 0.35;
-    ctx.fillStyle = `rgba(214,236,255,${0.14 * strength})`;
+    const a = proj(ROVER_RIG.nose.f1, -0.1, 3.0);
+    ctx.fillStyle = `rgba(214,236,255,${0.13 * strength})`;
     ctx.beginPath();
-    ctx.moveTo(11, -8);
-    ctx.lineTo(30, -1);
-    ctx.lineTo(30, 9);
-    ctx.lineTo(11, -3);
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(a.x + 15.5, a.y + 4.6);
+    ctx.lineTo(a.x + 15.5, a.y + 9.4);
+    ctx.lineTo(a.x - 0.4, a.y + 1.5);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = `rgba(232,246,255,${0.95 * strength})`;
+    ctx.fillStyle = `rgba(255,241,210,${0.95 * strength})`;
     ctx.beginPath();
-    ctx.arc(10.8, -7, 0.9, 0, Math.PI * 2);
-    ctx.arc(10.8, -4, 0.9, 0, Math.PI * 2);
+    ctx.arc(a.x, a.y, 0.5, 0, TAU);
+    ctx.fill();
+  },
+});
+
+registerRoverPart({
+  id: 'heading',
+  order: 88,
+  sprung: true,
+  draw(ctx, p) {
+    const c = proj(12.6, -1.6, 4.6);
+    const bob = Math.sin(p.time * 2.4) * 0.3;
+    ctx.fillStyle = 'rgba(110, 224, 240, 0.95)';
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y - 2.2 + bob);
+    ctx.lineTo(c.x + 3.8, c.y + bob);
+    ctx.lineTo(c.x, c.y + 2.2 + bob);
+    ctx.closePath();
     ctx.fill();
   },
 });
@@ -759,3 +597,6 @@ export function roundRect(
 function cssHex(c: string): string {
   return c.startsWith('#') && c.length === 7 ? c : '#c8d6e5';
 }
+
+// Keep `shade` reachable for host parts that want the same light.
+export { ROVER_GROUND_Y, shade };

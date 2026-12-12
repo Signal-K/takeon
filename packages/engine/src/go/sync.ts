@@ -37,9 +37,12 @@ export function isCoreReady(): boolean {
  */
 export function coreWasmUrl(): URL {
   const metaUrl = (import.meta as { url?: string }).url;
-  if (metaUrl) return new URL('./takeon.wasm', metaUrl);
   const doc = (globalThis as { document?: { baseURI?: string } }).document;
+  // Bundlers inline `import.meta.url` as a file path. In a browser that path
+  // is unreachable, so prefer the page origin before falling back to it.
+  if (metaUrl && /^https?:/.test(metaUrl)) return new URL('./takeon.wasm', metaUrl);
   if (doc?.baseURI) return new URL('takeon.wasm', doc.baseURI);
+  if (metaUrl) return new URL('./takeon.wasm', metaUrl);
   throw new Error('takeon: no module or page URL. Pass preloadCore({ wasmUrl }) or preloadCore({ wasmBytes }).');
 }
 

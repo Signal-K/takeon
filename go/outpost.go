@@ -33,12 +33,25 @@ type Recipe struct {
 	Energy float64 `json:"energy"`
 	Near   string  `json:"near"`
 }
+type LanderTier struct {
+	Name string             `json:"name"`
+	Cost map[string]float64 `json:"cost"`
+}
+type LanderKit struct {
+	Tiers []LanderTier `json:"tiers"`
+}
 type RuleCatalog struct {
 	DefaultSpec   RoverSpec               `json:"defaultSpec"`
 	Structures    map[string]StructureDef `json:"structures"`
 	Recipes       []Recipe                `json:"recipes"`
 	MobilityCosts []map[string]float64    `json:"mobilityCosts"`
+	LanderKits    map[string]LanderKit   `json:"landerKits"`
 }
+
+// LanderLevels is how many build-out levels a lander has: 0 as it landed, 3
+// fully built out. A lander's level lives in Structure.Progress, so the level
+// and its deploy animation survive a save without new state.
+const LanderLevels = 4
 
 //go:embed data/rules.json
 var rulesJSON []byte
@@ -316,6 +329,74 @@ func (g *Game) UpgradeMobility() bool {
 	g.stats.Grip = fmin(.95, g.stats.Grip+.12*float64(g.mobility))
 	g.stats.Speed = jsRound(g.stats.Speed*(1+.08*float64(g.mobility))*100) / 100
 	g.hostEvent("upgraded", map[string]any{"kind": "mobility", "level": g.mobility})
+	g.hostEvent("stateChanged", map[string]any{})
+	return true
+}
+// landerTiers returns the build-out tiers for a lander type. A host that
+// passes a partial rule catalog still gets the portable tiers.
+func (g *Game) landerTiers(typ string) ([]LanderTier, bool) {
+	if kit, ok := g.rules().LanderKits[typ]; ok && len(kit.Tiers) > 0 {
+		return kit.Tiers, true
+	}
+	if kit, ok := defaultRules.LanderKits[typ]; ok && len(kit.Tiers) > 0 {
+		return kit.Tiers, true
+	}
+	return nil, false
+}
+
+// UpgradeStructure fits the next module of a lander at or next to the rover,
+// paid for out of the hold. Progress moves to the start of the new level so
+// the host can animate the unfold.
+func (g *Game) UpgradeStructure(id string) bool {
+	if g.status != "active" {
+		return false
+	}
+	var target *Structure
+	for _, s := range g.structures {
+		if s.ID == id {
+			target = s
+			break
+		}
+	}
+	if target == nil {
+		g.failure("upgradeFailed", "No such structure.")
+		return false
+	}
+	tiers, ok := g.landerTiers(target.Type)
+	if !ok {
+		g.failure("upgradeFailed", "This structure has no modules to fit.")
+		return false
+	}
+	if !near(target.Pos, g.rover.Pos, 1) {
+		g.failure("upgradeFailed", "Too far away.")
+		return false
+	}
+	progress := 0.0
+	if target.Progress != nil {
+		progress = *target.Progress
+	}
+	level := int(math.Floor(progress * float64(LanderLevels)))
+	if level < 0 {
+		level = 0
+	}
+	if level >= LanderLevels-1 || level >= len(tiers) {
+		g.failure("upgradeFailed", "All modules are already fitted.")
+		return false
+	}
+	tier := tiers[level]
+	for _, res := range sortedKeys(tier.Cost) {
+		qty := tier.Cost[res]
+		if g.rover.Cargo[res] < qty {
+			g.failure("upgradeFailed", fmt.Sprintf("Needs %g %s in cargo.", qty, res))
+			return false
+		}
+	}
+	for _, res := range sortedKeys(tier.Cost) {
+		g.removeCargo(res, tier.Cost[res])
+	}
+	next := float64(level+1) / float64(LanderLevels)
+	target.Progress = &next
+	g.hostEvent("upgraded", map[string]any{"kind": "structure", "id": target.ID, "type": target.Type, "level": level + 1, "name": tier.Name})
 	g.hostEvent("stateChanged", map[string]any{})
 	return true
 }

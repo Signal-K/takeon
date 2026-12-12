@@ -143,6 +143,19 @@ export interface BodyDef {
   /** Max terrain height in voxels. */
   maxHeight: number;
   seed: number;
+  /**
+   * Real body radius, km. Together with `spanKm` this anchors the voxel grid
+   * to a body-fixed frame and to latitude/longitude, so the same place keeps
+   * one coordinate in orbit, plan, oblique and side-scroll scenes. Absent =
+   * the Moon's radius; see `world/frame.js`.
+   */
+  radiusKm?: number;
+  /**
+   * Ground distance the whole grid covers, km. Absent = 10 km per tile (a
+   * 96-tile world is ~960 km). Does not affect terrain generation — it only
+   * scales how grid coordinates map to real distances.
+   */
+  spanKm?: number;
   palette: {
     sky: string;
     skyNight: string;
@@ -479,7 +492,14 @@ export interface GameEvents {
   };
   launchFailed: { reason: string };
   habitatComplete: { pos: Vec2 };
-  upgraded: { kind: 'mobility'; level: number };
+  upgraded: {
+    kind: 'mobility' | 'structure';
+    level: number;
+    /** Structure upgrades only. */
+    id?: string;
+    type?: StructureType;
+    name?: string;
+  };
   upgradeFailed: { reason: string };
   repaired: { amount: number };
   damaged: { amount: number; reason: 'fall' | 'terrain' | 'impact' | 'storm' };
@@ -488,8 +508,8 @@ export interface GameEvents {
   batteryEmpty: {};
   roverLost: { reason: string };
   stateChanged: {};
-  /** The active renderer changed (iso diorama ⇄ flat map). */
-  viewChanged: { view: 'iso' | 'flat' };
+  /** The active renderer changed (iso diorama ⇄ flat map, or a host view). */
+  viewChanged: { view: 'iso' | 'flat' | (string & {}) };
 }
 
 export type GameEventKey = keyof GameEvents;

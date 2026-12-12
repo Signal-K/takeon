@@ -22,6 +22,7 @@ export function createSceneSnapshot(input: SceneSnapshotInput): SceneSnapshot {
 
   return {
     ...input,
+    ...(input.frame ? { frame: { ...input.frame } } : {}),
     home: { ...input.home },
     palette: {
       ...input.palette,

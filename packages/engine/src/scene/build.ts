@@ -1,9 +1,12 @@
 import type { Simulation } from '../sim/simulation.js';
+import { bodyFrame, tileToPoint, type ScenePerspective } from '../world/frame.js';
 import { createSceneSnapshot } from './snapshot.js';
 import type { Scene, SceneEntity, SceneEntitySnapshot, ViewKind } from './types.js';
 
 export interface BuildSceneOptions {
   view?: ViewKind;
+  /** Override the perspective the scene is drawn from (orbit, 3D, …). */
+  perspective?: ScenePerspective;
   /** Include anomalies the scanner has not revealed yet (editor/debug). */
   includeHidden?: boolean;
 }
@@ -16,7 +19,11 @@ export interface BuildSceneOptions {
  * wants to draw TakeOn's world with its own renderer.
  */
 export function buildScene(sim: Simulation, opts: BuildSceneOptions = {}): Scene {
-  const { view = 'iso', includeHidden = false } = opts;
+  const { view = 'iso', includeHidden = false, perspective: requestedPerspective } = opts;
+  // One frame per scene: every entity below carries the same body-fixed
+  // coordinate it would have in an orbit or side-scroll view of this place.
+  const frame = bodyFrame(sim.body, { size: sim.world.size });
+  const perspective: ScenePerspective = requestedPerspective ?? (view === 'flat' ? 'top-down' : 'oblique');
   const entities: SceneEntity[] = [];
 
   for (const anomaly of sim.anomalies) {
@@ -26,6 +33,7 @@ export function buildScene(sim: Simulation, opts: BuildSceneOptions = {}): Scene
       kind: 'anomaly',
       pos: { ...anomaly.pos },
       z: sim.world.height(anomaly.pos.x, anomaly.pos.y),
+      point: tileToPoint(frame, anomaly.pos, sim.world.height(anomaly.pos.x, anomaly.pos.y)),
       variant: anomaly.type,
       label: anomaly.name,
       layer: 10,
@@ -40,6 +48,7 @@ export function buildScene(sim: Simulation, opts: BuildSceneOptions = {}): Scene
       kind: 'structure',
       pos: { ...structure.pos },
       z: sim.world.height(structure.pos.x, structure.pos.y),
+      point: tileToPoint(frame, structure.pos, sim.world.height(structure.pos.x, structure.pos.y)),
       facing: structure.facing ?? 0,
       variant: structure.type,
       layer: 20,
@@ -62,6 +71,7 @@ export function buildScene(sim: Simulation, opts: BuildSceneOptions = {}): Scene
     // renderPos is the interpolated position, so the scene matches the frame.
     pos: { ...rover.renderPos },
     z: sim.world.height(rover.pos.x, rover.pos.y),
+    point: tileToPoint(frame, rover.renderPos, sim.world.height(rover.pos.x, rover.pos.y)),
     facing: rover.facing,
     variant: rover.spec.id || 'rover',
     label: rover.spec.name,
@@ -82,6 +92,7 @@ export function buildScene(sim: Simulation, opts: BuildSceneOptions = {}): Scene
       kind: 'marker',
       pos: { ...sim.weather.pos },
       z: sim.world.height(sim.weather.pos.x, sim.weather.pos.y),
+      point: tileToPoint(frame, sim.weather.pos, sim.world.height(sim.weather.pos.x, sim.weather.pos.y)),
       variant: sim.weather.type,
       layer: 40,
       data: { intensity: sim.weather.intensity },
@@ -98,6 +109,8 @@ export function buildScene(sim: Simulation, opts: BuildSceneOptions = {}): Scene
     id: sim.missionId,
     name: sim.body.name,
     view,
+    frame,
+    perspective,
     size: sim.world.size,
     maxHeight: sim.world.maxHeight,
     time: sim.time,

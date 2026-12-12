@@ -263,6 +263,8 @@ func (g *Game) Command(kind, arg string) (any, error) {
 		return g.RotateStructure(arg), nil
 	case "demolish":
 		return g.Demolish(arg), nil
+	case "upgradeStructure":
+		return g.UpgradeStructure(arg), nil
 	case "scan":
 		return g.Scan(), nil
 	case "photo":

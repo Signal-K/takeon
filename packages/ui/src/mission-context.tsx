@@ -113,6 +113,8 @@ export interface MissionActions {
   centreCamera(): void;
   demolish(id: string): void;
   rotateStructure(id: string): void;
+  /** Fit the next module of a lander kit; the core charges the hold. */
+  upgradeStructure(id: string): void;
   /** Persist immediately (also runs on autosave and on tab hide). */
   save(): Promise<void>;
   /** Bank the yield and finish. Resolves with the credits awarded. */
@@ -342,6 +344,9 @@ export function MissionProvider(props: MissionProviderProps) {
       repair: () => g()?.repair(),
       demolish: (id) => g()?.demolish(id),
       rotateStructure: (id) => g()?.rotateStructure(id),
+      upgradeStructure: (id) => {
+        g()?.upgradeStructure(id);
+      },
       launchCargo: () => g()?.launchCargo(),
       upgradeMobility: () => g()?.upgradeMobility(),
       rotateView: () => g()?.rotateView(),
@@ -544,7 +549,14 @@ function wireEvents(
     toast(`🚀 ${auto ? 'Auto-launch' : 'Launch'}: ${total} units away`, 'good'),
   );
   on('launchFailed', ({ reason }) => toast(reason, 'warn'));
-  on('upgraded', ({ level }) => toast(`Mobility kit fitted (tier ${level})`, 'good'));
+  on('upgraded', (payload) =>
+    toast(
+      payload.kind === 'structure'
+        ? `🔧 Module fitted: ${payload.name ?? `tier ${payload.level}`}`
+        : `Mobility kit fitted (tier ${payload.level})`,
+      'good',
+    ),
+  );
   on('upgradeFailed', ({ reason }) => toast(reason, 'warn'));
   on('habitatComplete', () => toast('🏠 Habitat complete', 'good'));
   on('damaged', ({ amount, reason }) => {

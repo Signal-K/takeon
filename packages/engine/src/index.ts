@@ -41,6 +41,34 @@ export { WEATHER_INFO } from './sim/weather.js';
 
 export { VoxelWorld } from './world/world.js';
 export {
+  bodyFrame,
+  resizeFrame,
+  tileToPoint,
+  pointToTile,
+  pointToTileIndex,
+  pointOffset,
+  pointToCoord,
+  coordToPoint,
+  tileToCoord,
+  coordToTile,
+  distanceKm,
+  wrapLongitude,
+  clampLatitude,
+  createSceneWindow,
+  windowContains,
+  bodyToWindow,
+  windowToBody,
+  DEFAULT_TILE_KM,
+  DEFAULT_BODY_RADIUS_KM,
+  type BodyFrame,
+  type BodyFrameOptions,
+  type BodyPoint,
+  type BodyCoord,
+  type SceneWindow,
+  type SceneWindowOptions,
+  type ScenePerspective,
+} from './world/frame.js';
+export {
   worldToSurfaceView,
   surfaceViewToWorld,
   surfaceHeightAtView,
@@ -143,6 +171,22 @@ export {
   type TerrainColumnPainter,
   type TerrainProjector,
 } from './render/iso-terrain-layer.js';
+export {
+  makeProjection,
+  orbitProjection,
+  topDownProjection,
+  obliqueProjection,
+  sideScrollProjection,
+  perspectiveProjection,
+  projectObjects,
+  toPixels,
+  type Projection,
+  type ProjectionOptions,
+  type ProjectedPoint,
+  type ProjectedObject,
+  type ProjectObjectsOptions,
+  type FrameObject,
+} from './render/projections.js';
 export { FlatRenderer, FLAT_TILE } from './render/flat.js';
 export { rasterizeFlatTerrain, type FlatTerrainPixels } from './render/flat-terrain.js';
 export {
@@ -169,6 +213,63 @@ export {
   type RoverPart,
   type RoverPaintContext,
 } from './render/rover.js';
+export {
+  LANDER_LEVELS,
+  registerLanderKit,
+  unregisterLanderKit,
+  getLanderKit,
+  listLanderKits,
+  landerLevel,
+  landerDeploy,
+  landerModules,
+  moduleLevel,
+  nextLanderTier,
+  landerProgressFor,
+  landerSettled,
+  type LanderKit,
+  type LanderTier,
+  type LanderModuleId,
+} from './world/lander-kits.js';
+export {
+  drawLander,
+  drawLanderGlyph,
+  clearLanderSheets,
+  clearLanderKitSheets,
+  LANDER_SCALE,
+} from './render/lander-rig.js';
+export {
+  SpriteSheet,
+  createCanvas,
+  type CellPainter,
+  type SheetBounds,
+  type SheetCanvas,
+} from './render/sheet.js';
+export {
+  ROVER_DENSITY,
+  ROVER_GROUND_Y,
+  ROVER_RIG,
+  WHEEL_FRAMES,
+  clearRoverSheets,
+  proj as roverProj,
+  drawBox as drawRoverBox,
+  hullSheet,
+  wheelSheet,
+  bogieSheet,
+  solarSheet,
+  rtgSheet,
+  dishSheet,
+  mastSheet,
+  armSheet,
+  crateSheet,
+  chargeSheet,
+  scannerSheet,
+  damageSheet,
+  beaconSheet,
+  tracksSheet,
+  topSheet,
+  type Box as RoverBox,
+  type Point as RoverPoint,
+} from './render/rover-rig.js';
 
 // Scene model: the renderer-agnostic description of a frame.
 export { buildScene, type BuildSceneOptions } from './scene/build.js';
