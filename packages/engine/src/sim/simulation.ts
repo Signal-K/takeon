@@ -301,6 +301,10 @@ export class Simulation {
   upgradeMobility() {
     return this.invoke<boolean>('upgradeMobility');
   }
+  /** Fit the next manipulator-arm tier. The core charges the hold. */
+  upgradeArm() {
+    return this.invoke<boolean>('upgradeArm');
+  }
   craft(id: string) {
     return this.invoke<boolean>('craft', id);
   }

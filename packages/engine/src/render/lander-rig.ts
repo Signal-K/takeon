@@ -35,7 +35,7 @@ import {
  */
 
 /** Art scale: one lander body unit is this many structure art units. */
-export const LANDER_SCALE = 2.2;
+export const LANDER_SCALE = 3.2;
 
 const LEG_FRAMES = 6;
 const PETAL_FRAMES = 6;

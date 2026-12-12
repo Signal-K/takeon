@@ -623,66 +623,221 @@ export function mastSheet(): SpriteSheet {
   });
 }
 
-// ── Sampling arm ────────────────────────────────────────────────────────
+// ── Manipulator arm ─────────────────────────────────────────────────────
+// The arm is pose-driven, not frame-baked: swing and lift are continuous, so
+// it is solved as a short chain each frame and then projected with `proj`.
+// The near side plane (s = -3.9) is the same one the sampling art used.
 
-export function armSheet(): SpriteSheet {
-  const bounds = boundsOf(ROVER_RIG.arm, 0.5);
-  return cached('rover/arm', bounds, (s) => {
-    for (let i = 0; i < ARM_FRAMES; i++) {
-      const swing = (i / ARM_FRAMES) * 0.9 - 0.45;
-      s.add(String(i), (ctx) => {
-        ctx.save();
-        // Near side, ahead of the front wheel. Local y is down from z = 0.
-        faceFu(ctx, 0, -3.9, 0);
-        const shoulder = { x: 8.2, y: -3.3 };
-        const elbow = { x: 10.3, y: -1.3 + swing * 0.3 };
-        const wrist = { x: 11.6, y: 0.5 + swing };
-        ctx.strokeStyle = 'rgba(20,26,36,0.5)';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(shoulder.x, shoulder.y);
-        ctx.lineTo(elbow.x, elbow.y);
-        ctx.lineTo(wrist.x, wrist.y);
-        ctx.stroke();
-        ctx.strokeStyle = '#c2cbd6';
-        ctx.lineWidth = 0.46;
-        ctx.stroke();
-        // A thin highlight along the upper edge.
-        ctx.strokeStyle = 'rgba(246,250,255,0.7)';
-        ctx.lineWidth = 0.12;
-        ctx.beginPath();
-        ctx.moveTo(shoulder.x + 0.2, shoulder.y - 0.3);
-        ctx.lineTo(elbow.x, elbow.y - 0.3);
-        ctx.stroke();
-        for (const j of [shoulder, elbow, wrist]) {
-          ctx.fillStyle = '#4f5661';
-          ctx.beginPath();
-          ctx.arc(j.x, j.y, 0.42, 0, TAU);
-          ctx.fill();
-          ctx.fillStyle = '#98a2ae';
-          ctx.beginPath();
-          ctx.arc(j.x, j.y, 0.18, 0, TAU);
-          ctx.fill();
-        }
-        // Wrist block and drill bit, pointing down at the ground.
-        ctx.fillStyle = '#7b838e';
-        rounded(ctx, wrist.x - 0.3, wrist.y - 0.1, 1.1, 1.1, 0.2);
-        ctx.fill();
-        ctx.strokeStyle = '#3f4650';
-        ctx.lineWidth = 0.09;
-        ctx.stroke();
-        ctx.fillStyle = '#c3ccd7';
-        ctx.beginPath();
-        ctx.moveTo(wrist.x + 0.1, wrist.y + 1.0);
-        ctx.lineTo(wrist.x + 0.5, wrist.y + 1.9);
-        ctx.lineTo(wrist.x + 0.2, wrist.y + 1.9);
-        ctx.lineTo(wrist.x - 0.2, wrist.y + 1.0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      });
+export type ArmTool = 'tool-scoop' | 'tool-drill' | 'tool-gripper' | 'tool-cam';
+
+/** Every tool a manipulator can carry. */
+export const ARM_TOOLS: ArmTool[] = ['tool-scoop', 'tool-drill', 'tool-gripper', 'tool-cam'];
+
+export interface ArmPose {
+  /** -1 = swung aft, 1 = swung forward. */
+  swing: number;
+  /** 0 = stowed low, 1 = raised. */
+  lift: number;
+}
+
+const ARM_PLANE_S = -3.9;
+
+function clampUnit(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+let armPose: ArmPose = { swing: 0, lift: 0.2 };
+let armTool: ArmTool = 'tool-scoop';
+
+/** Set the presentation pose. Values are clamped, no core state changes. */
+export function setArmPose(next: Partial<ArmPose>): void {
+  armPose = {
+    swing: clampUnit(next.swing ?? armPose.swing, -1, 1),
+    lift: clampUnit(next.lift ?? armPose.lift, 0, 1),
+  };
+}
+
+export function getArmPose(): ArmPose {
+  return { ...armPose };
+}
+
+/** Choose which tool head the arm carries (one of `ARM_TOOLS`). */
+export function setArmTool(id: ArmTool | string): void {
+  if ((ARM_TOOLS as string[]).includes(id)) armTool = id as ArmTool;
+}
+
+export function getArmTool(): ArmTool {
+  return armTool;
+}
+
+/** A point on the arm plane, given forward and height in body units. */
+function armPoint(f: number, z: number): Point {
+  return proj(f, ARM_PLANE_S, z);
+}
+
+interface Joint {
+  f: number;
+  z: number;
+}
+
+/** Solve the arm chain for the current pose. Local units, forward/up. */
+function armChain(level: number, pose: ArmPose, mining: boolean): Joint[] {
+  const lv = clampUnit(level, 0, 3);
+  const len = 2.5 + lv * 0.55;
+  const swing = clampUnit(pose.swing, -1, 1);
+  const lift = mining ? 0 : clampUnit(pose.lift, 0, 1);
+  const shoulder: Joint = { f: 7.9 + lv * 0.1, z: 4.3 };
+  const a1 = (mining ? 0.4 : 0.45 - lift * 0.95) + swing * 0.5;
+  const elbow: Joint = { f: shoulder.f + Math.cos(a1) * len, z: shoulder.z + Math.sin(a1) * len };
+  const a2 = a1 - 0.95 - lift * 1.15 + swing * 0.2;
+  let wrist: Joint = { f: elbow.f + Math.cos(a2) * len, z: elbow.z + Math.sin(a2) * len };
+  const joints = [shoulder, elbow];
+  if (lv >= 2) {
+    // A third segment folds out only on longer arms.
+    const a3 = a2 + 0.55;
+    joints.push(wrist);
+    wrist = { f: wrist.f + Math.cos(a3) * len * 0.75, z: wrist.z + Math.sin(a3) * len * 0.75 };
+  }
+  if (mining) {
+    // The tool reaches the ground ahead of the nose.
+    wrist = { f: wrist.f, z: Math.min(wrist.z, 0.9) };
+  }
+  joints.push(wrist);
+  return joints;
+}
+
+/** Draw the manipulator. Called from the rover part in body space. */
+export function drawArm(
+  ctx: CanvasRenderingContext2D,
+  level: number,
+  tool: ArmTool,
+  pose: ArmPose,
+  mining: boolean,
+  time: number,
+): void {
+  const joints = armChain(level, pose, mining);
+  const px = joints.map((j) => armPoint(j.f, j.z));
+  const lv = clampUnit(level, 0, 3);
+  const thickness = 0.36 + lv * 0.08;
+
+  // Dark outline, then the metal run, then a highlight on the upper edge.
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  for (const pass of [
+    { w: thickness + 0.34, c: 'rgba(20,26,36,0.55)' },
+    { w: thickness, c: mining ? '#d8e2ec' : '#c2cbd6' },
+  ]) {
+    ctx.strokeStyle = pass.c;
+    ctx.lineWidth = pass.w;
+    ctx.beginPath();
+    ctx.moveTo(px[0].x, px[0].y);
+    for (let i = 1; i < px.length; i++) ctx.lineTo(px[i].x, px[i].y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(246,250,255,0.65)';
+  ctx.lineWidth = 0.11;
+  ctx.beginPath();
+  for (let i = 1; i < px.length; i++) {
+    ctx.moveTo(px[i - 1].x - 0.1, px[i - 1].y - thickness * 0.5);
+    ctx.lineTo(px[i].x - 0.1, px[i].y - thickness * 0.5);
+  }
+  ctx.stroke();
+
+  const r = 0.3 + lv * 0.04;
+  for (const j of px) {
+    ctx.fillStyle = '#4f5661';
+    ctx.beginPath();
+    ctx.arc(j.x, j.y, r, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#98a2ae';
+    ctx.beginPath();
+    ctx.arc(j.x, j.y, r * 0.42, 0, TAU);
+    ctx.fill();
+  }
+
+  const tip = px[px.length - 1];
+  const prev = px[px.length - 2] ?? tip;
+  const dir = Math.atan2(tip.y - prev.y, tip.x - prev.x);
+  ctx.save();
+  ctx.translate(tip.x, tip.y);
+  ctx.rotate(dir);
+  drawArmTool(ctx, tool, thickness, mining, time, lv);
+  ctx.restore();
+  ctx.restore();
+}
+
+/** A tool head, drawn at the wrist pointing along local +x. */
+function drawArmTool(
+  ctx: CanvasRenderingContext2D,
+  tool: ArmTool,
+  t: number,
+  mining: boolean,
+  time: number,
+  level: number,
+): void {
+  const body = 0.9 + level * 0.12;
+  ctx.fillStyle = '#7b838e';
+  rounded(ctx, -body * 0.5, -body * 0.5, body, body, 0.16);
+  ctx.fill();
+  ctx.strokeStyle = '#3f4650';
+  ctx.lineWidth = 0.09;
+  ctx.stroke();
+
+  if (tool === 'tool-drill') {
+    const spin = mining ? time * 26 : 0;
+    ctx.fillStyle = '#c3ccd7';
+    ctx.beginPath();
+    ctx.moveTo(body * 0.5, -t * 0.55);
+    ctx.lineTo(body * 0.5 + 1.5, 0);
+    ctx.lineTo(body * 0.5, t * 0.55);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#5a636e';
+    ctx.lineWidth = 0.08;
+    for (let i = 0; i < 3; i++) {
+      const f = ((spin + i / 3) % 1) * Math.PI;
+      ctx.beginPath();
+      ctx.ellipse(body * 0.5 + 0.5 + i * 0.3, 0, 0.08, t * 0.4 * Math.abs(Math.cos(f)), 0, 0, TAU);
+      ctx.stroke();
     }
-  });
+    return;
+  }
+  if (tool === 'tool-gripper') {
+    const open = mining ? 0.12 : 0.22 + Math.sin(time * 1.6) * 0.1;
+    ctx.strokeStyle = '#c3ccd7';
+    ctx.lineWidth = 0.22;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(body * 0.5, side * 0.14);
+      ctx.lineTo(body * 0.5 + 0.7, side * (0.2 + open));
+      ctx.stroke();
+    }
+    return;
+  }
+  if (tool === 'tool-cam') {
+    ctx.fillStyle = '#2b323d';
+    rounded(ctx, body * 0.5, -0.32, 0.55, 0.64, 0.12);
+    ctx.fill();
+    ctx.fillStyle = '#8fd0ff';
+    ctx.beginPath();
+    ctx.arc(body * 0.5 + 0.3, 0, 0.16, 0, TAU);
+    ctx.fill();
+    return;
+  }
+  // Scoop: an open bucket that tips forward while mining.
+  const tip = mining ? 0.5 : 0.15;
+  ctx.fillStyle = '#b9c3cf';
+  ctx.beginPath();
+  ctx.moveTo(body * 0.4, -t * 0.75);
+  ctx.lineTo(body * 0.4 + 1.15, -t * 0.9 - tip * 0.3);
+  ctx.lineTo(body * 0.4 + 1.15, t * 0.9 - tip * 0.3);
+  ctx.lineTo(body * 0.4, t * 0.75);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#4a525d';
+  ctx.lineWidth = 0.1;
+  ctx.stroke();
 }
 
 // ── Crates ──────────────────────────────────────────────────────────────

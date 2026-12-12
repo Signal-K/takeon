@@ -412,7 +412,9 @@ export interface PhotoMeta {
 /** In-field upgrades applied on top of a rover's as-built stats. */
 export interface RoverUpgrades {
   /** Mobility tier (0..3): each level adds climb, grip and a little speed. */
-  mobility: number;
+  mobility?: number;
+  /** Manipulator-arm tier (0..3): each level adds reach and a longer arm. */
+  arm?: number;
 }
 
 export interface RoverState {

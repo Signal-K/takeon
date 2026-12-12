@@ -68,6 +68,7 @@ type Game struct {
 	ruleCatalog *RuleCatalog
 	baseStats   RoverStats
 	mobility    int
+	arm         int
 	entitySeq   int
 
 	body    *Body
@@ -569,6 +570,7 @@ type snapshotDoc struct {
 	Photos      []Photo        `json:"photos,omitempty"`
 	DrillTimers map[string]int `json:"drillTimers,omitempty"`
 	Mobility    int            `json:"mobility,omitempty"`
+	Arm         int            `json:"arm,omitempty"`
 	EntitySeq   int            `json:"entitySeq,omitempty"`
 
 	V               int                `json:"v"`
@@ -597,7 +599,7 @@ type snapshotDoc struct {
 func (g *Game) Snapshot() ([]byte, error) {
 	return json.Marshal(snapshotDoc{
 		Config: g.hostData, Stats: &g.stats,
-		Structures: g.structures, Photos: g.photos, DrillTimers: g.drillTimers, Mobility: g.mobility, EntitySeq: g.entitySeq,
+		Structures: g.structures, Photos: g.photos, DrillTimers: g.drillTimers, Mobility: g.mobility, Arm: g.arm, EntitySeq: g.entitySeq,
 		V: snapshotVersion, BodyID: g.body.ID, Seed: g.seed, Time: g.time, Status: g.status,
 		Rover: g.rover, Edits: g.world.Edits, Weather: g.weather, WeatherRng: g.weatherRng.a,
 		WeatherCooldown: g.weatherCooldown, ImpactTimer: g.impactTimer, DevilDrift: g.devilDrift,
@@ -628,6 +630,7 @@ func (g *Game) Restore(b []byte) error {
 		g.stats = *s.Stats
 	}
 	g.structures, g.photos, g.drillTimers, g.mobility, g.entitySeq = s.Structures, s.Photos, s.DrillTimers, s.Mobility, s.EntitySeq
+	g.arm = s.Arm
 	g.world.applyEdits(s.Edits)
 	g.time, g.status, g.rover, g.weather = s.Time, s.Status, s.Rover, s.Weather
 	if g.rover.Cargo == nil {

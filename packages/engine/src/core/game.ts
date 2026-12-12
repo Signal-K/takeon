@@ -373,6 +373,11 @@ export class RoverGame {
     return this.sim.upgradeMobility();
   }
 
+  /** Fit the next manipulator-arm tier, paid from the rover's hold. */
+  upgradeArm(): boolean {
+    return this.sim.upgradeArm();
+  }
+
   /** Fit the next module of a lander kit, paid from the rover's hold. */
   upgradeStructure(id: string): boolean {
     return this.sim.upgradeStructure(id);

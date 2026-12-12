@@ -151,6 +151,10 @@ changes what the core charges. A refusal raises `upgradeFailed` with a reason.
 In the mission view, tap the lander's tile to fit the next module from the
 context menu.
 
+`upgradeArm` is a core command in the same way: three tiers paid from the
+hold, costs read from `armCosts` in `rules.json`, capped at tier 3. The host
+draws the longer arm and its tool head.
+
 `upgradeMobility` is a core command in the same way. The core checks the hold,
 charges the tier cost from `mobilityCosts` in the same `rules.json`, and stops
 at tier 3. The rover has no target structure, so no reach check applies.

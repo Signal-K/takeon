@@ -45,6 +45,7 @@ type RuleCatalog struct {
 	Structures    map[string]StructureDef `json:"structures"`
 	Recipes       []Recipe                `json:"recipes"`
 	MobilityCosts []map[string]float64    `json:"mobilityCosts"`
+	ArmCosts      []map[string]float64    `json:"armCosts"`
 	LanderKits    map[string]LanderKit   `json:"landerKits"`
 }
 
@@ -52,6 +53,10 @@ type RuleCatalog struct {
 // fully built out. A lander's level lives in Structure.Progress, so the level
 // and its deploy animation survive a save without new state.
 const LanderLevels = 4
+
+// ArmLevels is how many manipulator-arm tiers a rover can have: 0 is the
+// standard arm, 3 is fully built out.
+const ArmLevels = 4
 
 //go:embed data/rules.json
 var rulesJSON []byte
@@ -332,6 +337,34 @@ func (g *Game) UpgradeMobility() bool {
 	g.hostEvent("stateChanged", map[string]any{})
 	return true
 }
+// UpgradeArm fits the next manipulator-arm tier, paid for out of the hold.
+// The core owns the cost and the cap; the host only draws the longer arm.
+func (g *Game) UpgradeArm() bool {
+	if g.status != "active" {
+		return false
+	}
+	if g.arm >= ArmLevels-1 {
+		g.failure("upgradeFailed", "The arm is already fully built out.")
+		return false
+	}
+	cost := g.rules().ArmCosts[g.arm]
+	for _, res := range sortedKeys(cost) {
+		qty := cost[res]
+		if g.rover.Cargo[res] < qty {
+			g.failure("upgradeFailed", fmt.Sprintf("Needs %g %s in cargo.", qty, res))
+			return false
+		}
+	}
+	for _, res := range sortedKeys(cost) {
+		qty := cost[res]
+		g.removeCargo(res, qty)
+	}
+	g.arm++
+	g.hostEvent("upgraded", map[string]any{"kind": "arm", "level": g.arm})
+	g.hostEvent("stateChanged", map[string]any{})
+	return true
+}
+
 // landerTiers returns the build-out tiers for a lander type. A host that
 // passes a partial rule catalog still gets the portable tiers.
 func (g *Game) landerTiers(typ string) ([]LanderTier, bool) {

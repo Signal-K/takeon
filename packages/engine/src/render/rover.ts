@@ -1,7 +1,6 @@
 import type { ResourceKey, RoverState } from '../types.js';
 import { shade } from './sprites.js';
 import {
-  ARM_FRAMES,
   DISH_FRAMES,
   TAU,
   TRACK_FRAMES,
@@ -9,13 +8,15 @@ import {
   ROVER_GROUND_Y,
   WHEEL_FRAMES,
   DAMAGE_FRAMES,
-  armSheet,
   beaconSheet,
   bogieSheet,
   chargeSheet,
   crateSheet,
   damageSheet,
   dishSheet,
+  drawArm,
+  getArmPose,
+  getArmTool,
   hullSheet,
   mastSheet,
   proj,
@@ -61,6 +62,8 @@ export interface RoverPaintContext {
   spin: number;
   /** In-field mobility kit level, 0..3. */
   mobility: number;
+  /** Manipulator arm level, 0..3 (longer arm with each fit). */
+  armLevel: number;
   tracks: boolean;
   /** Battery / durability / hold as 0..1 fractions. */
   charge: number;
@@ -135,6 +138,7 @@ export function roverPaintContext(
     mining: !!rover.mining,
     spin: time * (tracks ? 5 : 7),
     mobility: rover.upgrades?.mobility ?? 0,
+    armLevel: (rover.upgrades as { arm?: number } | undefined)?.arm ?? 0,
     tracks,
     charge: stats.batteryCapacity > 0 ? rover.battery / stats.batteryCapacity : 0,
     integrity: stats.durabilityMax > 0 ? rover.durability / stats.durabilityMax : 1,
@@ -483,9 +487,7 @@ registerRoverPart({
   sprung: true,
   when: (p) => p.has.tool,
   draw(ctx, p) {
-    const swing = p.mining ? 0.55 + Math.sin(p.time * 14) * 0.45 : 0.5 + Math.sin(p.time * 1.5) * 0.08;
-    const i = Math.max(0, Math.min(ARM_FRAMES - 1, Math.round(swing * (ARM_FRAMES - 1))));
-    stamp(ctx, armSheet(), String(i), 0, 0);
+    drawArm(ctx, p.armLevel, getArmTool(), getArmPose(), p.mining, p.time);
     if (p.mining) {
       const tip = proj(11.9, -3.9, 0.6);
       for (let k = 0; k < 4; k++) {

@@ -131,6 +131,33 @@ function DefaultActionBar({ items, extraItems, omit, className, style }: ActionB
           <div className="tk-tray-backdrop" onClick={() => setMenuOpen(false)} role="presentation" />
           <div className="tk-tray" role="menu" aria-label={moreLabel}>
             <span className="tk-tray-head">{moreLabel}</span>
+            <div role="group" aria-label="Manipulator arm" style={{ display: 'grid', gap: 4, padding: '2px 0 6px' }}>
+              <span style={{ fontSize: 11, letterSpacing: '0.12em', opacity: 0.65 }}>
+                ARM · LV {ctx.hud?.arm ?? 0} · {(ctx.hud?.armTool ?? 'Scoop').toUpperCase()}
+              </span>
+              <div style={{ display: 'flex', gap: 4 }}>
+                <button type="button" title="Swing aft" onClick={() => ctx.actions.armSwing(-0.2)} style={{ flex: 1 }}>
+                  ◀ Swing
+                </button>
+                <button type="button" title="Swing forward" onClick={() => ctx.actions.armSwing(0.2)} style={{ flex: 1 }}>
+                  Swing ▶
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 4 }}>
+                <button type="button" title="Lower arm" onClick={() => ctx.actions.armLift(-0.2)} style={{ flex: 1 }}>
+                  ▼ Lift
+                </button>
+                <button type="button" title="Raise arm" onClick={() => ctx.actions.armLift(0.2)} style={{ flex: 1 }}>
+                  Lift ▲
+                </button>
+              </div>
+              <button type="button" onClick={() => ctx.actions.armTool(1)}>
+                ⇄ Tool: {ctx.hud?.armTool ?? 'Scoop'}
+              </button>
+              <button type="button" onClick={() => ctx.actions.upgradeArm()}>
+                🔧 Fit arm · Lv {(ctx.hud?.arm ?? 0) + 1}
+              </button>
+            </div>
             {tray.map((a) => (
               <button key={a.id} type="button" role="menuitem" title={a.title} onClick={() => run(a)}>
                 <span className="tk-tray-icon">{a.icon}</span>

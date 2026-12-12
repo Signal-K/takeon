@@ -222,6 +222,21 @@
       "near": "refinery"
     }
   ],
+  "armCosts": [
+    {
+      "iron-plate": 1,
+      "copper": 1
+    },
+    {
+      "iron-plate": 2,
+      "alloy": 1
+    },
+    {
+      "iron-plate": 3,
+      "titanium": 2,
+      "alloy": 2
+    }
+  ],
   "mobilityCosts": [
     {
       "iron-plate": 2,

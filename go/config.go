@@ -49,6 +49,12 @@ func NewConfiguredGame(seed int64, data HostData) (*Game, error) {
 		if len(resolved.MobilityCosts) < 3 {
 			return nil, fmt.Errorf("takeon: three mobility costs required")
 		}
+		if resolved.ArmCosts == nil {
+			resolved.ArmCosts = defaultRules.ArmCosts
+		}
+		if len(resolved.ArmCosts) < 3 {
+			return nil, fmt.Errorf("takeon: three arm costs required")
+		}
 		data.Rules = &resolved
 	}
 	world, err := GenerateTerrain(b, seed)
@@ -101,6 +107,7 @@ type HostView struct {
 		Stats    RoverStats `json:"stats"`
 		Upgrades struct {
 			Mobility int `json:"mobility"`
+			Arm      int `json:"arm"`
 		} `json:"upgrades"`
 	} `json:"rover"`
 	Structures []*Structure       `json:"structures"`
@@ -139,6 +146,13 @@ func (g *Game) ApplyHost(data HostView) {
 	if g.mobility > 3 {
 		g.mobility = 3
 	}
+	g.arm = data.Rover.Upgrades.Arm
+	if g.arm < 0 {
+		g.arm = 0
+	}
+	if g.arm > ArmLevels-1 {
+		g.arm = ArmLevels - 1
+	}
 	if g.rover.Facing < 0 || g.rover.Facing > 3 {
 		g.rover.Facing = 0
 	}
@@ -171,6 +185,7 @@ type HostRover struct {
 	Spec     RoverSpec  `json:"spec"`
 	Upgrades struct {
 		Mobility int `json:"mobility"`
+		Arm      int `json:"arm"`
 	} `json:"upgrades"`
 }
 
@@ -216,6 +231,7 @@ func (g *Game) HostState() HostStateView {
 	v.Rover.Stats = g.stats
 	v.Rover.Spec = g.spec
 	v.Rover.Upgrades.Mobility = g.mobility
+	v.Rover.Upgrades.Arm = g.arm
 	return v
 }
 
@@ -267,6 +283,8 @@ func (g *Game) Command(kind, arg string) (any, error) {
 		return g.UpgradeStructure(arg), nil
 	case "upgradeMobility":
 		return g.UpgradeMobility(), nil
+	case "upgradeArm":
+		return g.UpgradeArm(), nil
 	case "scan":
 		return g.Scan(), nil
 	case "photo":
