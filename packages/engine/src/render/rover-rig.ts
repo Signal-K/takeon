@@ -171,7 +171,7 @@ export const ROVER_RIG = {
   mast: { f0: 3.2, f1: 6.4, s0: -1.3, s1: 0.4, z0: DECK, z1: 10.6 } as Box,
   dish: { f0: -10.2, f1: -7.4, s0: -1.4, s1: 3.0, z0: DECK, z1: 8.2 } as Box,
   scanner: { f0: -9.6, f1: -7.6, s0: -3.0, s1: -1.6, z0: DECK, z1: 10.0 } as Box,
-  arm: { f0: 7.0, f1: 13.6, s0: -4.4, s1: -1.6, z0: 0, z1: 4.2 } as Box,
+  arm: { f0: 6.9, f1: 14.2, s0: -5.0, s1: -4.0, z0: 0, z1: 9.4 } as Box,
   crates: { f0: -1.4, f1: 4.4, s0: -3.2, s1: 3.2, z0: DECK, z1: DECK + 3.4 } as Box,
   beacon: { f0: 1.8, f1: 3.4, s0: -3.6, s1: -2.0, z0: DECK, z1: DECK + 1.2 } as Box,
   charge: { f0: 0.2, f1: 3.6, s0: -0.4, s1: 0.4, z0: DECK, z1: DECK + 0.1 } as Box,
@@ -640,13 +640,13 @@ export interface ArmPose {
   lift: number;
 }
 
-const ARM_PLANE_S = -3.9;
+const ARM_PLANE_S = -4.5;
 
 function clampUnit(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
-let armPose: ArmPose = { swing: 0, lift: 0.2 };
+let armPose: ArmPose = { swing: 0, lift: 0.35 };
 let armTool: ArmTool = 'tool-scoop';
 
 /** Set the presentation pose. Values are clamped, no core state changes. */
@@ -683,13 +683,15 @@ interface Joint {
 /** Solve the arm chain for the current pose. Local units, forward/up. */
 function armChain(level: number, pose: ArmPose, mining: boolean): Joint[] {
   const lv = clampUnit(level, 0, 3);
-  const len = 2.5 + lv * 0.55;
+  const len = 3.6 + lv * 0.6;
   const swing = clampUnit(pose.swing, -1, 1);
   const lift = mining ? 0 : clampUnit(pose.lift, 0, 1);
-  const shoulder: Joint = { f: 7.9 + lv * 0.1, z: 4.3 };
-  const a1 = (mining ? 0.4 : 0.45 - lift * 0.95) + swing * 0.5;
+  const shoulder: Joint = { f: 6.9 + lv * 0.15, z: 4.6 };
+  // Shoulder angle above horizontal; mining drops the whole arm to the ground.
+  const a1 = (mining ? -0.68 : -0.2 + lift * 1.15) + swing * 0.5;
   const elbow: Joint = { f: shoulder.f + Math.cos(a1) * len, z: shoulder.z + Math.sin(a1) * len };
-  const a2 = a1 - 0.95 - lift * 1.15 + swing * 0.2;
+  // The forearm keeps the same bend, so lift sweeps the tip up in one arc.
+  const a2 = (mining ? -0.68 : a1 - 1.0) + swing * 0.15;
   let wrist: Joint = { f: elbow.f + Math.cos(a2) * len, z: elbow.z + Math.sin(a2) * len };
   const joints = [shoulder, elbow];
   if (lv >= 2) {
@@ -697,10 +699,6 @@ function armChain(level: number, pose: ArmPose, mining: boolean): Joint[] {
     const a3 = a2 + 0.55;
     joints.push(wrist);
     wrist = { f: wrist.f + Math.cos(a3) * len * 0.75, z: wrist.z + Math.sin(a3) * len * 0.75 };
-  }
-  if (mining) {
-    // The tool reaches the ground ahead of the nose.
-    wrist = { f: wrist.f, z: Math.min(wrist.z, 0.9) };
   }
   joints.push(wrist);
   return joints;
@@ -718,14 +716,14 @@ export function drawArm(
   const joints = armChain(level, pose, mining);
   const px = joints.map((j) => armPoint(j.f, j.z));
   const lv = clampUnit(level, 0, 3);
-  const thickness = 0.36 + lv * 0.08;
+  const thickness = 0.58 + lv * 0.1;
 
   // Dark outline, then the metal run, then a highlight on the upper edge.
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   for (const pass of [
-    { w: thickness + 0.34, c: 'rgba(20,26,36,0.55)' },
+    { w: thickness + 0.42, c: 'rgba(20,26,36,0.6)' },
     { w: thickness, c: mining ? '#d8e2ec' : '#c2cbd6' },
   ]) {
     ctx.strokeStyle = pass.c;
@@ -744,7 +742,7 @@ export function drawArm(
   }
   ctx.stroke();
 
-  const r = 0.3 + lv * 0.04;
+  const r = 0.44 + lv * 0.05;
   for (const j of px) {
     ctx.fillStyle = '#4f5661';
     ctx.beginPath();
@@ -776,7 +774,7 @@ function drawArmTool(
   time: number,
   level: number,
 ): void {
-  const body = 0.9 + level * 0.12;
+  const body = 1.15 + level * 0.15;
   ctx.fillStyle = '#7b838e';
   rounded(ctx, -body * 0.5, -body * 0.5, body, body, 0.16);
   ctx.fill();

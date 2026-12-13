@@ -489,7 +489,7 @@ registerRoverPart({
   draw(ctx, p) {
     drawArm(ctx, p.armLevel, getArmTool(), getArmPose(), p.mining, p.time);
     if (p.mining) {
-      const tip = proj(11.9, -3.9, 0.6);
+      const tip = proj(12.9, -4.5, 0.5);
       for (let k = 0; k < 4; k++) {
         const t = (p.time * 5 + k * 0.25) % 1;
         ctx.fillStyle = `rgba(210,230,240,${0.7 * (1 - t)})`;

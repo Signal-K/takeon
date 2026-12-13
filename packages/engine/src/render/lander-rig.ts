@@ -71,11 +71,12 @@ const VIKING: LanderShape = {
   bus: { f0: -3.6, f1: 3.6, s0: -3.0, s1: 3.0, z0: 3.4, z1: 5.6 },
   stage: { f0: -2.9, f1: 2.9, s0: -2.3, s1: 2.3, z0: 1.1, z1: 3.4 },
   deckZ: 5.6,
-  // Feet splay well outside the bus, so each leg reads as a leg.
+  // Four feet splay well outside the bus, so each leg reads as a leg.
   feet: [
-    { f: 4.0, s: -3.6 },
-    { f: 4.0, s: 3.6 },
-    { f: -5.2, s: 0 },
+    { f: 3.9, s: -4.7 },
+    { f: 3.9, s: 4.7 },
+    { f: -4.3, s: -4.5 },
+    { f: -4.3, s: 4.5 },
   ],
   mast: { f: -0.2, s: -2.2, top: 9.4, headF: 0.7 },
   dish: { f: -3.4, s: 1.4, z: 8.2, r: 1.45 },
@@ -89,9 +90,10 @@ const PATHFINDER: LanderShape = {
   bus: { f0: -2.6, f1: 2.6, s0: -2.6, s1: 2.6, z0: 2.2, z1: 4.6 },
   deckZ: 4.6,
   feet: [
-    { f: 3.6, s: -2.9 },
-    { f: 3.6, s: 2.9 },
-    { f: -4.6, s: 0 },
+    { f: 3.4, s: -4.1 },
+    { f: 3.4, s: 4.1 },
+    { f: -4.0, s: -4.0 },
+    { f: -4.0, s: 4.0 },
   ],
   mast: { f: -1.0, s: -1.5, top: 8.2, headF: 0.6 },
   dish: { f: -2.0, s: 1.2, z: 6.6, r: 1.0 },
@@ -179,8 +181,33 @@ function busSheet(kit: LanderKit): SpriteSheet {
   return cached(`lander/${kit.type}/bus`, bounds, (s) => {
     s.add('bus', (ctx) => {
       const base = shade(kit.body, 1);
+      // Stepped hull: a narrower lower deck under the bus, so the silhouette
+      // is not one flat slab and the leg hips have something to bolt to.
+      drawBox(
+        ctx,
+        { f0: b.f0 + 0.55, f1: b.f1 - 0.55, s0: b.s0 + 0.5, s1: b.s1 - 0.5, z0: b.z0 - 1.1, z1: b.z0 + 0.15 },
+        shade(base, 0.82),
+        shade(base, 0.54),
+        shade(base, 0.4),
+      );
       drawBox(ctx, b, shade(base, 1.08), shade(base, 0.68), shade(base, 0.5));
       foil(ctx, b, kit.accent);
+      // Ribs and a dark band along the near flank, so the bus reads as a hull.
+      ctx.save();
+      faceFu(ctx, b.f0 + 0.3, b.s0, b.z1);
+      const len = b.f1 - b.f0 - 0.6;
+      const hgt = b.z1 - b.z0;
+      ctx.fillStyle = 'rgba(24,32,44,0.22)';
+      ctx.fillRect(0, hgt - 0.9, len, 0.9);
+      ctx.strokeStyle = 'rgba(30,40,54,0.28)';
+      ctx.lineWidth = 0.14;
+      for (let i = 1; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo((i * len) / 6, hgt * 0.3);
+        ctx.lineTo((i * len) / 6, hgt - 0.95);
+        ctx.stroke();
+      }
+      ctx.restore();
       // Deck plate and hatch.
       ctx.save();
       faceFs(ctx, b.f0 + 0.6, b.s0 + 0.6, sh.deckZ + 0.01);
@@ -250,58 +277,96 @@ function nozzleSheet(kit: LanderKit): SpriteSheet {
 
 // ── Legs ────────────────────────────────────────────────────────────────
 
+/**
+ * Bounds for a leg sheet: the bus plus every foot.
+ *
+ * A sheet cell is a fixed rectangle, so art outside the bounds is cut off.
+ * Bounds taken from the bus alone clipped the feet and left a slab.
+ */
+function legBounds(sh: LanderShape): SheetBounds {
+  let f0 = sh.bus.f0;
+  let f1 = sh.bus.f1;
+  let s0 = sh.bus.s0;
+  let s1 = sh.bus.s1;
+  for (const foot of sh.feet) {
+    f0 = Math.min(f0, foot.f);
+    f1 = Math.max(f1, foot.f);
+    s0 = Math.min(s0, foot.s);
+    s1 = Math.max(s1, foot.s);
+  }
+  return boundsOf({ f0, f1, s0, s1, z0: -0.5, z1: sh.bus.z1 + 0.4 }, 1.1);
+}
+
 function legSheet(kit: LanderKit, far: boolean): SpriteSheet {
   const sh = shapeFor(kit);
-  const bounds = boundsOf({ ...sh.bus, z0: -0.4, z1: sh.bus.z1 + 0.4 }, 0.6);
+  const bounds = legBounds(sh);
   return cached(`lander/${kit.type}/legs:${far ? 'far' : 'near'}`, bounds, (s) => {
     for (let i = 0; i < LEG_FRAMES; i++) {
       const a = i / (LEG_FRAMES - 1);
       s.add(String(i), (ctx) => {
-        const feet = sh.feet.filter((v) => (far ? v.s > 0.2 : v.s <= 0.2));
+        const feet = sh.feet.filter((v) => (far ? v.s > 0 : v.s <= 0));
         for (const foot of feet) {
           // Hip on the bus edge, foot on the ground. `a` swings the leg down
           // and out, so the lander settles onto its pads instead of popping.
-          const hip = { f: foot.f * 0.62, s: foot.s * 0.62, z: sh.bus.z1 - 0.55 };
+          const side = foot.s < 0 ? -1 : 1;
+          const hipS = side * (sh.bus.s1 - 0.15);
+          const hip = { f: foot.f * 0.5, s: hipS, z: sh.bus.z1 - 0.9 };
+          const brace = { f: hip.f, s: hipS * 0.98, z: sh.bus.z0 + 0.5 };
+          const open = 0.35 + a * 0.65;
           const land = {
-            f: hip.f + (foot.f - hip.f) * (0.3 + a * 0.7),
-            s: hip.s + (foot.s - hip.s) * (0.3 + a * 0.7),
-            z: 0.15,
+            f: hip.f + (foot.f - hip.f) * open,
+            s: hip.s + (foot.s - hip.s) * open,
+            z: 0.25,
           };
           const knee = {
-            f: hip.f + (land.f - hip.f) * 0.5 + (far ? -0.5 : 0.5),
-            s: hip.s + (land.s - hip.s) * 0.3,
-            z: hip.z + (land.z - hip.z) * 0.45,
+            f: hip.f + (land.f - hip.f) * 0.62,
+            s: hip.s + (land.s - hip.s) * 0.62,
+            z: hip.z * 0.45 + land.z * 0.55,
           };
           const hp = proj(hip.f, hip.s, hip.z);
+          const bp = proj(brace.f, brace.s, brace.z);
           const kp = proj(knee.f, knee.s, knee.z);
           const lp = proj(land.f, land.s, land.z);
-          ctx.strokeStyle = 'rgba(18,24,32,0.5)';
-          ctx.lineWidth = 0.5;
+          const width = far ? 0.46 : 0.66;
+
+          // Dark outline, then the strut, then the accent sleeve.
+          ctx.strokeStyle = 'rgba(16,22,30,0.55)';
+          ctx.lineWidth = width + 0.34;
           ctx.beginPath();
           ctx.moveTo(hp.x, hp.y);
           ctx.lineTo(kp.x, kp.y);
           ctx.lineTo(lp.x, lp.y);
+          ctx.moveTo(bp.x, bp.y);
+          ctx.lineTo(kp.x, kp.y);
           ctx.stroke();
-          ctx.strokeStyle = shade(kit.body, far ? 0.7 : 0.94);
-          ctx.lineWidth = 0.32;
+
+          ctx.strokeStyle = shade(kit.body, far ? 0.66 : 0.96);
+          ctx.lineWidth = width;
           ctx.stroke();
+
           // Piston sleeve on the upper leg.
-          ctx.strokeStyle = shade(kit.accent, 0.9);
-          ctx.lineWidth = 0.42;
+          ctx.strokeStyle = shade(kit.accent, far ? 0.72 : 1.0);
+          ctx.lineWidth = width * 1.15;
           ctx.beginPath();
           ctx.moveTo(hp.x, hp.y);
-          ctx.lineTo(kp.x + (lp.x - kp.x) * 0.25, kp.y + (lp.y - kp.y) * 0.25);
+          ctx.lineTo(hp.x + (kp.x - hp.x) * 0.55, hp.y + (kp.y - hp.y) * 0.55);
           ctx.stroke();
-          // Footpad.
-          ctx.fillStyle = '#6d7580';
+
+          // Knee joint and ankle.
+          ctx.fillStyle = far ? '#4e5560' : '#6a727d';
           ctx.beginPath();
-          ctx.ellipse(lp.x, lp.y + 0.05, 0.7, 0.3, 0, 0, TAU);
+          ctx.arc(kp.x, kp.y, width * 0.55, 0, TAU);
           ctx.fill();
-          ctx.fillStyle = '#9aa3ae';
+
+          // Footpad: a wide pad that sits on the ground.
+          ctx.fillStyle = far ? '#5b636e' : '#6d7580';
           ctx.beginPath();
-          ctx.ellipse(lp.x, lp.y - 0.02, 0.42, 0.18, 0, 0, TAU);
+          ctx.ellipse(lp.x, lp.y + 0.08, far ? 0.82 : 1.05, far ? 0.34 : 0.44, 0, 0, TAU);
           ctx.fill();
-          ctx.restore();
+          ctx.fillStyle = far ? '#87909b' : '#a3acb7';
+          ctx.beginPath();
+          ctx.ellipse(lp.x, lp.y - 0.02, far ? 0.5 : 0.64, far ? 0.2 : 0.26, 0, 0, TAU);
+          ctx.fill();
         }
       });
     }
