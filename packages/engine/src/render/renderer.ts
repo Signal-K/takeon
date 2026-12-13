@@ -5,6 +5,7 @@ import { POWER_RANGE } from '../sim/structures.js';
 import { Camera } from './camera.js';
 import type { SceneView, ViewRotation } from './view.js';
 import { drawAnomaly, drawLaunch, drawStructure } from './entities.js';
+import { getLanderKit } from '../world/lander-kits.js';
 import { drawRover } from './rover.js';
 import { project, TILE_H, TILE_W, TILE_Z, shade } from './sprites.js';
 import { MATERIALS } from '../world/materials.js';
@@ -76,6 +77,12 @@ interface AmbientProfile {
 
 /** Height deltas up to this blend into smooth slopes; larger become cliffs. */
 const SMOOTH_STEP = 1.01;
+
+/**
+ * Above this zoom the ground is drawn as live vector columns instead of the
+ * cached one-pixel-per-unit chunk bitmaps.
+ */
+const LIVE_TERRAIN_ZOOM = 2.0;
 /**
  * How far the visible geological cutaway extends below a world edge. This is
  * presentation-only: the simulation still owns the playable boundary, while
@@ -282,7 +289,9 @@ export class IsoRenderer implements SceneView {
     this.frameEma = this.frameEma * 0.9 + frameMs * 0.1;
     if (nowMsVal - this.lastQualityMs < 900) return;
     let next = this.renderScale;
-    if (this.frameEma > 26 && this.renderScale > 0.6) next = Math.max(0.6, this.renderScale - 0.12);
+    // Never drop below the display's pixel density: a soft scene reads as
+    // low-res far more than a slow one reads as lag.
+    if (this.frameEma > 26 && this.renderScale > 0.9) next = Math.max(0.9, this.renderScale - 0.06);
     else if (this.frameEma < 15 && this.renderScale < 1) next = Math.min(1, this.renderScale + 0.08);
     if (next !== this.renderScale) {
       this.renderScale = next;
@@ -355,8 +364,8 @@ export class IsoRenderer implements SceneView {
     g.fill();
     // Faint field grid, re-projected with the tile so the higher camera
     // still reads as a surveyed surface rather than a painted blob.
-    g.strokeStyle = 'rgba(186, 214, 230, 0.32)';
-    g.lineWidth = Math.max(0.6, 0.75 * scale);
+    g.strokeStyle = 'rgba(186, 214, 230, 0.24)';
+    g.lineWidth = Math.max(0.6, 0.7 * Math.sqrt(scale));
     g.stroke();
 
     // Soil texture: clipped speckles, grain streaks and occasional pebbles.
@@ -394,7 +403,10 @@ export class IsoRenderer implements SceneView {
       const y2 = pL.y + (pB.y - pL.y) * a;
       return { x: x1 + (x2 - x1) * b, y: y1 + (y2 - y1) * b };
     };
-    const n = 9;
+    // Detail is scaled by the square root of the zoom: detail that grows
+    // with zoom reads as grain, not texture.
+    const detail = Math.sqrt(scale);
+    const n = 7;
     for (let i = 0; i < n; i++) {
       const r1 = hash3(w.x, w.y, i, 0xcafe);
       const r2 = hash3(w.x, w.y, i, 0xdead);
@@ -402,7 +414,7 @@ export class IsoRenderer implements SceneView {
       const p = bilerp(0.08 + r1 * 0.84, 0.08 + r2 * 0.84);
       if (r3 < 0.16) {
         // Pebble with a hint of shadow.
-        const pr = (0.9 + r3 * 4) * scale;
+        const pr = (0.9 + r3 * 4) * detail;
         g.fillStyle = 'rgba(15,10,25,0.18)';
         g.beginPath();
         g.ellipse(p.x + pr * 0.3, p.y + pr * 0.35, pr, pr * 0.55, 0, 0, Math.PI * 2);
@@ -414,14 +426,14 @@ export class IsoRenderer implements SceneView {
       } else if (r3 < 0.6) {
         // Grain fleck.
         g.fillStyle = shade(topColor, bright * (r1 > 0.5 ? 1.14 : 0.84));
-        g.fillRect(p.x, p.y, 1.4 * scale, 0.9 * scale);
+        g.fillRect(p.x, p.y, 1.3 * detail, 0.9 * detail);
       } else {
         // Wind streak along the diamond axis.
         g.strokeStyle = shade(topColor, bright * 0.9);
-        g.lineWidth = 0.5 * scale;
+        g.lineWidth = 0.5 * detail;
         g.beginPath();
-        g.moveTo(p.x - 3 * scale, p.y + 1.2 * scale);
-        g.lineTo(p.x + 3 * scale, p.y - 0.6 * scale);
+        g.moveTo(p.x - 3 * detail, p.y + 1.2 * detail);
+        g.lineTo(p.x + 3 * detail, p.y - 0.6 * detail);
         g.stroke();
       }
     }
@@ -582,6 +594,60 @@ export class IsoRenderer implements SceneView {
     g.restore();
   }
 
+  /**
+   * Draw the ground columns inside the viewport, far to near, at screen
+   * resolution. The cached chunk bitmaps are one projected pixel per pixel,
+   * so at a close zoom they magnify into mush; these columns are redrawn as
+   * vector art every frame and stay sharp.
+   */
+  private drawLiveTerrain(): void {
+    const { ctx, camera } = this;
+    const world = this.sim.world;
+    const halfW = camera.viewW / 2 / camera.zoom;
+    const halfH = camera.viewH / 2 / camera.zoom;
+    const left = camera.cx - halfW;
+    const right = camera.cx + halfW;
+    const top = camera.cy - halfH;
+    // A tall column rises above its base tile, so the band of bases that can
+    // reach the viewport extends further down-screen than the viewport does.
+    const bottom = camera.cy + halfH + world.maxHeight * TILE_Z;
+    const toUV = (sx: number, sy: number) => {
+      const a = sx / (TILE_W / 2);
+      const b = sy / (TILE_H / 2);
+      return { u: (a + b) / 2, v: (b - a) / 2 };
+    };
+    const corners = [toUV(left, top), toUV(right, top), toUV(left, bottom), toUV(right, bottom)];
+    let uMin = Infinity;
+    let uMax = -Infinity;
+    let vMin = Infinity;
+    let vMax = -Infinity;
+    for (const c of corners) {
+      uMin = Math.min(uMin, c.u);
+      uMax = Math.max(uMax, c.u);
+      vMin = Math.min(vMin, c.v);
+      vMax = Math.max(vMax, c.v);
+    }
+    const u0 = Math.max(0, Math.floor(uMin) - 1);
+    const u1 = Math.min(world.size - 1, Math.ceil(uMax) + 1);
+    const v0 = Math.max(0, Math.floor(vMin) - 1);
+    const v1 = Math.min(world.size - 1, Math.ceil(vMax) + 1);
+    // A very wide band is cheaper from the cached bitmaps.
+    if (u1 < u0 || v1 < v0 || (u1 - u0) * (v1 - v0) > 5200) {
+      this.terrainLayer.draw(ctx, camera);
+      return;
+    }
+    const projector: TerrainProjector = (x, y, z) => {
+      const p = project(x, y, z);
+      return camera.toScreen(p.sx, p.sy);
+    };
+    const scale = camera.zoom;
+    for (let sum = u0 + v0; sum <= u1 + v1; sum++) {
+      for (let u = Math.max(u0, sum - v1); u <= Math.min(u1, sum - v0); u++) {
+        this.drawColumnV(ctx, u, sum - u, projector, scale);
+      }
+    }
+  }
+
   /** Draw one full frame of the mission scene. */
   draw(): void {
     const { ctx, camera, sim } = this;
@@ -631,8 +697,12 @@ export class IsoRenderer implements SceneView {
       camera.cy += (p.sy - camera.cy) * 0.2;
     }
 
-    // Terrain chunks in painter order.
-    this.terrainLayer.draw(ctx, camera);
+    // Terrain in painter order. Cached chunk bitmaps are baked at one
+    // projected pixel each, so the default zoom magnifies them 3x and the
+    // ground turns to mush. Close in, draw only the visible columns instead:
+    // they are vector art, so every tile stays sharp at any zoom.
+    if (camera.zoom >= LIVE_TERRAIN_ZOOM) this.drawLiveTerrain();
+    else this.terrainLayer.draw(ctx, camera);
 
     // Power grid: faint energised links from sources out to what they feed.
     this.drawPowerLinks(daylight);
@@ -667,7 +737,10 @@ export class IsoRenderer implements SceneView {
     for (const st of sim.structures) {
       const sv = this.toView(st.pos.x, st.pos.y);
       const sz = this.surfaceZ(st.pos.x, st.pos.y);
-      const p = camera.toScreen(...projXY(sv.x, sv.y, sz + 0.55));
+      // Lander rigs put their feet on their own ground line, so they stand on
+      // the tile itself. Vector structures are drawn from a raised baseline.
+      const lift = getLanderKit(st.type) ? 0 : 0.55;
+      const p = camera.toScreen(...projXY(sv.x, sv.y, sz + lift));
       const powered = sim.powered.has(st.id);
       ents.push({
         s: sv.x + sv.y,
@@ -675,7 +748,7 @@ export class IsoRenderer implements SceneView {
       });
     }
     if (this.showRover) {
-      const p = camera.toScreen(...projXY(vp.x, vp.y, rz + 0.55));
+      const p = camera.toScreen(...projXY(vp.x, vp.y, rz));
       const screenFacing = (((rover.facing - this.rotation) % 4) + 4) % 4;
       const shortestTurn = ((screenFacing - this.visualFacing + 6) % 4) - 2;
       // Snap the drawn heading around in about 130 ms, then lean through the

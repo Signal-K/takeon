@@ -206,6 +206,9 @@ export function drawRover(
   ctx.translate(x, y);
   ctx.rotate(turnLean);
   ctx.scale(s * ROVER_SCALE, s * ROVER_SCALE);
+  // `proj` keeps the ground line this far down the art space. Bake it out,
+  // so a wheel sits exactly on the tile point the host anchors to.
+  ctx.translate(0, -ROVER_GROUND_Y);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 

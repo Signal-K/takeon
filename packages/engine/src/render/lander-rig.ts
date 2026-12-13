@@ -3,6 +3,7 @@ import { shade } from './sprites.js';
 import { SpriteSheet, type SheetBounds } from './sheet.js';
 import {
   ROVER_DENSITY,
+  ROVER_GROUND_Y,
   TAU,
   boundsOf,
   drawBox,
@@ -35,8 +36,12 @@ import {
  * level, so upgrades rise and open instead of popping in.
  */
 
-/** Art scale: one lander body unit is this many structure art units. */
-export const LANDER_SCALE = 3.2;
+/**
+ * Art scale: one lander body unit is this many structure art units.
+ * A lander is the craft that carries a rover down, so it is drawn larger
+ * than the rover, not smaller.
+ */
+export const LANDER_SCALE = 6.2;
 
 const LEG_FRAMES = 6;
 const PETAL_FRAMES = 6;
@@ -80,7 +85,7 @@ const VIKING: LanderShape = {
     { f: -4.3, s: 4.5 },
   ],
   mast: { f: -0.2, s: -2.2, top: 9.4, headF: 0.7 },
-  dish: { f: -3.4, s: 1.4, z: 8.2, r: 1.45 },
+  dish: { f: -3.4, s: 1.4, z: 8.2, r: 1.85 },
   solar: { f0: -2.6, f1: 2.8, s0: -2.4, s1: 2.4, z0: 5.6, z1: 5.92 },
   boom: { f: 3.6, s: -2.0, z: 4.9, reach: 3.0, drop: 3.4 },
   rtg: { f0: 1.4, f1: 2.8, s0: 0.6, s1: 2.0, z0: 5.6, z1: 7.0 },
@@ -310,9 +315,11 @@ function legSheet(kit: LanderKit, far: boolean): SpriteSheet {
           // Hip on the bus edge, foot on the ground. `a` swings the leg down
           // and out, so the lander settles onto its pads instead of popping.
           const side = foot.s < 0 ? -1 : 1;
-          const hipS = side * (sh.bus.s1 - 0.15);
-          const hip = { f: foot.f * 0.5, s: hipS, z: sh.bus.z1 - 0.9 };
-          const brace = { f: hip.f, s: hipS * 0.98, z: sh.bus.z0 + 0.5 };
+          const hipS = side * (sh.bus.s1 - 0.12);
+          // Hips sit on the lower edge of the hull, so the strut leaves from
+          // the base instead of crossing the flank like a pipe.
+          const hip = { f: foot.f * 0.5, s: hipS, z: sh.bus.z0 + 0.35 };
+          const brace = { f: hip.f, s: hipS * 0.9, z: sh.bus.z0 + 1.3 };
           const open = 0.35 + a * 0.65;
           const land = {
             f: hip.f + (foot.f - hip.f) * open,
@@ -345,12 +352,13 @@ function legSheet(kit: LanderKit, far: boolean): SpriteSheet {
           ctx.lineWidth = width;
           ctx.stroke();
 
-          // Piston sleeve on the upper leg.
-          ctx.strokeStyle = shade(kit.accent, far ? 0.72 : 1.0);
-          ctx.lineWidth = width * 1.15;
+          // Piston sleeve on the upper leg: short, so it reads as a joint
+          // rather than a band across the hull.
+          ctx.strokeStyle = shade(kit.accent, far ? 0.68 : 0.92);
+          ctx.lineWidth = width * 0.95;
           ctx.beginPath();
           ctx.moveTo(hp.x, hp.y);
-          ctx.lineTo(hp.x + (kp.x - hp.x) * 0.55, hp.y + (kp.y - hp.y) * 0.55);
+          ctx.lineTo(hp.x + (kp.x - hp.x) * 0.32, hp.y + (kp.y - hp.y) * 0.32);
           ctx.stroke();
 
           // Knee joint and ankle.
@@ -797,6 +805,8 @@ export function drawLander(
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s * LANDER_SCALE, s * LANDER_SCALE);
+  // Put the footpads on the anchor point, so the feet stand on the tile.
+  ctx.translate(0, -ROVER_GROUND_Y);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
@@ -805,12 +815,12 @@ export function drawLander(
   ctx.save();
   ctx.translate(g.x, g.y);
   ctx.scale(1, 0.5);
-  const shadow = ctx.createRadialGradient(0, 0, 1.5, 0, 0, 9.5);
-  shadow.addColorStop(0, 'rgba(14,24,36,0.45)');
+  const shadow = ctx.createRadialGradient(0, 0, 1.2, 0, 0, 7.4);
+  shadow.addColorStop(0, 'rgba(14,24,36,0.42)');
   shadow.addColorStop(1, 'rgba(14,24,36,0)');
   ctx.fillStyle = shadow;
   ctx.beginPath();
-  ctx.arc(0, 0, 9.5, 0, TAU);
+  ctx.arc(0, 0, 7.4, 0, TAU);
   ctx.fill();
   ctx.restore();
 

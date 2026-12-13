@@ -195,6 +195,8 @@ export class RoverGame {
   move(dir: 0 | 1 | 2 | 3): boolean {
     this.order = null;
     this.route = [];
+    // Driving re-centres the camera: a pan is a look around, not a new mode.
+    this.renderer.camera.follow = true;
     const worldDir = (((dir + this.renderer.rotation) % 4) + 4) % 4;
     return this.sim.move(worldDir as 0 | 1 | 2 | 3);
   }
