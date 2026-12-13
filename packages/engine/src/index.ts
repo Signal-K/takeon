@@ -238,6 +238,16 @@ export {
   LANDER_SCALE,
 } from './render/lander-rig.js';
 export {
+  startRoverDeploy,
+  updateRoverDeploy,
+  roverDeployState,
+  roverDeployPose,
+  clearRoverDeploy,
+  DEPLOY_LIFT,
+  type RoverDeploy,
+  type RoverDeployPose,
+} from './render/deploy.js';
+export {
   SpriteSheet,
   createCanvas,
   type CellPainter,

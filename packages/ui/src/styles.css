@@ -661,6 +661,10 @@ button.tk-chip:hover {
   border: 1px solid var(--tk-border);
   border-radius: 14px;
   padding: 10px;
+  /* A long tray scrolls instead of leaving the top of the screen. */
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: 0 10px 28px rgba(42, 38, 34, 0.2);
 }
 
@@ -709,6 +713,30 @@ button.tk-chip:hover {
 .tk-tray-row {
   display: flex;
   gap: 4px;
+}
+
+.tk-components {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tk-component {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(43, 38, 32, 0.06);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.tk-component-slot {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.5;
 }
 
 .tk-tray-row button {

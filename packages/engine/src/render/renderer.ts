@@ -5,6 +5,7 @@ import { POWER_RANGE } from '../sim/structures.js';
 import { Camera } from './camera.js';
 import type { SceneView, ViewRotation } from './view.js';
 import { drawAnomaly, drawLaunch, drawStructure } from './entities.js';
+import { roverDeployPose, roverDeployState, updateRoverDeploy } from './deploy.js';
 import { getLanderKit } from '../world/lander-kits.js';
 import { drawRover } from './rover.js';
 import { project, TILE_H, TILE_W, TILE_Z, shade } from './sprites.js';
@@ -691,8 +692,21 @@ export class IsoRenderer implements SceneView {
     this.visualPos.x += (rv.x - this.visualPos.x) * glide;
     this.visualPos.y += (rv.y - this.visualPos.y) * glide;
     const vp = this.visualPos;
+    // A fresh landing unpacks the rover from the lander deck. The timeline is
+    // presentation only; the simulation rover is already on its tile.
+    updateRoverDeploy(Math.min(0.05, frameMs / 1000));
+    const unpacking = roverDeployState();
+    let drawV = vp;
+    let drawZ = rz;
+    let stow = 1;
+    if (unpacking) {
+      const pose = roverDeployPose(unpacking);
+      drawV = this.toView(pose.x, pose.y);
+      drawZ = this.surfaceZ(pose.x, pose.y) + pose.lift / TILE_Z;
+      stow = pose.stow;
+    }
     if (camera.follow) {
-      const p = project(vp.x, vp.y, rz);
+      const p = project(drawV.x, drawV.y, drawZ);
       camera.cx += (p.sx - camera.cx) * 0.2;
       camera.cy += (p.sy - camera.cy) * 0.2;
     }
@@ -748,7 +762,7 @@ export class IsoRenderer implements SceneView {
       });
     }
     if (this.showRover) {
-      const p = camera.toScreen(...projXY(vp.x, vp.y, rz));
+      const p = camera.toScreen(...projXY(drawV.x, drawV.y, drawZ));
       const screenFacing = (((rover.facing - this.rotation) % 4) + 4) % 4;
       const shortestTurn = ((screenFacing - this.visualFacing + 6) % 4) - 2;
       // Snap the drawn heading around in about 130 ms, then lean through the
@@ -757,8 +771,8 @@ export class IsoRenderer implements SceneView {
       const shown = ((Math.round(this.visualFacing) % 4) + 4) % 4;
       const turnLean = Math.max(-0.22, Math.min(0.22, (this.visualFacing - shown) * 0.26));
       ents.push({
-        s: vp.x + vp.y,
-        draw: () => drawRover(ctx, p.x, p.y, camera.zoom, rover, daylight, shown as 0 | 1 | 2 | 3, this.renderTime, turnLean),
+        s: drawV.x + drawV.y,
+        draw: () => drawRover(ctx, p.x, p.y, camera.zoom, rover, daylight, shown as 0 | 1 | 2 | 3, this.renderTime, turnLean, stow),
       });
     }
     // Wind strength for flora sway — stiffens in dust weather.

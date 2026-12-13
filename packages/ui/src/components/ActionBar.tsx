@@ -90,6 +90,7 @@ function DefaultActionBar({ items, extraItems, omit, className, style }: ActionB
   const trayItems = [...hostTray, ...extras];
 
   const hasArm = (ctx.hud?.arm ?? 0) > 0;
+  const components = ctx.hud?.components ?? [];
   const armLevel = ctx.hud?.arm ?? 0;
 
   useEffect(() => {
@@ -152,6 +153,25 @@ function DefaultActionBar({ items, extraItems, omit, className, style }: ActionB
           <div className="tk-tray-backdrop" onClick={() => setMenuOpen(false)} role="presentation" />
           <div className="tk-tray" role="menu" aria-label={moreLabel}>
             <span className="tk-tray-head">{moreLabel}</span>
+
+            {/* The rover is a stack of separate parts. List them, so a fit or
+                an upgrade is visible as hardware and not just a number. */}
+            {components.length > 0 && (
+              <div className="tk-tray-block" role="group" aria-label="Components">
+                <span className="tk-tray-block-head">
+                  <span>Components</span>
+                  <span className="tk-tray-block-meta">{components.length} FITTED</span>
+                </span>
+                <div className="tk-components">
+                  {components.map((c) => (
+                    <span className="tk-component" key={`${c.slot}-${c.name}`} title={c.slot}>
+                      <span className="tk-component-slot">{c.slot}</span>
+                      {c.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* A fitted arm gets its own block. A rover with no arm gets one
                 plain row, so the whole pose group never shows for nothing. */}

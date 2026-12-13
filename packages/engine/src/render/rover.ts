@@ -73,6 +73,8 @@ export interface RoverPaintContext {
   /** Heaviest resource in the hold, for crate colour. */
   cargoTop: ResourceKey | null;
   has: { solar: boolean; rtg: boolean; camera: boolean; scanner: boolean; tool: boolean };
+  /** 1 = fully unfolded. Tall hardware folds toward the deck below 1. */
+  stow: number;
 }
 
 export interface RoverPart {
@@ -87,6 +89,11 @@ export interface RoverPart {
    * after the rig heading turns.
    */
   side?: 1 | -1;
+  /**
+   * Tall hardware (mast, dish, scanner, arm). When the rover is unpacked
+   * folded, these fold down onto the deck instead of standing up.
+   */
+  tall?: boolean;
   when?(p: RoverPaintContext): boolean;
   draw(ctx: CanvasRenderingContext2D, p: RoverPaintContext): void;
 }
@@ -166,6 +173,7 @@ export function roverPaintContext(
     integrity: stats.durabilityMax > 0 ? rover.durability / stats.durabilityMax : 1,
     load: stats.cargoCapacity > 0 ? rover.cargoUsed / stats.cargoCapacity : 0,
     cargoTop,
+    stow: 1,
     has: {
       solar: stats.solarRate > 0,
       rtg: stats.rtgRate > 0,
@@ -191,8 +199,11 @@ export function drawRover(
   time = 0,
   /** Small presentation-only lean while the vehicle turns between directions. */
   turnLean = 0,
+  /** 1 = unfolded. Below 1 the rover is still packed, e.g. on a lander. */
+  stow = 1,
 ): void {
   const p = roverPaintContext(rover, daylight, screenFacing, time);
+  p.stow = Math.max(0, Math.min(1, stow));
   const ordered = listRoverParts()
     .map((part) => ({ part, order: orderFor(part, p.facing) }))
     .sort((a, b) => a.order - b.order)
@@ -214,6 +225,10 @@ export function drawRover(
 
   const bob = p.moving ? Math.sin(p.time * 16) * 0.45 : Math.sin(p.time * 1.8) * 0.12;
   const tilt = p.moving ? Math.sin(p.time * 16) * 0.015 : 0;
+  // Fold tall hardware about the deck line, so a packed rover reads as
+  // stowed instead of squashed into the ground.
+  const deck = proj(0, 0, ROVER_RIG.deckZ);
+  const deckY = deck.y - ROVER_GROUND_Y;
 
   // One pass in heading order. A sprung part gets the chassis bob and tilt
   // around its own draw, so drivetrain and hull can interleave correctly.
@@ -223,6 +238,15 @@ export function drawRover(
     if (part.sprung) {
       ctx.translate(0, bob);
       ctx.transform(1, 0, tilt, 1, 0, 0);
+    }
+    if (part.tall && p.stow < 0.999) {
+      ctx.translate(deck.x, deckY);
+      ctx.scale(1, Math.max(0.04, p.stow));
+      ctx.translate(-deck.x, -deckY);
+      // Packed hardware fades out, so the folded mast and arm do not lie as
+      // loose sticks beside a fold-down hull.
+      ctx.globalAlpha *=
+        0.08 + 0.92 * Math.max(0, Math.min(1, (p.stow - 0.28) / 0.45));
     }
     part.draw(ctx, p);
     ctx.restore();
@@ -429,6 +453,7 @@ registerRoverPart({
   id: 'dish',
   order: 46,
   sprung: true,
+  tall: true,
   draw(ctx, p) {
     const i = Math.floor(((p.time * 0.42) % 1 + 1) % 1 * DISH_FRAMES) % DISH_FRAMES;
     stamp(ctx, dishSheet(), String(i), 0, 0);
@@ -439,6 +464,7 @@ registerRoverPart({
   id: 'camera-mast',
   order: 50,
   sprung: true,
+  tall: true,
   when: (p) => p.has.camera,
   draw(ctx) {
     stamp(ctx, mastSheet(), 'mast', 0, 0);
@@ -449,6 +475,7 @@ registerRoverPart({
   id: 'scanner',
   order: 52,
   sprung: true,
+  tall: true,
   when: (p) => p.has.scanner,
   draw(ctx, p) {
     stamp(ctx, scannerSheet(), 'whip', 0, 0);
@@ -515,6 +542,7 @@ registerRoverPart({
   id: 'tool-arm',
   order: 60,
   sprung: true,
+  tall: true,
   when: (p) => p.has.tool,
   draw(ctx, p) {
     drawArm(ctx, p.armLevel, getArmTool(), getArmPose(), p.mining, p.time);

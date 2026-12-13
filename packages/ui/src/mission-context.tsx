@@ -13,10 +13,12 @@ import {
   createRoverGame,
   getArmPose,
   getArmTool,
+  getPart,
   isCoreReady,
   preloadCore,
   setArmPose,
   setArmTool,
+  startRoverDeploy,
   GAME_EVENT_KEYS,
   RESOURCE_NAMES,
   STRUCTURES,
@@ -27,6 +29,7 @@ import {
   type GameEventKey,
   type GameEvents,
   type MissionState,
+  type PartDef,
   type PhotoMeta,
   type ResourceKey,
   type RoverGame,
@@ -86,6 +89,8 @@ export interface MissionHud {
   armTool: string;
   /** HUD profile for this vehicle's chassis class. */
   vehicle: VehicleHudProfile;
+  /** Fitted hardware, one entry per part. The rover is these parts, drawn. */
+  components: { slot: string; name: string }[];
   /** Which renderer is live: the iso diorama or the flat 2D map. */
   view: ViewKind;
   structures: number;
@@ -197,6 +202,48 @@ export interface MissionProviderProps {
 }
 
 let toastSeq = 0;
+
+/**
+ * A new landing starts with the craft that brought the rover down parked on
+ * the next tile, and the rover packed on its deck. The structure is ordinary
+ * host state: the core owns it from the first sync, and the unpack itself is
+ * presentation only.
+ */
+function unpackFromLander(game: RoverGame): void {
+  const sim = game.sim;
+  const r = sim.rover.pos;
+  const h = sim.world.height(r.x, r.y);
+  // Two tiles out, and up-screen, so the lander never covers the rover as it
+  // rolls away from it. Nearer tiles are a fallback only.
+  const dirs: Vec2[] = [
+    { x: -1, y: 0 },
+    { x: 0, y: -1 },
+    { x: 1, y: 0 },
+    { x: 0, y: 1 },
+  ];
+  const steps = [2, 1];
+  for (const step of steps) {
+    for (const d of dirs) {
+      const x = r.x + d.x * step;
+      const y = r.y + d.y * step;
+      if (!sim.world.isSolid(x, y)) continue;
+      if (Math.abs(sim.world.height(x, y) - h) > 1) continue;
+      if (sim.structures.some((s) => s.pos.x === x && s.pos.y === y)) continue;
+      sim.structures.push({
+        id: `str_lander_${x}_${y}`,
+        type: 'lander-viking',
+        pos: { x, y },
+        buffer: {},
+        progress: 0,
+        facing: 0,
+      });
+      // Push the lander into the core before the first tick adopts host state.
+      sim.serialize();
+      startRoverDeploy({ x, y }, { x: r.x, y: r.y });
+      return;
+    }
+  }
+}
 
 export function MissionProvider(props: MissionProviderProps) {
   const {
@@ -313,6 +360,7 @@ export function MissionProvider(props: MissionProviderProps) {
     resize();
     window.addEventListener('resize', resize);
     game.start();
+    if (!resume) unpackFromLander(game);
 
     const hudTimer = setInterval(() => setHud(sampleHud(game)), hudIntervalMs);
     setHud(sampleHud(game));
@@ -489,6 +537,14 @@ const TOOL_NAMES: Record<string, string> = {
   'tool-cam': 'Camera',
 };
 
+/** Every fitted part, in build order, with the slot it fills. */
+function fittedComponents(spec: RoverSpec): { slot: string; name: string }[] {
+  return [spec.chassis, spec.wheels, spec.power, spec.battery, ...spec.modules]
+    .map((id) => getPart(id))
+    .filter((p): p is PartDef => Boolean(p))
+    .map((p) => ({ slot: String(p.category), name: p.name }));
+}
+
 function sampleHud(game: RoverGame): MissionHud {
   const r = game.sim.rover;
   const w = game.sim.weather;
@@ -526,6 +582,7 @@ function sampleHud(game: RoverGame): MissionHud {
     arm: (r.upgrades as { arm?: number } | undefined)?.arm ?? 0,
     armTool: TOOL_NAMES[getArmTool()] ?? getArmTool(),
     vehicle: vehicleHud(r.spec),
+    components: fittedComponents(r.spec),
     view: game.view,
     structures: game.sim.structures.length,
     anomalies: {

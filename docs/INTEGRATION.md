@@ -148,6 +148,15 @@ React. `ActionBar` reads `console` and `tray`; `HudBar` reads `name`, `tag`,
 `accent` and `meters`. A custom chassis falls back to the Scout profile until
 the host registers its own.
 
+### Landing and unpacking
+
+`MissionProvider` starts a new mission with the lander parked two tiles from
+the rover and plays an unpack: the rover rests packed on the deck, rolls out
+folded, and unfolds on its own tile. It is presentation only —
+`startRoverDeploy(from, to)`, `updateRoverDeploy(dt)` and `roverDeployState()`
+are exported for a host that wants its own trigger, and the simulation rover is
+on its tile from the first tick either way.
+
 Custom destinations authored in the editor (or fetched from your backend) are
 published with `registerBody(def)`; `getBody`/`listBodies` then resolve them
 everywhere, including in the launch screen and in saved missions.
