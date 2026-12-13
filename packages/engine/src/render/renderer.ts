@@ -139,6 +139,12 @@ export class IsoRenderer implements SceneView {
   showRover = false;
   /** Smoothed visual heading; simulation heading remains discrete/deterministic. */
   private visualFacing = 0;
+  /**
+   * Smoothed draw position in view space. The sim resolves one tile at a time
+   * at 10 Hz, so drawing its raw position shows jumps. This glides between
+   * them without touching simulation state or the save.
+   */
+  private visualPos: { x: number; y: number } | null = null;
   // ── Adaptive resolution ───────────────────────────────────────────────
   private cssW = 800;
   private cssH = 600;
@@ -209,6 +215,7 @@ export class IsoRenderer implements SceneView {
   setRotation(rotation: ViewRotation): void {
     if (rotation === this.rotation) return;
     this.rotation = rotation;
+    this.visualPos = null;
     this.terrainLayer.invalidateAll();
     const r = this.sim.rover;
     const v = this.toView(r.renderPos.x, r.renderPos.y);
@@ -611,10 +618,17 @@ export class IsoRenderer implements SceneView {
     const rover = sim.rover;
     const rz = this.roverZ();
     const rv = this.toView(rover.renderPos.x, rover.renderPos.y);
+    // Glide the drawn position toward the simulated one. A 10 Hz tile step
+    // arrives here as one jump; this spreads it over the frames in between.
+    if (!this.visualPos) this.visualPos = { x: rv.x, y: rv.y };
+    const glide = Math.min(1, Math.max(0.2, frameMs / 40));
+    this.visualPos.x += (rv.x - this.visualPos.x) * glide;
+    this.visualPos.y += (rv.y - this.visualPos.y) * glide;
+    const vp = this.visualPos;
     if (camera.follow) {
-      const p = project(rv.x, rv.y, rz);
-      camera.cx += (p.sx - camera.cx) * 0.15;
-      camera.cy += (p.sy - camera.cy) * 0.15;
+      const p = project(vp.x, vp.y, rz);
+      camera.cx += (p.sx - camera.cx) * 0.2;
+      camera.cy += (p.sy - camera.cy) * 0.2;
     }
 
     // Terrain chunks in painter order.
@@ -661,14 +675,17 @@ export class IsoRenderer implements SceneView {
       });
     }
     if (this.showRover) {
-      const p = camera.toScreen(...projXY(rv.x, rv.y, rz + 0.55));
+      const p = camera.toScreen(...projXY(vp.x, vp.y, rz + 0.55));
       const screenFacing = (((rover.facing - this.rotation) % 4) + 4) % 4;
       const shortestTurn = ((screenFacing - this.visualFacing + 6) % 4) - 2;
-      this.visualFacing += shortestTurn * Math.min(1, Math.max(0.08, frameMs / 95));
-      const turnLean = Math.max(-0.22, Math.min(0.22, (this.visualFacing - screenFacing) * 0.22));
+      // Snap the drawn heading around in about 130 ms, then lean through the
+      // turn, so a tap on the pad reads as a real turn, not a slide.
+      this.visualFacing += shortestTurn * Math.min(1, Math.max(0.12, frameMs / 60));
+      const shown = ((Math.round(this.visualFacing) % 4) + 4) % 4;
+      const turnLean = Math.max(-0.22, Math.min(0.22, (this.visualFacing - shown) * 0.26));
       ents.push({
-        s: rv.x + rv.y,
-        draw: () => drawRover(ctx, p.x, p.y, camera.zoom, rover, daylight, screenFacing as 0 | 1 | 2 | 3, this.renderTime, turnLean),
+        s: vp.x + vp.y,
+        draw: () => drawRover(ctx, p.x, p.y, camera.zoom, rover, daylight, shown as 0 | 1 | 2 | 3, this.renderTime, turnLean),
       });
     }
     // Wind strength for flora sway — stiffens in dust weather.

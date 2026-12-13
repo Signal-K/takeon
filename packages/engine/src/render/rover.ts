@@ -22,6 +22,7 @@ import {
   proj,
   rtgSheet,
   scannerSheet,
+  setRigHeading,
   solarSheet,
   tracksSheet,
   wheelSheet,
@@ -80,8 +81,29 @@ export interface RoverPart {
   order?: number;
   /** Sprung parts ride the suspension bob/tilt; the wheels and shadow do not. */
   sprung?: boolean;
+  /**
+   * Which body side the part sits on (+1 starboard, -1 near). A side part is
+   * drawn behind the hull or in front of it, whichever side faces the camera
+   * after the rig heading turns.
+   */
+  side?: 1 | -1;
   when?(p: RoverPaintContext): boolean;
   draw(ctx: CanvasRenderingContext2D, p: RoverPaintContext): void;
+}
+
+/** Painter order for a part once the rig heading is applied. */
+function orderFor(part: RoverPart, facing: 0 | 1 | 2 | 3): number {
+  if (part.side) {
+    // Headings 1 and 2 put the starboard side toward the camera.
+    const nearSide = facing === 1 || facing === 2 ? 1 : -1;
+    return part.side === nearSide ? 56 : 10;
+  }
+  if (part.id === 'tool-arm') {
+    // The arm is on the near flank at headings 0 and 1. On the other two it
+    // is round the back, so it goes behind the hull.
+    return facing === 0 || facing === 1 ? 60 : 15;
+  }
+  return part.order ?? 50;
 }
 
 /** Rover render scale relative to a tile. */
@@ -171,39 +193,40 @@ export function drawRover(
   turnLean = 0,
 ): void {
   const p = roverPaintContext(rover, daylight, screenFacing, time);
-  const ordered = listRoverParts();
+  const ordered = listRoverParts()
+    .map((part) => ({ part, order: orderFor(part, p.facing) }))
+    .sort((a, b) => a.order - b.order)
+    .map((e) => e.part);
+
+  // Turn the body space into the heading: the whole rig, every sheet, now
+  // faces the way the rover drives.
+  setRigHeading(p.facing);
 
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(turnLean);
-  ctx.scale(s * ROVER_SCALE * p.flip, s * ROVER_SCALE);
+  ctx.scale(s * ROVER_SCALE, s * ROVER_SCALE);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
-  // Unsprung parts (shadow, drivetrain) sit on the ground.
-  for (const part of ordered) {
-    if (part.sprung) continue;
-    if (part.when && !part.when(p)) continue;
-    ctx.save();
-    part.draw(ctx, p);
-    ctx.restore();
-  }
-
-  // Everything above the wheels bobs and leans with the chassis.
   const bob = p.moving ? Math.sin(p.time * 16) * 0.45 : Math.sin(p.time * 1.8) * 0.12;
   const tilt = p.moving ? Math.sin(p.time * 16) * 0.015 : 0;
-  ctx.translate(0, bob);
-  ctx.transform(1, 0, tilt, 1, 0, 0);
 
+  // One pass in heading order. A sprung part gets the chassis bob and tilt
+  // around its own draw, so drivetrain and hull can interleave correctly.
   for (const part of ordered) {
-    if (!part.sprung) continue;
     if (part.when && !part.when(p)) continue;
     ctx.save();
+    if (part.sprung) {
+      ctx.translate(0, bob);
+      ctx.transform(1, 0, tilt, 1, 0, 0);
+    }
     part.draw(ctx, p);
     ctx.restore();
   }
 
   ctx.restore();
+  setRigHeading(0);
 }
 
 // ── Frame helpers ───────────────────────────────────────────────────────
@@ -272,6 +295,7 @@ registerRoverPart({
 registerRoverPart({
   id: 'tracks-far',
   order: 8,
+  side: 1,
   when: (p) => p.tracks,
   draw(ctx, p) {
     stamp(ctx, tracksSheet(true), trackFrame(p.spin), 0, 0);
@@ -281,6 +305,7 @@ registerRoverPart({
 registerRoverPart({
   id: 'wheels-far',
   order: 10,
+  side: 1,
   when: (p) => !p.tracks,
   draw(ctx, p) {
     const k = wheelScale(p);
@@ -440,6 +465,7 @@ registerRoverPart({
 registerRoverPart({
   id: 'tracks-near',
   order: 54,
+  side: -1,
   sprung: true,
   when: (p) => p.tracks,
   draw(ctx, p) {
@@ -450,6 +476,7 @@ registerRoverPart({
 registerRoverPart({
   id: 'wheels-near',
   order: 56,
+  side: -1,
   sprung: true,
   when: (p) => !p.tracks,
   draw(ctx, p) {

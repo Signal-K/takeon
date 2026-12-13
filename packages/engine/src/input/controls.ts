@@ -68,13 +68,14 @@ export class Controls {
     c.addEventListener('wheel', wh, { passive: false });
     this.detach.push(() => c.removeEventListener('wheel', wh));
 
-    // Held-key repeat for continuous driving.
+    // Held-key repeat for continuous driving. Sticky by default: hold a
+    // direction and the rover keeps stepping.
     this.repeatTimer = setInterval(() => {
       for (const k of this.held) {
         const dir = keyDir(k);
         if (dir !== null) this.cb.onMove(dir);
       }
-    }, 90);
+    }, 70);
     this.detach.push(() => {
       if (this.repeatTimer) clearInterval(this.repeatTimer);
     });

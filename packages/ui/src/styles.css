@@ -138,40 +138,63 @@
   flex: 1;
 }
 
-/* ── Status rack ────────────────────────────────────────────────────── */
+/* ── Status band ────────────────────────────────────────────────────── */
 
+/* One band across the top: gauges, environment chips and the view controls
+   live on a single surface, so the top of the screen reads as one strip
+   instead of three floating cards. */
 .tk-hudbar {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   display: flex;
-  gap: 10px;
-  padding: calc(10px + env(safe-area-inset-top)) 12px 8px;
-  align-items: flex-start;
+  gap: 8px;
+  padding: calc(7px + env(safe-area-inset-top)) 10px 7px;
+  align-items: center;
   pointer-events: none;
   z-index: 5;
+  background: var(--tk-panel);
+  border-bottom: 1px solid var(--tk-border);
+  box-shadow: 0 2px 10px rgba(42, 38, 34, 0.1);
 }
 
 .tk-hudbar > * {
   pointer-events: auto;
 }
 
+/* The gauges keep their internal layout but drop their own panel chrome:
+   the band is the panel now. */
 .tk-rack {
   display: flex;
-  gap: 14px;
-  padding: 8px 14px;
-  background: var(--tk-panel);
-  border: 1px solid var(--tk-border);
-  box-shadow: 0 2px 8px rgba(42, 38, 34, 0.12);
-  clip-path: polygon(
-    var(--tk-notch) 0,
-    100% 0,
-    100% calc(100% - var(--tk-notch)),
-    calc(100% - var(--tk-notch)) 100%,
-    0 100%,
-    0 var(--tk-notch)
-  );
+  gap: 12px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  clip-path: none;
+}
+
+/* View / map / end controls, gathered into one compact group at the end of
+   the band. */
+.tk-hudbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tk-hudbar-controls .tk-btn {
+  padding: 6px 9px;
+  font-size: 14px;
+  border-radius: 9px;
+  background: var(--tk-panel-raised);
+  box-shadow: none;
+}
+
+.tk-hudbar-controls .tk-btn-end {
+  font-size: 11px;
+  padding: 7px 11px;
+  letter-spacing: 0.04em;
 }
 
 .tk-meter {
@@ -291,22 +314,44 @@ button.tk-chip:hover {
   color: var(--tk-text);
 }
 
-/* ── Drive pad ──────────────────────────────────────────────────────── */
+/* ── Control console ────────────────────────────────────────────────── */
+
+/* Drive and actions are one console split in two: both panels sit on the
+   same bottom line, share the same cream surface, radius and padding, and
+   each carries a small caption. */
 
 .tk-dpad {
   position: absolute;
-  left: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: repeat(3, 52px);
-  grid-template-rows: repeat(3, 46px);
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 44px);
   gap: 3px;
+  padding: 8px;
+  background: var(--tk-panel);
+  border: 1px solid var(--tk-border);
+  border-radius: 16px;
+  box-shadow: 0 3px 14px rgba(42, 38, 34, 0.14);
   z-index: 5;
+}
+
+.tk-dpad::before {
+  content: 'Drive';
+  position: absolute;
+  top: -17px;
+  left: 8px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tk-text-dim);
+  pointer-events: none;
 }
 
 .tk-dpad button {
   font: inherit;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 400;
   color: var(--tk-text);
   border: none;
@@ -315,15 +360,15 @@ button.tk-chip:hover {
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
-  background: var(--tk-panel);
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(42, 38, 34, 0.1);
+  background: var(--tk-panel-raised);
+  border-radius: 11px;
+  box-shadow: 0 1px 2px rgba(42, 38, 34, 0.1);
   transition: color 0.12s, background 0.12s;
 }
 
 .tk-dpad button:hover {
   color: var(--tk-accent);
-  background: var(--tk-panel-raised);
+  background: #ffffff;
 }
 
 .tk-dpad button:active {
@@ -335,32 +380,51 @@ button.tk-chip:hover {
   visibility: hidden;
 }
 
-/* ── Action honeycomb ───────────────────────────────────────────────── */
+/* ── Action cluster ─────────────────────────────────────────────────── */
 
-/* Two interlocking columns of hex cells, anchored bottom-right: the ship's
-   module bank, not a stack of round buttons. */
+/* The right half of the console: a titled panel of square verbs. Same
+   width and bottom edge as the drive pad, so the two read as one layer. */
 .tk-actions {
   position: absolute;
-  right: 14px;
-  bottom: calc(24px + env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-columns: repeat(2, 64px);
-  column-gap: 4px;
-  align-content: end;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 162px;
+  padding: 8px;
+  background: var(--tk-panel);
+  border: 1px solid var(--tk-border);
+  border-radius: 16px;
+  box-shadow: 0 3px 14px rgba(42, 38, 34, 0.14);
   z-index: 5;
 }
 
+.tk-actions-head {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tk-text-dim);
+  padding-left: 2px;
+}
+
+.tk-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
 .tk-action {
-  width: 64px;
-  height: 72px;
-  padding-bottom: 2px;
+  width: 100%;
+  height: 62px;
   border: none;
   padding: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   font-family: inherit;
   font-size: 10px;
   font-weight: 500;
@@ -369,27 +433,15 @@ button.tk-chip:hover {
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  background: var(--tk-panel);
-  border-radius: 14px;
-  box-shadow: 0 1px 3px rgba(42, 38, 34, 0.1);
+  background: var(--tk-panel-raised);
+  border-radius: 11px;
+  box-shadow: 0 1px 2px rgba(42, 38, 34, 0.1);
   transition: color 0.12s, background 0.12s;
-}
-
-/* Right-hand column drops half a cell; later rows climb into the notch above
-   them, so the block reads as a honeycomb rather than a grid. */
-/* Pointy-top hexes tile at 0.75× their height; the offset column drops by
-   half that pitch. Anything else and the cells overlap or drift apart. */
-.tk-action:nth-child(even) {
-  transform: translateY(27px);
-}
-
-.tk-action:nth-child(n + 3) {
-  margin-top: -18px;
 }
 
 .tk-action:hover {
   color: var(--tk-accent);
-  background: var(--tk-panel-raised);
+  background: #ffffff;
 }
 
 .tk-action:active {
@@ -398,7 +450,7 @@ button.tk-chip:hover {
 }
 
 .tk-action-icon {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1;
 }
 
@@ -408,15 +460,9 @@ button.tk-chip:hover {
   color: var(--tk-text-dim);
 }
 
-/* The tray opener reads as a distinct "more" control, not just another tool,
-   so a dashed ring marks it apart from the honeycomb around it. */
-.tk-action-more {
-  box-shadow: 0 1px 3px rgba(42, 38, 34, 0.1);
-}
-
 .tk-action-more[aria-expanded='true'] {
   color: var(--tk-accent);
-  background: var(--tk-panel-raised);
+  background: #ffffff;
 }
 
 /* Invisible click-catcher so an outside tap closes the tray; sits under it
@@ -428,55 +474,98 @@ button.tk-chip:hover {
   background: transparent;
 }
 
-/* Pop-up list of the less-frequent actions, anchored above the honeycomb so
-   it never covers the d-pad or the thing you're driving toward. */
+/* Pop-up list of the less-frequent actions, anchored above the console so
+   it never covers the drive pad or the thing you're driving toward. */
 .tk-tray {
   position: absolute;
   right: 0;
   bottom: 100%;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   z-index: 7;
-  min-width: 176px;
+  width: 208px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
   background: var(--tk-panel-solid);
   border: 1px solid var(--tk-border);
-  border-radius: var(--tk-radius);
-  padding: 8px;
-  box-shadow: 0 8px 24px rgba(42, 38, 34, 0.18);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 10px 28px rgba(42, 38, 34, 0.2);
 }
 
 .tk-tray-head {
   font-size: 11px;
-  color: var(--tk-text-dim);
-  letter-spacing: 0.02em;
-  padding: 2px 10px 6px;
+  font-weight: 600;
+  color: var(--tk-text);
+  letter-spacing: 0.04em;
+  padding: 0 2px 8px;
   border-bottom: 1px solid var(--tk-border);
-  margin-bottom: 4px;
+}
+
+/* Each group in the tray gets a caption and a hairline above it, so the
+   arm controls read as their own block rather than five loose buttons. */
+.tk-tray-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tk-tray-block + .tk-tray-block {
+  padding-top: 8px;
+  border-top: 1px solid var(--tk-border);
+}
+
+.tk-tray-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tk-text-dim);
+  padding: 0 2px 2px;
+}
+
+.tk-tray-block-meta {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--tk-accent);
+  white-space: nowrap;
+}
+
+.tk-tray-row {
+  display: flex;
+  gap: 4px;
+}
+
+.tk-tray-row button {
+  flex: 1;
+  justify-content: center;
 }
 
 .tk-tray button {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   font: inherit;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
   color: var(--tk-text);
   border-radius: 8px;
-  background: none;
+  background: var(--tk-panel-raised);
   border: 1px solid transparent;
-  padding: 9px 10px;
+  padding: 8px 10px;
   text-align: left;
   cursor: pointer;
 }
 
 .tk-tray button:hover {
-  border-color: var(--tk-hairline);
+  border-color: var(--tk-border);
   color: var(--tk-accent);
-  background: var(--tk-panel-raised);
+  background: #ffffff;
 }
 
 .tk-tray-icon {
@@ -488,7 +577,7 @@ button.tk-chip:hover {
 
 @media (max-width: 640px) {
   .tk-tray {
-    min-width: 156px;
+    width: 192px;
   }
 }
 
@@ -496,8 +585,8 @@ button.tk-chip:hover {
 
 .tk-minimap {
   position: absolute;
-  top: calc(74px + env(safe-area-inset-top));
-  right: 14px;
+  top: calc(76px + env(safe-area-inset-top));
+  right: 12px;
   padding: 6px;
   background: var(--tk-panel);
   border: 1px solid var(--tk-border);
@@ -615,7 +704,7 @@ button.tk-chip:hover {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(104px + env(safe-area-inset-bottom));
+  bottom: calc(182px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column-reverse;
   gap: 6px;
@@ -827,49 +916,80 @@ button.tk-chip:hover {
 
 /* ── Small screens ──────────────────────────────────────────────────── */
 
+/* Narrow screens (the 432px mission viewport): the band wraps into two
+   tidy lines — gauges and view controls on top, environment chips below. */
 @media (max-width: 640px) {
-  .tk-rack {
-    flex-direction: column;
-    gap: 6px;
-    padding: 8px 10px;
-  }
-
-  .tk-meter {
-    min-width: 118px;
-  }
-
   .tk-hudbar {
-    gap: 6px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    gap: 8px;
     padding-left: 8px;
     padding-right: 8px;
   }
 
+  .tk-rack {
+    gap: 6px;
+  }
+
+  .tk-meter {
+    min-width: 78px;
+  }
+
+  .tk-meter-head {
+    gap: 6px;
+    font-size: 9px;
+  }
+
+  .tk-meter-icon {
+    font-size: 13px;
+  }
+
   .tk-readout {
-    flex-direction: column;
-    align-items: flex-start;
+    flex: 1 0 100%;
+    order: 3;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tk-spacer {
+    display: none;
+  }
+
+  .tk-hudbar-controls {
+    margin-left: auto;
+    gap: 3px;
+  }
+
+  .tk-hudbar-controls .tk-btn {
+    padding: 5px 7px;
+  }
+
+  .tk-hudbar-controls .tk-btn-end {
+    padding: 6px 9px;
   }
 
   .tk-actions {
-    grid-template-columns: repeat(2, 56px);
     right: 10px;
+    width: 150px;
   }
 
   .tk-action {
-    width: 56px;
-    height: 63px;
-  }
-
-  .tk-action:nth-child(even) {
-    transform: translateY(24px);
-  }
-
-  .tk-action:nth-child(n + 3) {
-    margin-top: -16px;
+    height: 56px;
   }
 
   .tk-dpad {
-    grid-template-columns: repeat(3, 46px);
-    grid-template-rows: repeat(3, 42px);
+    left: 10px;
+    grid-template-columns: repeat(3, 42px);
+    grid-template-rows: repeat(3, 40px);
+  }
+
+  .tk-toasts {
+    bottom: calc(170px + env(safe-area-inset-bottom));
+  }
+
+  .tk-minimap {
+    top: calc(88px + env(safe-area-inset-top));
   }
 }
 

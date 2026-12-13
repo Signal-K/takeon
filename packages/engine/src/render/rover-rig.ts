@@ -60,11 +60,43 @@ const AXIS_F = { x: 0.866, y: 0.25 } as const;
 const AXIS_S = { x: 0.5, y: -0.433 } as const;
 const AXIS_U = { x: 0, y: -0.866 } as const;
 
-/** Project a body point to sheet/screen units. */
+/**
+ * Rig heading, in 90° steps. The body space turns inside the fixed camera, so
+ * a heading of 1 shows the rover's other side: that is what makes it face the
+ * way it drives. Every sheet is baked for one heading, so `cached` keys
+ * include it.
+ */
+let rigHeading = 0;
+
+/** Set the rig heading (0..3, same values as `RoverState.facing`). */
+export function setRigHeading(heading: number): void {
+  rigHeading = ((Math.round(heading) % 4) + 4) % 4;
+}
+
+export function getRigHeading(): number {
+  return rigHeading;
+}
+
+/** Rotate a body point about z into the heading frame. */
+function headingPoint(f: number, s: number): { f: number; s: number } {
+  switch (rigHeading) {
+    case 1:
+      return { f: s, s: -f };
+    case 2:
+      return { f: -f, s: -s };
+    case 3:
+      return { f: -s, s: f };
+    default:
+      return { f, s };
+  }
+}
+
+/** Project a body point to sheet/screen units, in the current rig heading. */
 export function proj(f: number, s: number, z: number): Point {
+  const h = headingPoint(f, s);
   return {
-    x: f * AXIS_F.x + s * AXIS_S.x + z * AXIS_U.x,
-    y: ROVER_GROUND_Y + f * AXIS_F.y + s * AXIS_S.y + z * AXIS_U.y,
+    x: h.f * AXIS_F.x + h.s * AXIS_S.x + z * AXIS_U.x,
+    y: ROVER_GROUND_Y + h.f * AXIS_F.y + h.s * AXIS_S.y + z * AXIS_U.y,
   };
 }
 
@@ -192,13 +224,15 @@ export const DAMAGE_FRAMES = 4;
 const sheets = new Map<string, SpriteSheet>();
 
 function cached(key: string, bounds: SheetBounds, build: (s: SpriteSheet) => void, cols = 8): SpriteSheet {
-  const found = sheets.get(key);
+  // One sheet set per heading: four headings, so the guard is four times wider.
+  const full = `h${rigHeading}/${key}`;
+  const found = sheets.get(full);
   if (found) return found;
   // Guard against a host that recolours the rover in a loop.
-  if (sheets.size > 48) sheets.clear();
-  const s = new SpriteSheet(key, bounds, ROVER_DENSITY, cols);
+  if (sheets.size > 192) sheets.clear();
+  const s = new SpriteSheet(full, bounds, ROVER_DENSITY, cols);
   build(s);
-  sheets.set(key, s);
+  sheets.set(full, s);
   return s;
 }
 

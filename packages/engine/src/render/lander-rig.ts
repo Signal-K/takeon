@@ -7,6 +7,7 @@ import {
   boundsOf,
   drawBox,
   proj,
+  setRigHeading,
   type Box,
 } from './rover-rig.js';
 import {
@@ -779,6 +780,8 @@ export function drawLander(
 ): void {
   const level = landerLevel(st);
   const deploy = landerDeploy(st);
+  // Landers always stand at heading 0; only the rover turns.
+  setRigHeading(0);
   const sheet = sheetsFor(kit);
   const fitted = new Set(landerModules(kit, level));
 

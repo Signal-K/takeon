@@ -99,31 +99,34 @@ function DefaultActionBar({ items, extraItems, omit, className, style }: ActionB
   return (
     <div className={rootClass} style={style} ref={containerRef}>
       <Slot name="actionBar.start" />
-      {hotbar.map((a) => (
-        <button
-          key={a.id}
-          type="button"
-          className="tk-action"
-          title={a.title ?? a.label}
-          onClick={() => run(a)}
-        >
-          <span className="tk-action-icon">{a.icon}</span>
-          <span className="tk-action-label">{labels[`action.${a.id}`] ?? a.label}</span>
-        </button>
-      ))}
-      {tray.length > 0 && (
-        <button
-          type="button"
-          className="tk-action tk-action-more"
-          title={moreLabel}
-          aria-expanded={menuOpen}
-          aria-haspopup="menu"
-          onClick={() => setMenuOpen((v) => !v)}
-        >
-          <span className="tk-action-icon">⚙</span>
-          <span className="tk-action-label">{moreLabel}</span>
-        </button>
-      )}
+      <span className="tk-actions-head">Actions</span>
+      <div className="tk-action-grid">
+        {hotbar.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            className="tk-action"
+            title={a.title ?? a.label}
+            onClick={() => run(a)}
+          >
+            <span className="tk-action-icon">{a.icon}</span>
+            <span className="tk-action-label">{labels[`action.${a.id}`] ?? a.label}</span>
+          </button>
+        ))}
+        {tray.length > 0 && (
+          <button
+            type="button"
+            className="tk-action tk-action-more"
+            title={moreLabel}
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span className="tk-action-icon">⚙</span>
+            <span className="tk-action-label">{moreLabel}</span>
+          </button>
+        )}
+      </div>
       <Slot name="actionBar.end" />
 
       {menuOpen && tray.length > 0 && (
@@ -131,23 +134,27 @@ function DefaultActionBar({ items, extraItems, omit, className, style }: ActionB
           <div className="tk-tray-backdrop" onClick={() => setMenuOpen(false)} role="presentation" />
           <div className="tk-tray" role="menu" aria-label={moreLabel}>
             <span className="tk-tray-head">{moreLabel}</span>
-            <div role="group" aria-label="Manipulator arm" style={{ display: 'grid', gap: 4, padding: '2px 0 6px' }}>
-              <span style={{ fontSize: 11, letterSpacing: '0.12em', opacity: 0.65 }}>
-                ARM · LV {ctx.hud?.arm ?? 0} · {(ctx.hud?.armTool ?? 'Scoop').toUpperCase()}
+            {/* The arm is its own block: pose, tool, then the fit upgrade. */}
+            <div className="tk-tray-block" role="group" aria-label="Manipulator arm">
+              <span className="tk-tray-block-head">
+                <span>Arm</span>
+                <span className="tk-tray-block-meta">
+                  LV {ctx.hud?.arm ?? 0} · {(ctx.hud?.armTool ?? 'Scoop').toUpperCase()}
+                </span>
               </span>
-              <div style={{ display: 'flex', gap: 4 }}>
-                <button type="button" title="Swing aft" onClick={() => ctx.actions.armSwing(-0.2)} style={{ flex: 1 }}>
+              <div className="tk-tray-row">
+                <button type="button" title="Swing aft" onClick={() => ctx.actions.armSwing(-0.2)}>
                   ◀ Swing
                 </button>
-                <button type="button" title="Swing forward" onClick={() => ctx.actions.armSwing(0.2)} style={{ flex: 1 }}>
+                <button type="button" title="Swing forward" onClick={() => ctx.actions.armSwing(0.2)}>
                   Swing ▶
                 </button>
               </div>
-              <div style={{ display: 'flex', gap: 4 }}>
-                <button type="button" title="Lower arm" onClick={() => ctx.actions.armLift(-0.2)} style={{ flex: 1 }}>
+              <div className="tk-tray-row">
+                <button type="button" title="Lower arm" onClick={() => ctx.actions.armLift(-0.2)}>
                   ▼ Lift
                 </button>
-                <button type="button" title="Raise arm" onClick={() => ctx.actions.armLift(0.2)} style={{ flex: 1 }}>
+                <button type="button" title="Raise arm" onClick={() => ctx.actions.armLift(0.2)}>
                   Lift ▲
                 </button>
               </div>
@@ -158,12 +165,14 @@ function DefaultActionBar({ items, extraItems, omit, className, style }: ActionB
                 🔧 Fit arm · Lv {(ctx.hud?.arm ?? 0) + 1}
               </button>
             </div>
-            {tray.map((a) => (
-              <button key={a.id} type="button" role="menuitem" title={a.title} onClick={() => run(a)}>
-                <span className="tk-tray-icon">{a.icon}</span>
-                {labels[`action.${a.id}`] ?? a.label}
-              </button>
-            ))}
+            <div className="tk-tray-block">
+              {tray.map((a) => (
+                <button key={a.id} type="button" role="menuitem" title={a.title} onClick={() => run(a)}>
+                  <span className="tk-tray-icon">{a.icon}</span>
+                  {labels[`action.${a.id}`] ?? a.label}
+                </button>
+              ))}
+            </div>
           </div>
         </>
       )}

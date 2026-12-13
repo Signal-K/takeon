@@ -66,31 +66,42 @@ function DefaultHudBar({ show, className, style }: HudBarProps) {
       </div>
 
       <span className="tk-spacer" />
-      <Slot name="hudBar.end" />
-      <button
-        type="button"
-        className="tk-btn tk-btn-icon"
-        onClick={() => actions.toggleView()}
-        title={viewLabel}
-        aria-label={viewLabel}
-      >
-        {hud.view === 'flat' ? '▦' : '⬔'}
-      </button>
-      <button type="button" className="tk-btn tk-btn-icon" onClick={actions.rotateView} title={rotateLabel}>
-        ⟳
-      </button>
-      <button
-        type="button"
-        className="tk-btn tk-btn-icon"
-        onClick={() => setMinimapVisible(!minimapVisible)}
-        title={mapLabel}
-        aria-pressed={minimapVisible}
-      >
-        ⬡
-      </button>
-      <button type="button" className="tk-btn" onClick={() => setPanel('end')}>
-        {endLabel}
-      </button>
+      {/* View controls sit together at the end of the band, not as loose
+          buttons spread across the top of the scene. */}
+      <div className="tk-hudbar-controls" role="group" aria-label="View">
+        <Slot name="hudBar.end" />
+        <button
+          type="button"
+          className="tk-btn tk-btn-icon"
+          onClick={() => actions.toggleView()}
+          title={viewLabel}
+          aria-label={viewLabel}
+        >
+          {hud.view === 'flat' ? '▦' : '⬔'}
+        </button>
+        <button
+          type="button"
+          className="tk-btn tk-btn-icon"
+          onClick={actions.rotateView}
+          title={rotateLabel}
+          aria-label={rotateLabel}
+        >
+          ⟳
+        </button>
+        <button
+          type="button"
+          className="tk-btn tk-btn-icon"
+          onClick={() => setMinimapVisible(!minimapVisible)}
+          title={mapLabel}
+          aria-label={mapLabel}
+          aria-pressed={minimapVisible}
+        >
+          ⬡
+        </button>
+        <button type="button" className="tk-btn tk-btn-end" onClick={() => setPanel('end')}>
+          {endLabel}
+        </button>
+      </div>
     </div>
   );
 }
