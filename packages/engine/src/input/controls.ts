@@ -62,8 +62,10 @@ export class Controls {
     const wh = (e: WheelEvent) => {
       e.preventDefault();
       const rect = c.getBoundingClientRect();
+      // One notch moves the zoom *target*; the camera eases toward it, so a
+      // fast wheel sweep from orbit to the ground stays smooth.
       const f = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-      this.camera.setZoom(this.camera.zoom * f, e.clientX - rect.left, e.clientY - rect.top);
+      this.camera.zoomBy(f, e.clientX - rect.left, e.clientY - rect.top);
     };
     c.addEventListener('wheel', wh, { passive: false });
     this.detach.push(() => c.removeEventListener('wheel', wh));
@@ -95,6 +97,16 @@ export class Controls {
       return;
     }
     if (!down) return;
+    if (k === '+' || k === '=') {
+      e.preventDefault();
+      this.camera.zoomBy(1.25);
+      return;
+    }
+    if (k === '-' || k === '_') {
+      e.preventDefault();
+      this.camera.zoomBy(1 / 1.25);
+      return;
+    }
     if (k === 'e' || k === ' ') {
       e.preventDefault();
       this.cb.onAction('mine');
@@ -137,7 +149,7 @@ export class Controls {
         const rect = this.canvas.getBoundingClientRect();
         const mx = (a.x + b.x) / 2 - rect.left;
         const my = (a.y + b.y) / 2 - rect.top;
-        this.camera.setZoom((this.camera.zoom * d) / this.pinchDist, mx, my);
+        this.camera.zoomTo((this.camera.zoomTarget * d) / this.pinchDist, mx, my);
       }
       this.pinchDist = d;
       this.dragged = true;

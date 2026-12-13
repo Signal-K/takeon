@@ -148,6 +148,20 @@ React. `ActionBar` reads `console` and `tray`; `HudBar` reads `name`, `tag`,
 `accent` and `meters`. A custom chassis falls back to the Scout profile until
 the host registers its own.
 
+### Ground friction and zoom
+
+Every material has a bulk density. The tile the rover enters sets its move
+cost: `friction = clamp(0.72 + density/6500, 0.8, 1.45)`, so fine dust rolls
+(×0.92) and titanium ore drags (×1.41). Read it without the core through
+`surfaceFriction(world, x, y)`; the tile menu shows it as a grip factor and an
+energy-per-tile figure.
+
+The iso view is one continuous zoom on one tile coordinate system: orbit below
+0.55, atmosphere from 0.55 to 1.6, surface above. `camera.zoomTo(z)` eases to a
+level, wheel and pinch set the target, and `-`/`+` step it. At orbit zoom the
+body is drawn as one disc with the landing site, rover and anomalies at their
+true tiles, so a tile keeps its place from orbit down to the ground.
+
 ### Landing and unpacking
 
 `MissionProvider` starts a new mission with the lander parked two tiles from

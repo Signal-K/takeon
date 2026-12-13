@@ -4,6 +4,7 @@ import {
   getLanderKit,
   landerLevel,
   nextLanderTier,
+  surfaceFriction,
   type ResourceKey,
 } from '@takeon/engine';
 import type { CSSProperties } from 'react';
@@ -29,6 +30,9 @@ function DefaultTileMenu({ className, style }: TileMenuProps) {
   const world = game.sim.world;
   const material = MATERIALS[world.surfaceMaterial(tile.x, tile.y)];
   const height = world.height(tile.x, tile.y);
+  // Density-driven rolling resistance: light dust rolls easy, dense ore resists.
+  const friction = surfaceFriction(world, tile.x, tile.y);
+  const perTile = (game.sim.rover.stats.moveEnergy ?? 0) * friction;
   const canMine = height > 0 && (hud?.can.mine ?? false);
   const yieldName = material.yields ? RESOURCE_NAMES[material.yields.resource] : null;
   const structure = game.sim.structures.find((s) => s.pos.x === tile.x && s.pos.y === tile.y);
@@ -46,6 +50,9 @@ function DefaultTileMenu({ className, style }: TileMenuProps) {
     >
       <span className="tk-tilemenu-head">
         {material.name} · [{tile.x},{tile.y}] · z{height}
+      </span>
+      <span className="tk-tilemenu-meta">
+        Friction ×{friction.toFixed(2)} · {perTile.toFixed(2)} energy/tile · {material.density} kg/m³
       </span>
       <button
         type="button"

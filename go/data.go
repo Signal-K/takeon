@@ -162,8 +162,45 @@ const (
 
 type materialDef struct {
 	Hardness float64
+	// Density is bulk density in kg/m3. It sets how much the ground resists
+	// rolling, so a dense rock tile costs more energy than loose regolith.
+	Density  float64
 	Resource string
 	Amount   float64
+}
+
+// Friction band for a surface material.
+const (
+	FrictionMin = 0.8
+	FrictionMax = 1.45
+)
+
+// frictionForDensity mirrors world/materials.ts. The surface of a tile adds
+// rolling resistance in proportion to how dense the material is: fine dust and
+// regolith roll easy, iron and titanium ore resist. The result multiplies the
+// move energy on top of slope and weather.
+func frictionForDensity(density float64) float64 {
+	if density <= 0 {
+		// Unknown material: stay neutral, so older host catalogs without a
+		// density keep their original move costs.
+		return 1
+	}
+	f := 0.72 + density/6500
+	if f < FrictionMin {
+		return FrictionMin
+	}
+	if f > FrictionMax {
+		return FrictionMax
+	}
+	return f
+}
+
+// frictionForMaterial is the same lookup by material id.
+func frictionForMaterial(id int) float64 {
+	if m, ok := materials[id]; ok {
+		return frictionForDensity(m.Density)
+	}
+	return 1
 }
 
 // materials mirrors world/materials.ts (hardness + yield only).
@@ -179,7 +216,7 @@ func init() {
 	}
 	materials = map[int]materialDef{}
 	for id, m := range catalog {
-		d := materialDef{Hardness: m.Hardness}
+		d := materialDef{Hardness: m.Hardness, Density: m.Density}
 		if m.Yields != nil {
 			d.Resource = m.Yields.Resource
 			d.Amount = m.Yields.Amount

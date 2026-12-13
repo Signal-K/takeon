@@ -898,6 +898,16 @@ button.tk-chip:hover {
   margin-bottom: 4px;
 }
 
+/* Ground feel of the tapped tile: friction, energy per tile, density. */
+.tk-tilemenu-meta {
+  display: block;
+  padding: 0 10px 6px;
+  font-size: 10px;
+  color: var(--tk-text-dim);
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── Toasts (comic captions) ────────────────────────────────────────── */
 
 .tk-toasts {

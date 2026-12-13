@@ -18,7 +18,9 @@ type HostData struct {
 }
 type HostMaterial struct {
 	Hardness float64 `json:"hardness"`
-	Yields   *struct {
+	// Density (kg/m3) drives per-tile friction; 0 falls back to 2600.
+	Density float64 `json:"density"`
+	Yields  *struct {
 		Resource string  `json:"resource"`
 		Amount   float64 `json:"amount"`
 	} `json:"yields"`
@@ -84,7 +86,7 @@ func NewConfiguredGame(seed int64, data HostData) (*Game, error) {
 func (g *Game) material(id int) materialDef {
 	if g.hostData != nil {
 		if m, ok := g.hostData.Materials[id]; ok {
-			d := materialDef{Hardness: m.Hardness}
+			d := materialDef{Hardness: m.Hardness, Density: m.Density}
 			if m.Yields != nil {
 				d.Resource = m.Yields.Resource
 				d.Amount = m.Yields.Amount

@@ -102,6 +102,12 @@ export {
   unregisterMaterial,
   listMaterials,
   registerResource,
+  frictionForDensity,
+  frictionForMaterial,
+  surfaceFriction,
+  FRICTION_MIN,
+  FRICTION_MAX,
+  type SurfaceSource,
 } from './world/materials.js';
 export { BODIES } from './world/bodies.js';
 export {

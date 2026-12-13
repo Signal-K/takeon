@@ -89,6 +89,11 @@ export interface MaterialDef {
   name: string;
   /** Mining ticks at power 1. */
   hardness: number;
+  /**
+   * Bulk density in kg/m3. Drives the per-tile friction of this surface.
+   * Optional: a material without one stays at neutral friction (1).
+   */
+  density?: number;
   /** Resource yielded when mined, and how much. */
   yields: { resource: ResourceKey; amount: number } | null;
   /** Base face colors [top, left, right] as css colors. */

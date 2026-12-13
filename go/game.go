@@ -425,7 +425,10 @@ func (g *Game) Move(dir int) bool {
 		return false
 	}
 	slope := 1 + float64(fmax(0, step)*0.5)
-	cost := float64(float64(g.stats.MoveEnergy*slope) * g.weatherMoveMult())
+	// Per-tile friction: the destination column's surface material sets rolling
+	// resistance (see frictionForDensity).
+	friction := g.FrictionAt(nx, ny)
+	cost := float64(float64(g.stats.MoveEnergy*slope) * g.weatherMoveMult() * friction)
 	if r.Battery < cost {
 		g.hostEvent("batteryEmpty", map[string]any{})
 		g.emit(Event{Kind: "blocked", Detail: "battery"})
@@ -444,6 +447,21 @@ func (g *Game) Move(dir int) bool {
 	r.MoveT = 0
 	g.emit(Event{Kind: "moved", X: nx, Y: ny, Amount: cost})
 	return true
+}
+
+// FrictionAt is the rolling resistance of one tile, from the density of the
+// material on its surface: 0.8 for fine dust, up to 1.45 for dense ore.
+// surfaceFriction() in packages/engine mirrors this for hosts and the UI.
+func (g *Game) FrictionAt(x, y int) float64 {
+	h := g.world.Height(x, y)
+	if h < 0 {
+		return 1
+	}
+	id := g.world.Get(x, y, h)
+	if g.hostData == nil {
+		return frictionForMaterial(id)
+	}
+	return frictionForDensity(g.material(id).Density)
 }
 
 // Drill begins mining the top voxel of the tile the rover faces (the engine's mine()).

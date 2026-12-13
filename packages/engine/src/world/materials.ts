@@ -8,6 +8,44 @@ import { Material, type MaterialDef, type ResourceKey } from '../types.js';
  */
 export const MATERIALS = materials as unknown as Record<Material, MaterialDef>;
 
+/**
+ * Per-tile friction from material density.
+ *
+ * Each column's surface adds rolling resistance in proportion to how dense its
+ * material is: fine dust and regolith roll easy, dense ore resists. The result
+ * multiplies the move energy in the core, on top of slope and weather, and the
+ * same number is shown in the tile menu.
+ *
+ * This mirrors `frictionForDensity` in go/data.go — change both together.
+ */
+export const FRICTION_MIN = 0.8;
+export const FRICTION_MAX = 1.45;
+
+/**
+ * Friction for a bulk density in kg/m3. Zero or unknown stays neutral (1), so
+ * host catalogs written before densities existed keep their old move costs.
+ */
+export function frictionForDensity(density?: number): number {
+  if (!(density && density > 0)) return 1;
+  return Math.min(FRICTION_MAX, Math.max(FRICTION_MIN, 0.72 + density / 6500));
+}
+
+/** Friction of one material id. */
+export function frictionForMaterial(mat: Material): number {
+  const def = MATERIALS[mat];
+  return def ? frictionForDensity(def.density) : 1;
+}
+
+/** Anything that can report the surface material of a column. */
+export interface SurfaceSource {
+  surfaceMaterial(x: number, y: number): Material;
+}
+
+/** Friction of the tile at (x, y), read from the material on its surface. */
+export function surfaceFriction(world: SurfaceSource, x: number, y: number): number {
+  return frictionForMaterial(world.surfaceMaterial(x, y));
+}
+
 export const RESOURCE_NAMES: Record<ResourceKey, string> = {
   regolith: 'Regolith',
   stone: 'Stone',

@@ -2,7 +2,7 @@ import { Material, type Vec2 } from '../types.js';
 import type { Simulation } from '../sim/simulation.js';
 import { DIRS } from '../sim/simulation.js';
 import { POWER_RANGE } from '../sim/structures.js';
-import { Camera } from './camera.js';
+import { BAND_ATMOSPHERE_MAX, BAND_ORBIT_MAX, Camera, ORBIT_ZOOM, SURFACE_MAX_ZOOM, zoomFade } from './camera.js';
 import type { SceneView, ViewRotation } from './view.js';
 import { drawAnomaly, drawLaunch, drawStructure } from './entities.js';
 import { roverDeployPose, roverDeployState, updateRoverDeploy } from './deploy.js';
@@ -649,6 +649,165 @@ export class IsoRenderer implements SceneView {
     }
   }
 
+  // ── Orbit band ─────────────────────────────────────────────────────────
+
+  /**
+   * The body on screen. The disc keeps a readable size instead of following
+   * the world's pixel size, so a small asteroid and a big planet both read
+   * as a world at orbit zoom. It grows as you dive in, so the planet you
+   * leave becomes the ground you land on.
+   */
+  private orbitDisc(): { p: { x: number; y: number }; r: number } {
+    const s = this.sim.world.size;
+    const mid = this.toView(s / 2, s / 2);
+    const p = this.camera.toScreen(...projXY(mid.x, mid.y, 0));
+    const t = Math.max(
+      0,
+      Math.min(1, (this.camera.zoom - ORBIT_ZOOM) / (BAND_ORBIT_MAX - ORBIT_ZOOM)),
+    );
+    const r = Math.min(this.camera.viewW, this.camera.viewH) * (0.24 + 0.3 * t);
+    return { p, r };
+  }
+
+  /**
+   * The body as one planet: lit hemisphere, terminator, air rim and a few
+   * mottled patches. A handful of arcs and gradients, so it stays cheap.
+   */
+  private drawOrbitBody(alpha: number, daylight: number): void {
+    const { ctx, sim } = this;
+    const { p, r } = this.orbitDisc();
+    if (r < 6) return;
+
+    const base = this.tinted(Material.Regolith, 0);
+    const sky = mixColor(sim.body.palette.skyNight, sim.body.palette.sky, daylight);
+    const light = 0.62 + 0.38 * daylight;
+    const lit = mixColor(base, '#ffffff', 0.12 * light);
+    const mid = mixColor(base, '#000000', 0.28 / light);
+    const deep = mixColor(base, '#000000', 0.62);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Air rim: a few soft strokes just outside the disc.
+    ctx.strokeStyle = sky;
+    for (let i = 0; i < 3; i++) {
+      ctx.globalAlpha = alpha * (0.16 - i * 0.045);
+      ctx.lineWidth = r * (0.05 + i * 0.03);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * (1.005 + i * 0.028), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = alpha;
+
+    // Body, lit from the upper left.
+    const body = ctx.createRadialGradient(
+      p.x - r * 0.34,
+      p.y - r * 0.4,
+      r * 0.08,
+      p.x,
+      p.y,
+      r * 1.02,
+    );
+    body.addColorStop(0, lit);
+    body.addColorStop(0.52, mixColor(base, '#000000', 0.16));
+    body.addColorStop(1, deep);
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Surface patches, clipped to the disc, seeded by nothing so they are
+    // stable frame to frame.
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.clip();
+    for (let i = 0; i < 7; i++) {
+      const a = hash2(i, 11, 0x9e37) * Math.PI * 2;
+      const rr = r * (0.12 + hash2(i, 23, 0x51ed) * 0.6);
+      const px = p.x + Math.cos(a) * rr;
+      const py = p.y + Math.sin(a) * rr * 0.92;
+      const rad = r * (0.08 + hash2(i, 31, 0x27d4) * 0.2);
+      // Soft-edged patches: a hard circle reads as a sticker, not terrain.
+      ctx.globalAlpha = alpha * 0.2;
+      const patch = ctx.createRadialGradient(px, py, 0, px, py, rad);
+      patch.addColorStop(0, i % 2 ? mid : mixColor(lit, '#ffffff', 0.3));
+      patch.addColorStop(0.6, i % 2 ? mid : mixColor(lit, '#ffffff', 0.3));
+      patch.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = patch;
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Terminator: the night side falls away toward the lower right.
+    ctx.globalAlpha = alpha;
+    const term = ctx.createLinearGradient(p.x - r, p.y - r, p.x + r, p.y + r);
+    term.addColorStop(0, 'rgba(0,0,0,0)');
+    term.addColorStop(0.5, 'rgba(0,0,0,0.1)');
+    term.addColorStop(1, `rgba(0,0,0,${0.62 - daylight * 0.1})`);
+    ctx.fillStyle = term;
+    ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+    ctx.restore();
+
+    // Crisp rim, so the disc does not melt into space.
+    ctx.globalAlpha = alpha * 0.45;
+    ctx.strokeStyle = mixColor(sky, '#ffffff', 0.3);
+    ctx.lineWidth = Math.max(1, r * 0.006);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Rover, landing site and structures as dots on the disc, at true tiles. */
+  private drawOrbitMarkers(alpha: number): void {
+    const { ctx, sim } = this;
+    const { p: centre, r } = this.orbitDisc();
+    const size = sim.world.size;
+    // One tile maps to the same spot on the disc at every zoom: the same
+    // world coordinates, seen from further away.
+    const at = (x: number, y: number): { x: number; y: number } => ({
+      x: centre.x + (x / size - 0.5) * r * 1.84,
+      y: centre.y + (y / size - 0.5) * r * 1.84,
+    });
+    const dot = (x: number, y: number, colour: string, s: number): void => {
+      const q = at(x, y);
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, s, 0, Math.PI * 2);
+      ctx.fillStyle = colour;
+      ctx.fill();
+    };
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Landing site: a small open ring, so home is findable.
+    const hp = at(sim.landingSite.x, sim.landingSite.y);
+    ctx.strokeStyle = 'rgba(255,217,138,0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(hp.x, hp.y, 5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    for (const st of sim.structures) dot(st.pos.x, st.pos.y, 'rgba(125,214,232,0.9)', 2.4);
+    for (const a of sim.anomalies) dot(a.pos.x, a.pos.y, 'rgba(255,138,61,0.85)', 2);
+
+    // The rover, with a soft pulse so it is easy to spot.
+    const rp = at(sim.rover.renderPos.x, sim.rover.renderPos.y);
+    const pulse = 0.55 + 0.45 * Math.sin(this.renderTime * 3);
+    const glow = ctx.createRadialGradient(rp.x, rp.y, 0, rp.x, rp.y, 12);
+    glow.addColorStop(0, `rgba(255,255,255,${0.55 * pulse})`);
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   /** Draw one full frame of the mission scene. */
   draw(): void {
     const { ctx, camera, sim } = this;
@@ -665,8 +824,22 @@ export class IsoRenderer implements SceneView {
     if (this.lastDrawMs > 0) this.tuneQuality(frameMs, _now);
     this.lastDrawMs = _now;
 
-    // Sky: vertical gradient from deep space down to the horizon tint.
-    const horizon = mixColor(sim.body.palette.skyNight, sim.body.palette.sky, daylight);
+    // ── Zoom bands ──────────────────────────────────────────────────────
+    // Orbit, atmosphere and surface are three layers of one zoom range, not
+    // three scenes. Each fades into the next over the band edge, so a wheel
+    // or pinch sweep from the body to the ground has no pop.
+    camera.smooth(Math.min(0.05, frameMs / 1000));
+    // 1 in orbit, 0 at the atmosphere edge: the planet disc cross-fades in.
+    const discA = 1 - zoomFade(0.95, BAND_ORBIT_MAX, camera.zoom);
+    const terrainA = 1 - discA;
+    // Looking down through air: strongest just above orbit, gone at the top.
+    const hazeA = (1 - zoomFade(BAND_ATMOSPHERE_MAX, BAND_ORBIT_MAX, camera.zoom)) * terrainA;
+    const showEntities = discA < 0.6;
+
+    // Sky: vertical gradient from deep space down to the horizon tint. In
+    // orbit the sky becomes space, so the body reads as a world, not a map.
+    let horizon = mixColor(sim.body.palette.skyNight, sim.body.palette.sky, daylight);
+    if (discA > 0) horizon = mixColor(horizon, '#07060f', discA);
     const zenith = shadeCss2(horizon, 0.38);
     const grad = ctx.createLinearGradient(0, 0, 0, camera.viewH);
     grad.addColorStop(0, zenith);
@@ -680,6 +853,9 @@ export class IsoRenderer implements SceneView {
       ctx.fillRect(st.x * camera.viewW, st.y * camera.viewH * 0.9, st.r, st.r);
     }
     ctx.globalAlpha = 1;
+
+    // The whole body, as one disc, behind the ground layer.
+    if (discA > 0.01) this.drawOrbitBody(discA, daylight);
 
     // Camera follow (in view space, on the smoothed surface).
     const rover = sim.rover;
@@ -711,12 +887,41 @@ export class IsoRenderer implements SceneView {
       camera.cy += (p.sy - camera.cy) * 0.2;
     }
 
+    // Keep the camera on the body while zoomed out, then draw the ground.
+    if (discA > 0.01) {
+      const s = sim.world.size;
+      const mid = this.toView(s / 2, s / 2);
+      const c = project(mid.x, mid.y, 0);
+      const a = project(0, 0, 0);
+      const b = project(s, s, 0);
+      const r = Math.max(Math.abs(b.sx - a.sx), Math.abs(b.sy - a.sy)) / 2;
+      camera.bounds = { cx: c.sx, cy: c.sy, r: Math.max(24, r * 1.2) };
+    } else if (camera.bounds) {
+      camera.bounds = null;
+    }
+    camera.clamp();
+
     // Terrain in painter order. Cached chunk bitmaps are baked at one
     // projected pixel each, so the default zoom magnifies them 3x and the
     // ground turns to mush. Close in, draw only the visible columns instead:
     // they are vector art, so every tile stays sharp at any zoom.
-    if (camera.zoom >= LIVE_TERRAIN_ZOOM) this.drawLiveTerrain();
-    else this.terrainLayer.draw(ctx, camera);
+    if (camera.zoom >= LIVE_TERRAIN_ZOOM) {
+      this.drawLiveTerrain();
+    } else if (terrainA > 0.01) {
+      const prevAlpha = ctx.globalAlpha;
+      ctx.globalAlpha = terrainA;
+      this.terrainLayer.draw(ctx, camera);
+      ctx.globalAlpha = prevAlpha;
+    }
+
+    // Atmosphere: a soft haze over the ground while we look down through it.
+    if (hazeA > 0.01) {
+      const prevAlpha = ctx.globalAlpha;
+      ctx.globalAlpha = 0.16 * hazeA;
+      ctx.fillStyle = horizon;
+      ctx.fillRect(0, 0, camera.viewW, camera.viewH);
+      ctx.globalAlpha = prevAlpha;
+    }
 
     // Power grid: faint energised links from sources out to what they feed.
     this.drawPowerLinks(daylight);
@@ -738,7 +943,7 @@ export class IsoRenderer implements SceneView {
     // Entities in view-space diagonal order.
     type Ent = { s: number; draw: () => void };
     const ents: Ent[] = [];
-    for (const a of sim.anomalies) {
+    for (const a of showEntities ? sim.anomalies : []) {
       if (world.height(a.pos.x, a.pos.y) < 0) continue;
       const av = this.toView(a.pos.x, a.pos.y);
       const az = this.surfaceZ(a.pos.x, a.pos.y);
@@ -748,7 +953,7 @@ export class IsoRenderer implements SceneView {
         draw: () => drawAnomaly(ctx, p.x, p.y, camera.zoom, a, sim.time),
       });
     }
-    for (const st of sim.structures) {
+    for (const st of showEntities ? sim.structures : []) {
       const sv = this.toView(st.pos.x, st.pos.y);
       const sz = this.surfaceZ(st.pos.x, st.pos.y);
       // Lander rigs put their feet on their own ground line, so they stand on
@@ -761,7 +966,7 @@ export class IsoRenderer implements SceneView {
         draw: () => drawStructure(ctx, p.x, p.y, camera.zoom, st, sim.time, daylight, powered),
       });
     }
-    if (this.showRover) {
+    if (this.showRover && showEntities) {
       const p = camera.toScreen(...projXY(drawV.x, drawV.y, drawZ));
       const screenFacing = (((rover.facing - this.rotation) % 4) + 4) % 4;
       const shortestTurn = ((screenFacing - this.visualFacing + 6) % 4) - 2;
@@ -780,14 +985,14 @@ export class IsoRenderer implements SceneView {
     const stormy = sim.weather != null && (sim.weather.type === 'dust-storm' || sim.weather.type === 'dust-devil');
     const sway = (0.5 + windMag * 2.4) * (stormy ? 2.6 : 1);
     // Swaying flora — depth-sorted, biased just behind same-tile creatures.
-    for (const f of this.flora) {
+    for (const f of showEntities ? this.flora : []) {
       const fv = this.toView(f.x, f.y);
       const fz = this.surfaceZ(f.x, f.y);
       const p = camera.toScreen(...projXY(fv.x, fv.y, fz + 0.5));
       ents.push({ s: fv.x + fv.y - 0.01, draw: () => this.drawFlora(ctx, p.x, p.y, camera.zoom, f, this.renderTime, sway) });
     }
     // Ambient critters wander the surface — depth-sorted with everything else.
-    for (const c of this.critters) {
+    for (const c of showEntities ? this.critters : []) {
       const cv = this.toView(c.x, c.y);
       const cz = this.surfaceZ(c.x, c.y);
       const p = camera.toScreen(...projXY(cv.x, cv.y, cz + 0.5));
@@ -796,20 +1001,23 @@ export class IsoRenderer implements SceneView {
     ents.sort((a, b) => a.s - b.s);
     for (const e of ents) e.draw();
 
+    // In orbit the vehicle is a dot on the body, at its true coordinates.
+    if (discA > 0.05) this.drawOrbitMarkers(discA);
+
     // Chunks are the authoritative terrain image. Do not redraw a second,
     // moving terrain layer over the rover: that made slopes pop in/out while
     // the camera followed, which read as voxels appearing and disappearing.
     // Hosts that need true occlusion can opt into a depth-aware renderer;
     // the lightweight canvas path keeps the playable rover consistently clear.
 
-    // Airborne motes / spores drift above the scene.
-    this.drawParticles();
-
-    // Weather effects over the scene.
-    this.drawWeather(daylight);
+    // Airborne motes, weather and flyers belong to the surface band.
+    if (discA < 0.5) {
+      this.drawParticles();
+      this.drawWeather(daylight);
+    }
 
     // Flyers wheel overhead, above the scene (dimmed by night with the rest).
-    for (const fl of this.flyers) {
+    for (const fl of showEntities ? this.flyers : []) {
       const fx = fl.cx + Math.cos(fl.a) * fl.r;
       const fy = fl.cy + Math.sin(fl.a) * fl.r;
       const fvw = this.toView(fx, fy);
@@ -818,14 +1026,14 @@ export class IsoRenderer implements SceneView {
       this.drawFlyer(ctx, p.x, p.y, camera.zoom, fl, this.renderTime);
     }
 
-    // Night tint.
-    if (daylight < 1) {
+    // Night tint. The orbit disc brings its own terminator.
+    if (daylight < 1 && discA < 0.5) {
       ctx.fillStyle = `rgba(10,8,30,${(1 - daylight) * 0.45})`;
       ctx.fillRect(0, 0, camera.viewW, camera.viewH);
     }
 
     // Cargo rockets climb over everything — their flame lights the night.
-    for (const l of this.sim.launches) {
+    for (const l of showEntities ? this.sim.launches : []) {
       const lv = this.toView(l.pos.x, l.pos.y);
       const lz = this.surfaceZ(l.pos.x, l.pos.y);
       const p = camera.toScreen(...projXY(lv.x, lv.y, lz + 0.55));
@@ -1503,9 +1711,11 @@ export class IsoRenderer implements SceneView {
       this.terrainLayer.invalidateViewColumn(Math.round(v.x), Math.round(v.y));
     };
     this.terrainLayer.invalidateAll();
-    this.camera.minZoom = 1.6;
-    this.camera.maxZoom = 6.4;
-    this.camera.zoom = Math.max(this.camera.minZoom, Math.min(this.camera.maxZoom, this.camera.zoom));
+    // One continuous range: the whole body in orbit up to a single tile.
+    this.camera.minZoom = ORBIT_ZOOM;
+    this.camera.maxZoom = SURFACE_MAX_ZOOM;
+    this.camera.zoom = this.camera.clampZoomValue(this.camera.zoom);
+    this.camera.zoomTarget = this.camera.zoom;
   }
 
   deactivate(): void {
