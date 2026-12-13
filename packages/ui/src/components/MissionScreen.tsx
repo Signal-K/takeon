@@ -38,12 +38,18 @@ export interface MissionScreenProps {
  * The stock mission layout: render surface plus the standard HUD. Every child
  * is registry-resolved, so a host can swap any one of them (or hide it and
  * render its own) without reimplementing the rest.
+ *
+ * Drive and actions share one `tk-console` surface: they are two halves of a
+ * single control layer, so they always sit on the same line with the same
+ * inset, and the vehicle's HUD profile sets the console shape through
+ * `data-vehicle` / `data-layout`.
  */
 function DefaultMissionScreen({ hide, onEnded, children, className, style }: MissionScreenProps) {
   const { panel, hud, status, error } = useMission();
   const rootClass = cx('tk-mission', useSlotClass('MissionScreen'), className);
   const on = (part: MissionScreenPart) => !hide?.includes(part);
   const showEnd = panel === 'end' || hud?.status === 'lost';
+  const vehicle = hud?.vehicle;
 
   return (
     <div className={rootClass} style={style}>
@@ -51,8 +57,17 @@ function DefaultMissionScreen({ hide, onEnded, children, className, style }: Mis
       {status === 'error' && <div className="tk-error">{error}</div>}
       {on('hudBar') && <HudBar />}
       {on('minimap') && <Minimap />}
-      {on('dpad') && <DPad />}
-      {on('actions') && <ActionBar />}
+      {(on('dpad') || on('actions')) && (
+        <div
+          className="tk-console"
+          data-vehicle={vehicle?.key}
+          data-layout={vehicle?.layout}
+          style={vehicle ? ({ '--tk-vehicle-accent': vehicle.accent } as CSSProperties) : undefined}
+        >
+          {on('dpad') && <DPad />}
+          {on('actions') && <ActionBar />}
+        </div>
+      )}
       {on('tileMenu') && <TileMenu />}
       {on('toasts') && <ToastStack />}
       {on('panels') && (

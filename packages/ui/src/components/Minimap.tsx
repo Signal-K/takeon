@@ -10,7 +10,7 @@ export interface MinimapProps {
   style?: CSSProperties;
 }
 
-function DefaultMinimap({ size = 132, intervalMs = 1200, className, style }: MinimapProps) {
+function DefaultMinimap({ size = 128, intervalMs = 1200, className, style }: MinimapProps) {
   const { game, minimapVisible } = useMission();
   const ref = useRef<HTMLCanvasElement>(null);
 

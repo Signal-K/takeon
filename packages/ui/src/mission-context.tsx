@@ -37,6 +37,7 @@ import {
   type Vec2,
   type ViewKind,
 } from '@takeon/engine';
+import { vehicleHud, type VehicleHudProfile } from './vehicle-hud.js';
 
 /**
  * Owns one running mission: it boots the engine against a canvas, keeps a
@@ -83,6 +84,8 @@ export interface MissionHud {
   arm: number;
   /** Tool head the manipulator carries, e.g. "Scoop". */
   armTool: string;
+  /** HUD profile for this vehicle's chassis class. */
+  vehicle: VehicleHudProfile;
   /** Which renderer is live: the iso diorama or the flat 2D map. */
   view: ViewKind;
   structures: number;
@@ -522,6 +525,7 @@ function sampleHud(game: RoverGame): MissionHud {
     mobility: r.upgrades?.mobility ?? 0,
     arm: (r.upgrades as { arm?: number } | undefined)?.arm ?? 0,
     armTool: TOOL_NAMES[getArmTool()] ?? getArmTool(),
+    vehicle: vehicleHud(r.spec),
     view: game.view,
     structures: game.sim.structures.length,
     anomalies: {

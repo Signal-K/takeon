@@ -138,6 +138,16 @@ every HUD component is resolved through a registry, so a host game can replace,
 wrap, restyle or extend any of them — or drop the stock HUD entirely and build
 its own from `useMission()`. Full guide: [UI.md](UI.md).
 
+### One HUD per vehicle
+
+Every chassis class has its own HUD profile: a Scout, a Field Lab and a Hauler
+show different console keys, different gauges and their own accent colour, on
+one shared layout. The profile is `hud.vehicle` in `useMission()`, and
+`vehicleHud(spec)` / `listVehicleHudProfiles()` return the same data outside
+React. `ActionBar` reads `console` and `tray`; `HudBar` reads `name`, `tag`,
+`accent` and `meters`. A custom chassis falls back to the Scout profile until
+the host registers its own.
+
 Custom destinations authored in the editor (or fetched from your backend) are
 published with `registerBody(def)`; `getBody`/`listBodies` then resolve them
 everywhere, including in the launch screen and in saved missions.

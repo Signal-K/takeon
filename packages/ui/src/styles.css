@@ -149,11 +149,14 @@
   left: 0;
   right: 0;
   display: flex;
+  flex-wrap: nowrap;
   gap: 8px;
   padding: calc(7px + env(safe-area-inset-top)) 10px 7px;
   align-items: center;
   pointer-events: none;
   z-index: 5;
+  min-height: 52px;
+  box-sizing: border-box;
   background: var(--tk-panel);
   border-bottom: 1px solid var(--tk-border);
   box-shadow: 0 2px 10px rgba(42, 38, 34, 0.1);
@@ -163,16 +166,51 @@
   pointer-events: auto;
 }
 
+/* Vehicle identity: every chassis has a name and a role tag, so the HUD
+   says which vehicle you are driving before it says anything else. */
+.tk-vehicle {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.tk-vehicle-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--tk-text);
+  white-space: nowrap;
+}
+
+.tk-vehicle-tag {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tk-vehicle-accent, var(--tk-accent));
+  white-space: nowrap;
+}
+
 /* The gauges keep their internal layout but drop their own panel chrome:
    the band is the panel now. */
 .tk-rack {
   display: flex;
+  flex: 0 1 auto;
   gap: 12px;
+  min-width: 0;
   padding: 0;
   background: none;
   border: none;
   box-shadow: none;
   clip-path: none;
+}
+
+.tk-rack .tk-meter {
+  flex: 1 1 0;
+  min-width: 72px;
+  max-width: 140px;
 }
 
 /* View / map / end controls, gathered into one compact group at the end of
@@ -277,9 +315,24 @@
 
 .tk-readout {
   display: flex;
-  gap: 8px;
+  flex: 0 1 auto;
+  gap: 6px;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tk-readout .tk-chip {
+  min-width: 0;
+  max-width: 168px;
+  overflow: hidden;
+}
+
+.tk-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tk-chip {
@@ -465,6 +518,124 @@ button.tk-chip:hover {
   background: #ffffff;
 }
 
+/* ── One console: drive and actions on one surface ───────────────────── */
+
+/* The bottom of the screen is a single row of two halves. Both sit on the
+   same baseline, at the same inset, on the same surface, so they can never
+   drift into different corners. The vehicle's HUD profile sets the shape. */
+.tk-console {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  z-index: 5;
+  --tk-vehicle-accent: var(--tk-accent);
+  /* The row is a layout wrapper only: taps pass through the gap between
+     the two halves to the scene. */
+  pointer-events: none;
+}
+
+.tk-console > * {
+  pointer-events: auto;
+}
+
+.tk-console .tk-dpad,
+.tk-console .tk-actions {
+  position: static;
+  box-sizing: border-box;
+  padding: 8px;
+  background: var(--tk-panel);
+  border: 1px solid var(--tk-border);
+  border-radius: 16px;
+  box-shadow: 0 3px 14px rgba(42, 38, 34, 0.14);
+}
+
+/* Drive half: fixed size, so the action half can never push it around. */
+.tk-console .tk-dpad {
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, 42px);
+  grid-template-rows: repeat(3, 40px);
+  gap: 3px;
+}
+
+/* No caption on either half: the pad is the pad, the keys have labels. */
+.tk-console .tk-dpad::before,
+.tk-console .tk-actions-head {
+  display: none;
+}
+
+/* Action half: fills the rest of the row and the pad's full height. */
+.tk-console .tk-actions {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 3px solid var(--tk-vehicle-accent);
+  padding-top: 6px;
+}
+
+.tk-console .tk-action-grid {
+  display: grid;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.tk-console .tk-action {
+  height: auto;
+  min-height: 0;
+}
+
+.tk-console .tk-action-more {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 7px;
+  min-height: 32px;
+}
+
+/* Three console shapes, one structure. Only the key ratio differs, so a
+   Scout, a Field Lab and a Hauler read as the same family. */
+.tk-console[data-layout='compact'] .tk-action-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tk-console[data-layout='split'] .tk-action-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tk-console[data-layout='wide'] .tk-action-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tk-console[data-layout='wide'] .tk-action-icon {
+  font-size: 22px;
+}
+
+/* A console never leaves a dead cell: one key fills the row, and an odd
+   third key runs under the pair. */
+.tk-console .tk-action-grid[data-count='1'] > .tk-action:not(.tk-action-more) {
+  grid-column: 1 / -1;
+}
+
+.tk-console[data-layout='split'] .tk-action-grid[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tk-console .tk-action-grid[data-count='3'] > .tk-action:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
 /* Invisible click-catcher so an outside tap closes the tray; sits under it
    but above everything else, and never dims the scene the way a modal does. */
 .tk-tray-backdrop {
@@ -583,26 +754,27 @@ button.tk-chip:hover {
 
 /* ── Survey map ─────────────────────────────────────────────────────── */
 
+/* Docked just under the status strip, capped in width, same card language
+   as the console. It never overlaps the strip or the controls. */
 .tk-minimap {
   position: absolute;
-  top: calc(76px + env(safe-area-inset-top));
-  right: 12px;
+  top: calc(58px + env(safe-area-inset-top));
+  right: 10px;
+  width: 148px;
+  max-width: 148px;
+  box-sizing: border-box;
   padding: 6px;
   background: var(--tk-panel);
   border: 1px solid var(--tk-border);
+  border-radius: 14px;
+  box-shadow: 0 3px 14px rgba(42, 38, 34, 0.12);
   z-index: 5;
-  clip-path: polygon(
-    var(--tk-notch) 0,
-    100% 0,
-    100% calc(100% - var(--tk-notch)),
-    calc(100% - var(--tk-notch)) 100%,
-    0 100%,
-    0 var(--tk-notch)
-  );
 }
 
 .tk-minimap-canvas {
   display: block;
+  width: 100%;
+  height: auto;
 }
 
 .tk-minimap-label {
@@ -704,7 +876,7 @@ button.tk-chip:hover {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(182px + env(safe-area-inset-bottom));
+  bottom: calc(184px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column-reverse;
   gap: 6px;
@@ -916,43 +1088,70 @@ button.tk-chip:hover {
 
 /* ── Small screens ──────────────────────────────────────────────────── */
 
-/* Narrow screens (the 432px mission viewport): the band wraps into two
-   tidy lines — gauges and view controls on top, environment chips below. */
+/* Narrow screens (the 432px mission viewport). The band stays ONE row: the
+   vehicle name, icon+value gauges, the day icon and the view controls. No
+   wrapping, no second row of chips floating under the strip. */
 @media (max-width: 640px) {
   .tk-hudbar {
-    flex-wrap: wrap;
-    row-gap: 6px;
-    gap: 8px;
-    padding-left: 8px;
-    padding-right: 8px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+    min-height: 48px;
+  }
+
+  .tk-vehicle-name {
+    font-size: 10px;
+  }
+
+  .tk-vehicle-tag {
+    font-size: 7.5px;
+    letter-spacing: 0.1em;
   }
 
   .tk-rack {
-    gap: 6px;
+    gap: 7px;
+  }
+
+  .tk-rack .tk-meter {
+    min-width: 0;
+    max-width: none;
   }
 
   .tk-meter {
-    min-width: 78px;
+    gap: 5px;
+  }
+
+  /* At this width a gauge is an icon, a number and a thin bar. */
+  .tk-meter-label,
+  .tk-meter-value em {
+    display: none;
   }
 
   .tk-meter-head {
-    gap: 6px;
+    justify-content: flex-end;
     font-size: 9px;
+    gap: 0;
   }
 
   .tk-meter-icon {
-    font-size: 13px;
+    font-size: 12px;
   }
 
-  .tk-readout {
-    flex: 1 0 100%;
-    order: 3;
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
+  .tk-bar {
+    height: 5px;
+    margin-top: 3px;
   }
 
-  .tk-spacer {
+  /* Chips collapse to their icon; the weather chip yields to the day chip. */
+  .tk-chip {
+    padding: 5px 8px;
+  }
+
+  .tk-chip-text {
+    display: none;
+  }
+
+  .tk-readout .tk-chip + .tk-chip {
     display: none;
   }
 
@@ -962,34 +1161,55 @@ button.tk-chip:hover {
   }
 
   .tk-hudbar-controls .tk-btn {
-    padding: 5px 7px;
+    padding: 5px 6px;
+    font-size: 13px;
   }
 
   .tk-hudbar-controls .tk-btn-end {
-    padding: 6px 9px;
+    padding: 6px 8px;
+    font-size: 10px;
   }
 
-  .tk-actions {
-    right: 10px;
-    width: 150px;
+  /* Console: tighter, but the same two halves and the same bottom line. */
+  .tk-console {
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    gap: 6px;
   }
 
-  .tk-action {
-    height: 56px;
+  .tk-console .tk-dpad {
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 36px);
+    padding: 6px;
   }
 
-  .tk-dpad {
-    left: 10px;
-    grid-template-columns: repeat(3, 42px);
-    grid-template-rows: repeat(3, 40px);
+  .tk-console .tk-actions {
+    padding: 6px;
+    padding-top: 4px;
+  }
+
+  .tk-console .tk-action-grid {
+    gap: 5px;
+  }
+
+  .tk-console .tk-action-icon {
+    font-size: 16px;
+  }
+
+  .tk-console .tk-action-label {
+    font-size: 8.5px;
   }
 
   .tk-toasts {
-    bottom: calc(170px + env(safe-area-inset-bottom));
+    bottom: calc(168px + env(safe-area-inset-bottom));
   }
 
   .tk-minimap {
-    top: calc(88px + env(safe-area-inset-top));
+    top: calc(56px + env(safe-area-inset-top));
+    right: 8px;
+    width: 132px;
+    max-width: 132px;
   }
 }
 

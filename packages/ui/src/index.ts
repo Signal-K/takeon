@@ -44,6 +44,16 @@ export {
   type ToastKind,
 } from './mission-context.js';
 
+export {
+  vehicleHud,
+  vehicleKeyOf,
+  listVehicleHudProfiles,
+  type VehicleHudProfile,
+  type VehicleKey,
+  type HudActionId,
+  type HudMeterId,
+} from './vehicle-hud.js';
+
 export { TakeOnMission, type TakeOnMissionProps } from './TakeOnMission.js';
 export { TakeOnSurvey, type TakeOnSurveyProps } from './TakeOnSurvey.js';
 
