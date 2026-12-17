@@ -46,6 +46,7 @@ export {
 
 export { TakeOnMission, type TakeOnMissionProps } from './TakeOnMission.js';
 export { TakeOnSurvey, type TakeOnSurveyProps } from './TakeOnSurvey.js';
+export { TakeOnFlight, FlightScreen, type TakeOnFlightProps, type FlightScreenProps } from './TakeOnFlight.js';
 
 export { MissionScreen, type MissionScreenProps, type MissionScreenPart } from './components/MissionScreen.js';
 export { SurveyScreen, type SurveyScreenProps } from './components/SurveyScreen.js';
@@ -61,6 +62,7 @@ export { CraftPanel, type CraftPanelProps } from './components/CraftPanel.js';
 export { CargoPanel } from './components/CargoPanel.js';
 export { ToastStack, type ToastStackProps } from './components/ToastStack.js';
 export { EndMissionDialog, type EndMissionDialogProps } from './components/EndMissionDialog.js';
+export { FieldHud, FieldButton, FieldGauge, FIELD_ICONS, type FieldHudProps, type FieldButtonProps, type FieldGaugeProps } from './components/FieldHud.js';
 export { Meter, Modal, Chip, type MeterProps, type ModalProps, type ChipProps } from './components/primitives.js';
 
 /**
@@ -70,6 +72,7 @@ export { Meter, Modal, Chip, type MeterProps, type ModalProps, type ChipProps } 
 export const SLOT_KEYS = [
   'MissionScreen',
   'SurveyScreen',
+  'FlightScreen',
   'MissionCanvas',
   'HudBar',
   'DPad',
@@ -82,6 +85,9 @@ export const SLOT_KEYS = [
   'CargoPanel',
   'ToastStack',
   'EndMissionDialog',
+  'FieldHud',
+  'FieldButton',
+  'FieldGauge',
   'Meter',
   'Modal',
   'Chip',

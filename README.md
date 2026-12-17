@@ -18,9 +18,10 @@ like [Landnam](https://github.com/Signal-K/planet-hunters-experiment-1) — via
 
 | Path | What it is |
 |---|---|
-| `packages/engine` | `@takeon/engine` — the whole game as a zero-dependency TypeScript library: voxel worlds, terrain gen, isometric renderer (Canvas 2D, chunk-cached), rover simulation, parts/customiser maths, actions, persistence adapters |
+| `packages/engine` | `@takeon/engine` — the whole game as a zero-dependency TypeScript library: voxel worlds, terrain gen, isometric renderer (Canvas 2D, chunk-cached), rover simulation, parts/customiser maths, actions, persistence adapters, field mining/rover scenes, Go-backed space flight, and the scene kit of reusable scene/mission/mechanic components |
+| `packages/base-scene` | `@takeon/base-scene` — procedural Earth base canvas, shared world anchors and facility layout |
 | `packages/pixi-adapter` | `@takeon/pixi` — mounts a mission inside an existing PixiJS stage (v7/v8) |
-| `packages/ui` | `@takeon/ui` — React mission shell and HUD. Every component is replaceable by the parent app ([docs/UI.md](docs/UI.md)) |
+| `packages/ui` | `@takeon/ui` — React mission, survey, flight and field HUD shells. Every component is replaceable by the parent app ([docs/UI.md](docs/UI.md)) |
 | `packages/editor` | `@takeon/editor` — mountable world editor: inspector, scene view, terrain/noise maps, analysis, play mode ([docs/EDITOR.md](docs/EDITOR.md)) |
 | `web` | Standalone Next.js app: garage, customiser, destination picker, mission HUD, `/editor`. Mobile-friendly (touch d-pad, pinch zoom, tap-to-drive) |
 | `desktop` | Optional Electron shell to run the editor as a Mac/Windows/Linux app (not an npm workspace) |
@@ -31,6 +32,8 @@ like [Landnam](https://github.com/Signal-K/planet-hunters-experiment-1) — via
 | `docs/CROSS_PLATFORM.md` | Canonical runtime, shared terrain presentation, host boundary, and web/native parity plan |
 | `docs/UI.md` | Adapting/replacing the UI from a game built on TakeOn |
 | `docs/EDITOR.md` | The world editor: terrain, noise, maps, analysis, play mode |
+| `docs/SCENE_KIT.md` | Scene kit: TakeOn components for authored scenes, missions and mechanics |
+| `docs/LANDNAM_COMPONENTS.md` | Coverage matrix and wiring limits for Landnám scenes, mechanics and missions |
 
 ## Quick start (no backend needed)
 

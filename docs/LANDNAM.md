@@ -95,3 +95,7 @@ work above already anticipates (open catalogs, no engine fork needed).
 
 All of the above ships in `@takeon/engine` v0.2.0+ and `@takeon/ui` v0.2.0+;
 Landnam picks it up by bumping its vendored tarballs.
+
+## Component coverage
+
+For the current component-first coverage matrix (all Landnám scenes, mechanics and missions, and the TakeOn components added for them), see [LANDNAM_COMPONENTS.md](LANDNAM_COMPONENTS.md).

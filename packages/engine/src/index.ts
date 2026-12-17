@@ -383,3 +383,50 @@ export {
   type SurveySceneOptions,
   type SurveySceneHandle,
 } from './survey/scene.js';
+
+// Field: continuous top-down terrain, rover and laser mining (KES-541).
+export * from './field/index.js';
+
+// Space flight: Go-backed corridor flight, orbit, body looks and scene.
+export {
+  FlightSim,
+  type FlightPhase,
+  type FlightSite,
+  type FlightConfig,
+  type FlightObject,
+  type FlightEvent,
+  type FlightState,
+  type FlightDraw,
+  type FlightShape,
+  type FlightStop,
+  type FlightHUD,
+  flightHud,
+  flightTouchSteer,
+} from './flight/sim.js';
+export {
+  FLIGHT_LOOKS,
+  flightLookForBody,
+  bodyTexture,
+  BodyRaster,
+  type FlightBodyKind,
+  type FlightBodyLook,
+  type BodyTexture,
+  type BodyRasterOptions,
+} from './flight/look.js';
+export {
+  defaultCraftLook,
+  type CraftSection,
+  type FlightCraftLook,
+  type FlightCamera,
+} from './flight/craft.js';
+export { FlightView, CORRIDOR, CRAFT_DEPTH, type FlightViewOptions } from './flight/view.js';
+export {
+  flightSnapshot,
+  createFlightScene,
+  type FlightSnapshot,
+  type FlightSceneOptions,
+  type FlightSceneHandle,
+} from './flight/scene.js';
+
+// Scene kit: TakeOn components for authored scenes, missions and mechanics.
+export * from './scene-kit/index.js';

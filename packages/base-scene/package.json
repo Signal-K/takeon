@@ -1,0 +1,15 @@
+{
+  "name": "@takeon/base-scene",
+  "version": "0.1.19",
+  "description": "Modular, responsive 2.5D Earth base scene for TakeOn integrations",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ]
+}
