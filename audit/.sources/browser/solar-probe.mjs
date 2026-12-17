@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox','--disable-dev-shm-usage'] });
+const page = await browser.newPage({ viewport: { width: 1320, height: 860 }, deviceScaleFactor: 1 });
+page.on('console', m => console.log('CONSOLE', m.type(), m.text().slice(0,300)));
+page.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0,500)));
+await page.goto('http://127.0.0.1:4343/', { waitUntil: 'load', timeout: 60000 });
+await page.waitForFunction(() => document.querySelectorAll('#body option').length > 0, null, { timeout: 30000 });
+console.log('BODY OPTS', await page.locator('#body option').allTextContents());
+console.log('SELECTED', await page.locator('#body').inputValue(), 'SEED', await page.locator('#seed').inputValue());
+console.log('LABEL', await page.locator('.stage-label').innerText());
+console.log('STATUS', await page.locator('#status').innerText());
+console.log('CANVAS', await page.locator('canvas').evaluate(e => [e.width, e.height, e.clientWidth, e.clientHeight]));
+console.log('BUTTONS', await page.locator('button').allTextContents());
+await page.screenshot({ path: 'audit/.sources/solar-probe.png' });
+await browser.close();

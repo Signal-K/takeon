@@ -1,0 +1,123 @@
+{
+  "source": "TakeOn main 5feacbc built packages/engine/dist (FlightSim + FlightView, core WASM preloaded)",
+  "items": [
+    {
+      "id": "terra",
+      "label": "Terra (terra) · flight view (orbit phase) · look kind ocean",
+      "hud": {
+        "phase": "orbit",
+        "percent": 100,
+        "boosts": 0,
+        "boostCharge": 0,
+        "boosting": false,
+        "hull": 1,
+        "hits": 0,
+        "pickups": 0,
+        "samples": 0,
+        "laps": 0,
+        "canMark": false,
+        "overhead": null,
+        "marked": 0,
+        "sites": 1,
+        "prompt": "In orbit. Wait for the next site."
+      },
+      "state": {
+        "phase": "orbit",
+        "angle": 0.23561944901923468,
+        "altitude": 1
+      },
+      "look": {
+        "kind": "ocean",
+        "colors": [
+          "#0b2a59",
+          "#1c609e",
+          "#3f9159",
+          "#8a9c5b",
+          "#d9d4b6"
+        ],
+        "atmosphere": "#7cc4ff",
+        "clouds": 0.5,
+        "caps": 0.2,
+        "seed": 2024
+      }
+    },
+    {
+      "id": "moon",
+      "label": "The Moon (moon) · flight view (orbit phase) · look kind rocky",
+      "hud": {
+        "phase": "orbit",
+        "percent": 100,
+        "boosts": 0,
+        "boostCharge": 0,
+        "boosting": false,
+        "hull": 1,
+        "hits": 0,
+        "pickups": 0,
+        "samples": 0,
+        "laps": 0,
+        "canMark": false,
+        "overhead": null,
+        "marked": 0,
+        "sites": 1,
+        "prompt": "In orbit. Wait for the next site."
+      },
+      "state": {
+        "phase": "orbit",
+        "angle": 0.23561944901923468,
+        "altitude": 1
+      },
+      "look": {
+        "kind": "rocky",
+        "colors": [
+          "#543528",
+          "#8b5239",
+          "#b57e59",
+          "#cca987"
+        ],
+        "craters": 0.45,
+        "atmosphere": "#e8a070",
+        "caps": 0.12,
+        "seed": 1969
+      }
+    },
+    {
+      "id": "mars",
+      "label": "Mars (mars) · flight view (orbit phase) · look kind rocky",
+      "hud": {
+        "phase": "orbit",
+        "percent": 100,
+        "boosts": 0,
+        "boostCharge": 0,
+        "boosting": false,
+        "hull": 1,
+        "hits": 0,
+        "pickups": 0,
+        "samples": 0,
+        "laps": 0,
+        "canMark": false,
+        "overhead": null,
+        "marked": 0,
+        "sites": 1,
+        "prompt": "In orbit. Wait for the next site."
+      },
+      "state": {
+        "phase": "orbit",
+        "angle": 0.23561944901923468,
+        "altitude": 1
+      },
+      "look": {
+        "kind": "rocky",
+        "colors": [
+          "#603725",
+          "#9f5535",
+          "#d08254",
+          "#e9af7f"
+        ],
+        "craters": 0.45,
+        "atmosphere": "#e8a070",
+        "caps": 0.12,
+        "seed": 4212
+      }
+    }
+  ]
+}

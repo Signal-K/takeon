@@ -1,0 +1,174 @@
+[
+  {
+    "group": "stock-rover",
+    "id": "Scout",
+    "label": "Stock rig · Scout (solar, rigid wheels)",
+    "facing": 0,
+    "arm": 0,
+    "tool": "tool-scoop",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": true,
+      "problems": []
+    }
+  },
+  {
+    "group": "stock-rover",
+    "id": "Field Lab",
+    "label": "Stock rig · Field Lab, RTG, arm tier 3, gripper",
+    "facing": 0,
+    "arm": 3,
+    "tool": "tool-gripper",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": false,
+      "problems": [
+        "Chassis has 3 slots but 4 modules fitted"
+      ]
+    }
+  },
+  {
+    "group": "stock-rover",
+    "id": "Hauler",
+    "label": "Stock rig · Hauler, tracks, arm tier 2, drill",
+    "facing": 0,
+    "arm": 2,
+    "tool": "tool-drill",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": true,
+      "problems": []
+    }
+  },
+  {
+    "group": "stock-rover",
+    "id": "Field Lab mining",
+    "label": "Stock rig · Field Lab, arm tier 3, mining",
+    "facing": 0,
+    "arm": 3,
+    "tool": "tool-scoop",
+    "mining": true,
+    "moving": false,
+    "stats": {
+      "valid": false,
+      "problems": [
+        "Chassis has 3 slots but 4 modules fitted"
+      ]
+    }
+  },
+  {
+    "group": "stock-heading",
+    "id": "heading-0",
+    "label": "Stock rig · heading 0 (same rig mirrored/rotated)",
+    "facing": 0,
+    "arm": 0,
+    "tool": "tool-scoop",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": true,
+      "problems": []
+    }
+  },
+  {
+    "group": "stock-heading",
+    "id": "heading-1",
+    "label": "Stock rig · heading 1 (same rig mirrored/rotated)",
+    "facing": 1,
+    "arm": 0,
+    "tool": "tool-scoop",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": true,
+      "problems": []
+    }
+  },
+  {
+    "group": "stock-heading",
+    "id": "heading-2",
+    "label": "Stock rig · heading 2 (same rig mirrored/rotated)",
+    "facing": 2,
+    "arm": 0,
+    "tool": "tool-scoop",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": true,
+      "problems": []
+    }
+  },
+  {
+    "group": "stock-heading",
+    "id": "heading-3",
+    "label": "Stock rig · heading 3 (same rig mirrored/rotated)",
+    "facing": 3,
+    "arm": 0,
+    "tool": "tool-scoop",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": true,
+      "problems": []
+    }
+  },
+  {
+    "group": "stock-arm",
+    "id": "arm-tier-0",
+    "label": "Stock rig · arm tier 0",
+    "facing": 0,
+    "arm": 0,
+    "tool": "tool-gripper",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": true,
+      "problems": []
+    }
+  },
+  {
+    "group": "stock-arm",
+    "id": "arm-tier-1",
+    "label": "Stock rig · arm tier 1",
+    "facing": 0,
+    "arm": 1,
+    "tool": "tool-gripper",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": true,
+      "problems": []
+    }
+  },
+  {
+    "group": "stock-arm",
+    "id": "arm-tier-2",
+    "label": "Stock rig · arm tier 2",
+    "facing": 0,
+    "arm": 2,
+    "tool": "tool-gripper",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": true,
+      "problems": []
+    }
+  },
+  {
+    "group": "stock-arm",
+    "id": "arm-tier-3",
+    "label": "Stock rig · arm tier 3",
+    "facing": 0,
+    "arm": 3,
+    "tool": "tool-gripper",
+    "mining": false,
+    "moving": false,
+    "stats": {
+      "valid": true,
+      "problems": []
+    }
+  }
+]

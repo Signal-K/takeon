@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox','--disable-dev-shm-usage'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+page.on('console', m => console.log('CONSOLE', m.type(), m.text().slice(0,300)));
+page.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0,500)));
+await page.goto('http://127.0.0.1:3400/editor', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await page.waitForTimeout(8000);
+console.log('TITLE', await page.title());
+console.log('TEXT', (await page.locator('body').innerText()).slice(0,1200).replace(/\n+/g,' | '));
+console.log('CANVASES', await page.locator('canvas').count(), await page.locator('canvas').evaluateAll(els => els.map(e => [e.width,e.height,e.clientWidth,e.clientHeight])));
+await page.screenshot({ path: 'audit/.sources/editor-test.png' });
+await browser.close();

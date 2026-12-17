@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const OUT = '/workspace/chats/bac32c02aa735ab50828c314/audit/evidence/raw';
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox','--disable-dev-shm-usage'] });
+const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 1 });
+page.on('console', m => console.log('CONSOLE', m.type(), m.text().slice(0,400)));
+page.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0,600)));
+await page.goto('http://127.0.0.1:4173/audit/evidence/harness/engine.html', { waitUntil: 'load', timeout: 60000 });
+await page.waitForFunction(() => window.H && document.getElementById('status').textContent === 'ready', null, { timeout: 30000 });
+console.log('loaded');
+const cat = await page.evaluate(() => window.H.catalog());
+fs.writeFileSync(OUT + '/catalog.json', JSON.stringify(cat, null, 2));
+console.log('catalog', cat.bodies.length, cat.parts.length, cat.structures.length, cat.landerKits.length, cat.roverParts.length, cat.armTools);
+const pair = await page.evaluate(() => window.H.fieldPair());
+fs.writeFileSync(OUT + '/fieldPair.json', JSON.stringify({ ...pair, isoPng: undefined, flatPng: undefined, flatWholePng: undefined }, null, 2));
+for (const k of ['isoPng','flatPng','flatWholePng']) fs.writeFileSync(`${OUT}/field-${k.replace('Png','')}.png`, Buffer.from(pair[k].split(',')[1], 'base64'));
+console.log('pair', JSON.stringify({ built: pair.built, failed: pair.failed, survives: pair.survives, isoCam: pair.isoCam, flatCamAfterFit: pair.flatCamAfterFit, kinds: pair.snapshotEntityKindsBefore }));
+await browser.close();

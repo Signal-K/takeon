@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Earth",
+    "type": "PLANET · SURFACE WORLD",
+    "climate": "temperate · 15°C baseline",
+    "status": "NASA image map plus generated relief; elevation not measured.",
+    "canvas": [
+      1000,
+      860
+    ],
+    "id": "earth",
+    "view": "orbit",
+    "seed": 42,
+    "errors": []
+  },
+  {
+    "name": "Moon",
+    "type": "MOON · SURFACE WORLD",
+    "climate": "barren · -20°C baseline",
+    "status": "NASA LRO elevation (7×) plus seeded artistic relief.",
+    "canvas": [
+      1000,
+      860
+    ],
+    "id": "moon",
+    "view": "orbit",
+    "seed": 42,
+    "errors": []
+  },
+  {
+    "name": "Mars",
+    "type": "PLANET · SURFACE WORLD",
+    "climate": "desert · -60°C baseline",
+    "status": "NASA MOLA elevation (7×) plus seeded artistic relief.",
+    "canvas": [
+      1000,
+      860
+    ],
+    "id": "mars",
+    "view": "orbit",
+    "seed": 42,
+    "errors": []
+  },
+  {
+    "name": "Moon",
+    "type": "MOON · SURFACE WORLD",
+    "climate": "barren · -20°C baseline",
+    "status": "Surface patch at 0° latitude, 0° longitude · vertical relief exaggerated · same seed and terrain field as orbit.",
+    "canvas": [
+      1000,
+      860
+    ],
+    "id": "moon",
+    "view": "surface",
+    "seed": 42,
+    "errors": []
+  },
+  {
+    "name": "Mars",
+    "type": "PLANET · SURFACE WORLD",
+    "climate": "desert · -60°C baseline",
+    "status": "Surface patch at 0° latitude, 0° longitude · vertical relief exaggerated · same seed and terrain field as orbit.",
+    "canvas": [
+      1000,
+      860
+    ],
+    "id": "mars",
+    "view": "surface",
+    "seed": 42,
+    "errors": []
+  },
+  {
+    "name": "Earth",
+    "type": "PLANET · SURFACE WORLD",
+    "climate": "temperate · 15°C baseline",
+    "status": "Surface patch at 0° latitude, 0° longitude · vertical relief exaggerated · same seed and terrain field as orbit.",
+    "canvas": [
+      1000,
+      860
+    ],
+    "id": "earth",
+    "view": "surface",
+    "seed": 42,
+    "errors": []
+  }
+]

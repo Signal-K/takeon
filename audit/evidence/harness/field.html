@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TakeOn main field harness</title>
+<style>body{margin:0;background:#0b0d14;color:#e6eef6;font:14px monospace} .row{display:flex;flex-wrap:wrap;gap:12px;padding:12px} figure{margin:0} figcaption{padding:6px 2px} canvas{display:block;border:1px solid #334}</style></head>
+<body><div id="status">loading…</div>
+<div class="row">
+  <figure><canvas id="field-surface" style="width:820px;height:520px"></canvas><figcaption>Surface mode · mountFieldScene · style rust · seed 4212 · WebGL2</figcaption></figure>
+  <figure><canvas id="field-orbit" style="width:820px;height:520px"></canvas><figcaption>Orbit mode · mountFieldScene · style regolith · seed 1969 · WebGL2</figcaption></figure>
+</div>
+<script type="module">
+const M = await import('/audit/.sources/wt-main/packages/engine/dist/index.js');
+const status = document.getElementById('status');
+try {
+  console.log('ship kinds', M.FIELD_SHIP_KINDS);
+  window.handles = {};
+  window.handles.surface = M.mountFieldScene(document.getElementById('field-surface'), { mode: 'surface', style: 'rust', seed: 4212, rover: true });
+  window.handles.orbit = M.mountFieldScene(document.getElementById('field-orbit'), { mode: 'orbit', style: 'regolith', seed: 1969, ship: M.FIELD_SHIP_KINDS[0] });
+  window.fieldReady = true;
+  status.textContent = 'ready';
+} catch (e) { window.fieldError = String(e && e.stack || e); status.textContent = 'ERROR ' + e.message; console.error(e); }
+</script></body></html>

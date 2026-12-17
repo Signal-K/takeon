@@ -1,0 +1,60 @@
+[
+  {
+    "route": "/editor",
+    "status": "ok",
+    "title": "TakeOn — Rover Missions",
+    "text": "TAKEON rover missions Survey 🛠 Editor + New rover ▶ Play ↶ ↷ 🎲 Seed ↻ Regenerate climb ≤ 2 96² · 73 ms ⧉ JSON ⧉ TS ⭳ ⭱ Import ☾ SCENE — THE MOON 3D diorama · drag pan · wheel zoom · R rotate · F frame ⬔ 3D ⟳ 0° ◎ Frame ☀ INSPECTOR valid ▾IDENTITY Id Name Type planet moon asteroid gaseous Kind (preset) — none — Generic body Planet Rocky planet Earth-like Gas giant Moon Rocky moon Ice moon Asteroid C-type asteroid M-",
+    "canvases": [
+      [
+        697,
+        638,
+        697,
+        638
+      ],
+      [
+        317,
+        317,
+        315,
+        315
+      ],
+      [
+        317,
+        86,
+        315,
+        84
+      ]
+    ],
+    "errors": []
+  },
+  {
+    "route": "/survey",
+    "status": "ok",
+    "title": "TakeOn — Rover Missions",
+    "text": "TAKEON rover missions Survey 🛠 Editor + New rover 00:07 F50 SCAN HUB ▲ ◀ ▶ ▼ SCAN LASER",
+    "canvases": [
+      [
+        1267,
+        880,
+        1440,
+        1000
+      ]
+    ],
+    "errors": []
+  },
+  {
+    "route": "/",
+    "status": "ok",
+    "title": "TakeOn — Rover Missions",
+    "text": "TAKEON rover missions Survey 🛠 Editor + New rover Mission Control Assemble a rover, launch it at a planet, moon or asteroid, then drive it: mine, photograph, scan for anomalies and build ground infrastructure. credits 1600 discoveries 0 storage: this device ROVER GARAGE No rovers yet. Build your first rover — the Scout Frame starter kit fits your budget.",
+    "canvases": [],
+    "errors": []
+  },
+  {
+    "route": "/customize",
+    "status": "ok",
+    "title": "TakeOn — Rover Missions",
+    "text": "TAKEON rover missions Survey 🛠 Editor + New rover Build a rover Every part changes the maths: mass slows you down and raises drive cost, solar dies at night, tracks climb where wheels stall. Build for the destination. IDENTITY CHASSIS — Frame strength, module slots, built-in cargo bin Scout Frame 200cr Light aluminium frame. Two module slots, modest armour, 10-unit sample bin. Field Lab 520cr Mid-size science platfo",
+    "canvases": [],
+    "errors": []
+  }
+]

@@ -1,0 +1,467 @@
+{
+  "generatedAt": "2026-12-17T02:39:51.946Z",
+  "app": "Landnám (Signal-K/planet-hunters-experiment-1)",
+  "landnam": {
+    "branch": "cycle/12",
+    "commit": "2e171a7f13b62ce97af157205e81ec34dfdbc011",
+    "pinnedTakeonRevision": "29e2eac3083773678af5239660914ce0aec41824",
+    "workingTreeDirty": false
+  },
+  "build": {
+    "command": "cd web && npm ci && npm run build",
+    "env": {
+      "NEXT_PUBLIC_TAKEON_SOLAR_PREVIEW": "1",
+      "NEXT_PUBLIC_LANDNAM_ENV": "staging",
+      "NEXT_PUBLIC_LANDNAM_STAGE_GUEST_ENABLED": "true"
+    },
+    "takeonGoWasm": {
+      "source": "audit/.sources/wt-solar @ 29e2eac3083773678af5239660914ce0aec41824",
+      "preparedBy": "web/scripts/ensure-takeon-go-wasm.sh (public/takeon-go, gitignored)",
+      "wasmSha256": {
+        "takeon": "04b58d7f5b0a1e062d066fe9d4ddaa8452480a904ca5dbb366ea5b8b5bca7bc1",
+        "solar": "c2115ab51faf21360de336a665a00c1c3ba1e33cb36f7ab3385530c6ebdfddde"
+      }
+    },
+    "node": "v24.22.1"
+  },
+  "server": {
+    "command": "NEXT_PUBLIC_TAKEON_SOLAR_PREVIEW=1 NEXT_PUBLIC_LANDNAM_ENV=staging NEXT_PUBLIC_LANDNAM_STAGE_GUEST_ENABLED=true npm run start",
+    "url": "http://127.0.0.1:3001 (Next.js start; bound 0.0.0.0)",
+    "browserUrlHost": "http://staging.playlandnam.space:3001"
+  },
+  "browser": {
+    "engine": "Playwright headless Chromium (local VM)",
+    "launchArgs": [
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--enable-features=WebAssemblyUnlimitedSyncCompilation",
+      "--host-resolver-rules=MAP staging.playlandnam.space 127.0.0.1"
+    ],
+    "guestInitScript": "localStorage.setItem('landnam-stage-guest-mode-v1', 'active')",
+    "viewportDefault": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  "captures": [
+    {
+      "id": "hub",
+      "file": "hub.png",
+      "capturedAt": "2026-12-17T02:39:57.659Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_UNSAFE_PORT"
+      ],
+      "pageErrors": [],
+      "label": "Hub (Earth Base)",
+      "preset": "hub-pad-l3",
+      "route": "/game/stage?preset=hub-pad-l3&time=day",
+      "note": "Real HubScreen with BaseWorldCanvas sky and @takeon/base-scene terrain; loaded via the stage fixture with the documented ?time=day preview lock (the local clock was 02:27). Round landing-pad rocket from stagedRockets.",
+      "url": "http://staging.playlandnam.space:3001/game/stage?preset=hub-pad-l3&time=day",
+      "title": "Landnam: Space Program",
+      "stageScreen": "hub",
+      "sceneRendered": "hub",
+      "text": "Launchpad Workshop Agency hub Menu ₣150.0M 02:39 ? Launch STEP 1 · CHART Chart the Moon Fly the scanning satellite, separate it from the spent stage, aim its dish and send three readings to Earth. That unlocks missions at the body. Launch the scanner",
+      "canvases": [
+        [
+          1440,
+          1000,
+          1440,
+          1000
+        ],
+        [
+          1440,
+          1000,
+          1440,
+          1000
+        ]
+      ],
+      "testids": [
+        "base-camera",
+        "base-world-canvas",
+        "hub-clock-widget",
+        "hub-notification-bell",
+        "help-button",
+        "base-launch-btn",
+        "hub-next-step",
+        "flight-plan-slot"
+      ],
+      "guestMode": "active",
+      "solarStorageKeys": [
+        "landnam-stage-guest-mode-v1"
+      ],
+      "solarStorage": {
+        "landnam-stage-guest-mode-v1": "active"
+      }
+    },
+    {
+      "id": "launchpad",
+      "file": "launchpad.png",
+      "capturedAt": "2026-12-17T02:40:00.790Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "label": "LaunchPad",
+      "preset": "ui-launch-review + player patch",
+      "route": "/game/stage?preset=ui-launch-review&patch=…",
+      "patch": {
+        "planetScanSatelliteLaunchedAt": 1,
+        "chartedBodies": [
+          "mercury"
+        ],
+        "shipCustomizerParts": {
+          "lander": "lander-module-t1"
+        },
+        "completedMissions": [
+          "flyby-mercury",
+          "orbiter-mercury"
+        ]
+      },
+      "note": "Real LaunchPadView (drawBaseScene + gantry overlay + Prospector rocket) inside MissionLaunchControl, stage fab route. Patch only fills player progress so review is READY TO LAUNCH.",
+      "url": "http://staging.playlandnam.space:3001/game/stage?preset=ui-launch-review&patch=%7B%22planetScanSatelliteLaunchedAt%22%3A1%2C%22chartedBodies%22%3A%7B%22mercury%22%3A%7B%22chartedAt%22%3A1%2C%22researchXpAwarded%22%3A0%7D%7D%2C%22shipCustomizerParts%22%3A%7B%22lander%22%3A%22lander-module-t1%22%7D%2C%22completedMissions%22%3A%5B%7B%22id%22%3A%22flyby-mercury%22%2C%22targetId%22%3A%22mercury%22%2C%22completedAt%22%3A1%2C%22runId%22%3A%22stage-patch%22%2C%22kind%22%3A%22client%22%2C%22title%22%3A%22Flyby%22%2C%22targetName%22%3A%22Mercury%22%7D%2C%7B%22id%22%3A%22orbiter-mercury%22%2C%22targetId%22%3A%22mercury%22%2C%22completedAt%22%3A1%2C%22runId%22%3A%22stage-patch%22%2C%22kind%22%3A%22client%22%2C%22title%22%3A%22Orbiter%22%2C%22targetName%22%3A%22Mercury%22%7D%5D%7D",
+      "title": "Landnam: Space Program",
+      "stageScreen": "fab",
+      "sceneRendered": "fab",
+      "text": "← Map READY TO LAUNCH LAUNCH SITE Prospector ON THE PAD YOUR TRIP Mining trip GOING TO Mercury JOB Mine CHOOSE YOUR ROCKET Explorer · Build · ₣4.0M Prospector · Selected View inside Prospector Launch mission",
+      "canvases": [
+        [
+          888,
+          898,
+          888,
+          898
+        ]
+      ],
+      "testids": [
+        "hub-terrain-fallback",
+        "terrain-scene",
+        "mission-launch-flow",
+        "mission-launch-control",
+        "launch-pad-closeup",
+        "review-launch",
+        "flight-plan-slot"
+      ],
+      "guestMode": "active",
+      "solarStorageKeys": [
+        "landnam-stage-guest-mode-v1"
+      ],
+      "solarStorage": {
+        "landnam-stage-guest-mode-v1": "active"
+      }
+    },
+    {
+      "id": "workshop",
+      "file": "workshop.png",
+      "capturedAt": "2026-12-17T02:40:03.641Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "label": "Workshop",
+      "preset": "ui-rocket-workshop",
+      "route": "/game/stage?preset=ui-rocket-workshop",
+      "note": "Real AgencyWorkshopScreen (screen hangar) with CSS/PNG plates and rocket assembly UI.",
+      "url": "http://staging.playlandnam.space:3001/game/stage?preset=ui-rocket-workshop",
+      "title": "Landnam: Space Program",
+      "stageScreen": "hangar",
+      "sceneRendered": "hangar",
+      "text": "← Base HANGAR 01 · ASSEMBLY BAY Workshop ₣12.0M 0 XP Mission Board Explorer Ready in bay Prospector Ready in bay Surveyor 6 missions RESEARCH Surveyor hull 40 XP opens it now. Missions also open it after 6. Need 40 more XP AIRFRAME CUTAWAY · LEVEL 2 Single-frame hull. Fit parts from the stations below. No modular cutaway is drawn for this model. Prospector 10U cargo Orbit 7 Laser T2 Assemble & roll out Workshop relay fit check Optional for this mission Current fit meets launch requirements. Engine 3 unlocked Fuel 2 unlocked Cargo 3 unlocked Laser 2 unlocked Booster 2 unlocked Lander 1 unlocked CARGO Cargo Bay T1 +1 capacity · Secured mineral racks. Best for client delivery runs. ₣1.5M ‹ 1 / 3 › Fit part COMMUNITY PART Research thruster 0/100 player-days",
+      "canvases": [],
+      "testids": [
+        "workshop-research-xp",
+        "workshop-research-offer",
+        "workshop-assemble",
+        "flight-plan-slot"
+      ],
+      "guestMode": "active",
+      "solarStorageKeys": [
+        "landnam-stage-guest-mode-v1"
+      ],
+      "solarStorage": {
+        "landnam-stage-guest-mode-v1": "active"
+      }
+    },
+    {
+      "id": "planner",
+      "file": "planner.png",
+      "capturedAt": "2026-12-17T02:40:07.989Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "label": "Mission planner",
+      "preset": "ui-mission-planner + UI clicks",
+      "route": "/game/stage?preset=ui-mission-planner (opened via Other missions here → Plan another mission; zone set to East)",
+      "zoneSelectorVisible": true,
+      "zoneOptions": [
+        "Standard site",
+        "Prime meridian · 0°",
+        "East · 90°",
+        "Far side · 180°",
+        "West · 90°"
+      ],
+      "selectedZone": "east",
+      "note": "Real MissionPlannerScreen embedded in MissionBoard. The Landing site selector appears because the app was built with NEXT_PUBLIC_TAKEON_SOLAR_PREVIEW=1 and the selected destination (Mercury) supports a solar field.",
+      "url": "http://staging.playlandnam.space:3001/game/stage?preset=ui-mission-planner",
+      "title": "Landnam: Space Program",
+      "stageScreen": "missions",
+      "sceneRendered": "missions",
+      "text": "Inner system Outer system · Locked Asteroid belt · Locked Earth Mercury Venus Mars Moon INNER SYSTEM EXPLORATION · UNCHARTED Moon BACK TO MAP ‹ Location missions YOUR PROGRAM / FLIGHT PLANNING Plan your mission Saved plans Work Mine Deliver Destination Mercury · orbit 1 Moon · orbit 3 Mars · orbit 4 Landing site Standard site Prime meridian · 0° East · 90° Far side · 180° West · 90° Probe findings Ore to mine Platinum Iron Silicon Nickel Aluminium Flight requirements and expected return Chart Moon with the scanning satellite first. Fit a lander module in the Workshop before this surface mission can launch. Save plan Review & launch → Resolve the requirements above before you can continue.",
+      "canvases": [],
+      "testids": [
+        "hub-terrain-fallback",
+        "terrain-scene",
+        "mission-setup-scaffold",
+        "mission-board",
+        "galaxy-map",
+        "map-view-inner",
+        "map-view-outer",
+        "map-view-belt",
+        "map-node-earth",
+        "map-node-mercury",
+        "map-node-venus",
+        "map-node-mars",
+        "map-node-moon",
+        "mission-board-special-events",
+        "mission-board-solar",
+        "location-progress-label",
+        "mission-planner-open",
+        "mission-planner",
+        "planner-work-mine",
+        "planner-work-deliver",
+        "planner-destination",
+        "planner-zone",
+        "planner-probe-findings",
+        "planner-estimate",
+        "planner-return",
+        "planner-save",
+        "planner-review",
+        "flight-plan-slot"
+      ],
+      "guestMode": "active",
+      "solarStorageKeys": [
+        "landnam-stage-guest-mode-v1"
+      ],
+      "solarStorage": {
+        "landnam-stage-guest-mode-v1": "active"
+      }
+    },
+    {
+      "id": "touchdown",
+      "file": "touchdown.png",
+      "capturedAt": "2026-12-17T02:40:09.216Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "label": "Touchdown — entry over SolarOrbitGlobe",
+      "preset": "solar-playtest + player patch (fixed clock)",
+      "route": "/game/stage?preset=solar-playtest&patch=…",
+      "patch": {
+        "landingStartedAt": 1797475205509,
+        "shipCustomizerParts": {
+          "lander": "lander-module-t1"
+        }
+      },
+      "progressPct": 31,
+      "progressPctStable": true,
+      "clockFixedAt": 1797475207989,
+      "note": "Real LandingScreen / LandingScene on the solar-playtest fixture (target Mercury, mission zone east), lander fitted. Built with NEXT_PUBLIC_TAKEON_SOLAR_PREVIEW=1: the world behind the SVG lander is SolarOrbitGlobe from the Landnám Go solar runtime; progress is controlled by the fixture patch + fixed clock so the frame is not the fade-to-black at 100%. TakeOn bodyId for Mercury is mars (takeonBodyForTarget fallback); solar DEM identity is mercury/east/seed 38109070.",
+      "url": "http://staging.playlandnam.space:3001/game/stage?preset=solar-playtest&patch=%7B%22landingStartedAt%22%3A1797475205509%2C%22shipCustomizerParts%22%3A%7B%22lander%22%3A%22lander-module-t1%22%7D%7D",
+      "title": "Landnam: Space Program",
+      "stageScreen": "landing",
+      "sceneRendered": "landing",
+      "text": "BACK LANDER · DETACH SEQUENCE TARGET MERCURY ? ENTRY 00:06 ORBIT → SURFACE 31%",
+      "canvases": [
+        [
+          512,
+          512,
+          864,
+          864
+        ],
+        [
+          1200,
+          800,
+          1440,
+          946
+        ]
+      ],
+      "testids": [
+        "landing-screen",
+        "help-button",
+        "landing-world",
+        "solar-orbit-globe",
+        "solar-surface",
+        "landing-canvas",
+        "landing-lander",
+        "landing-fade",
+        "landing-progress",
+        "flight-plan-slot"
+      ],
+      "guestMode": "active",
+      "solarStorageKeys": [
+        "landnam-stage-guest-mode-v1"
+      ],
+      "solarStorage": {
+        "landnam-stage-guest-mode-v1": "active"
+      }
+    },
+    {
+      "id": "touchdown-surface",
+      "file": "touchdown-surface.png",
+      "capturedAt": "2026-12-17T02:40:10.454Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "label": "Touchdown — final approach over SolarSurface",
+      "preset": "solar-playtest + player patch (fixed clock)",
+      "route": "/game/stage?preset=solar-playtest&patch=…",
+      "patch": {
+        "landingStartedAt": 1797475203857,
+        "shipCustomizerParts": {
+          "lander": "lander-module-t1"
+        }
+      },
+      "progressPct": 67,
+      "progressPctStable": true,
+      "clockFixedAt": 1797475209217,
+      "note": "Same real LandingScreen / LandingScene later in the descent: SolarSurface replaces the orbit globe and fills the field while the SVG lander approaches the landing ring.",
+      "url": "http://staging.playlandnam.space:3001/game/stage?preset=solar-playtest&patch=%7B%22landingStartedAt%22%3A1797475203857%2C%22shipCustomizerParts%22%3A%7B%22lander%22%3A%22lander-module-t1%22%7D%7D",
+      "title": "Landnam: Space Program",
+      "stageScreen": "landing",
+      "sceneRendered": "landing",
+      "text": "BACK LANDER · DETACH SEQUENCE TARGET MERCURY ? FINAL APPROACH 00:03 ORBIT → SURFACE 67%",
+      "canvases": [
+        [
+          512,
+          512,
+          864,
+          864
+        ],
+        [
+          1200,
+          800,
+          1440,
+          946
+        ]
+      ],
+      "testids": [
+        "landing-screen",
+        "help-button",
+        "landing-world",
+        "solar-orbit-globe",
+        "solar-surface",
+        "landing-canvas",
+        "landing-lander",
+        "landing-fade",
+        "landing-progress",
+        "flight-plan-slot"
+      ],
+      "guestMode": "active",
+      "solarStorageKeys": [
+        "landnam-stage-guest-mode-v1"
+      ],
+      "solarStorage": {
+        "landnam-stage-guest-mode-v1": "active"
+      }
+    },
+    {
+      "id": "outpost",
+      "file": "outpost.png",
+      "capturedAt": "2026-12-17T02:40:22.784Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "label": "Outpost field",
+      "preset": "solar-site-mining (guest) + click ESTABLISH OUTPOST",
+      "route": "/game/stage?preset=solar-site-mining → ESTABLISH OUTPOST",
+      "note": "Real SolarMiningPreview → PlayerOutpostField on the saved SolarFieldSync site. Stage guest mode uses Landnám’s GuestSolarFieldSync (localStorage) instead of PocketBase; no account is signed in. Observed saved field: site solar:mercury:east, TakeOn bodyId mars (Mercury falls back to Mars in takeonBodyForTarget), seed 4212; solar DEM identity mercury/east/seed 38109070.",
+      "url": "http://staging.playlandnam.space:3001/game/stage?preset=solar-site-mining",
+      "title": "Landnam: Space Program",
+      "stageScreen": "mining",
+      "sceneRendered": "mining",
+      "text": "SURFACE · MERCURY Establish your first outpost Back to mining Move the rover with the arrows. Drill nearby ground to collect TakeOn materials. Rover cargo: empty This is the same saved landing site and rover. Drill local resource tiles, refine materials when needed, place the habitat foundation, choose Habitat, then power it. The TakeOn field saves construction progress as you work. → ↓ ← ↑ Drill Build cargo cache · 2 stone Change view Refine iron plate Fuse glass Place habitat foundation Place foundation first",
+      "canvases": [
+        [
+          1412,
+          706,
+          1412,
+          706
+        ]
+      ],
+      "testids": [
+        "player-outpost-field",
+        "outpost-cargo",
+        "outpost-drill",
+        "outpost-build-cache",
+        "outpost-refine-plate",
+        "outpost-refine-glass",
+        "outpost-build-foundation",
+        "outpost-build-power",
+        "flight-plan-slot"
+      ],
+      "guestMode": "active",
+      "solarStorageKeys": [
+        "landnam-stage-guest-solar-v1:takeon.v1",
+        "landnam-stage-guest-mode-v1"
+      ],
+      "solarStorage": {
+        "landnam-stage-guest-solar-v1:takeon.v1": {
+          "missions": {
+            "solar:mercury:east": {
+              "id": "solar:mercury:east",
+              "bodyId": "mars",
+              "seed": 4212,
+              "core": {
+                "bodyId": "mars--mercury",
+                "seed": 4212,
+                "dem": "solar-v1-mercury-38109070-90",
+                "demSize": 81,
+                "landnamTerrain": {
+                  "bodyId": "mercury",
+                  "zone": "east",
+                  "seed": 38109070
+                }
+              }
+            }
+          }
+        },
+        "landnam-stage-guest-mode-v1": "active"
+      },
+      "savedField": {
+        "site": "solar:mercury:east",
+        "id": "solar:mercury:east",
+        "bodyId": "mars",
+        "seed": 4212,
+        "core": {
+          "bodyId": "mars--mercury",
+          "seed": 4212,
+          "dem": "solar-v1-mercury-38109070-90",
+          "demSize": 81,
+          "landnamTerrain": {
+            "bodyId": "mercury",
+            "zone": "east",
+            "seed": 38109070
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "source": "Landnam-bundled @takeon/flight-engine 0.2.5 tarball (takeon-engine-0.2.5.tgz) dist FlightSim + FlightView",
+  "items": [
+    {
+      "id": "terra",
+      "label": "Terra (terra) · flight view (orbit phase) · look kind ocean",
+      "state": {
+        "phase": "orbit",
+        "angle": 0.23561944901923468,
+        "altitude": 1
+      },
+      "look": {
+        "kind": "ocean",
+        "colors": [
+          "#0b2a59",
+          "#1c609e",
+          "#3f9159",
+          "#8a9c5b",
+          "#d9d4b6"
+        ],
+        "atmosphere": "#7cc4ff",
+        "clouds": 0.5,
+        "caps": 0.2,
+        "seed": 2024
+      }
+    },
+    {
+      "id": "moon",
+      "label": "The Moon (moon) · flight view (orbit phase) · look kind rocky",
+      "state": {
+        "phase": "orbit",
+        "angle": 0.23561944901923468,
+        "altitude": 1
+      },
+      "look": {
+        "kind": "rocky",
+        "colors": [
+          "#543528",
+          "#8b5239",
+          "#b57e59",
+          "#cca987"
+        ],
+        "craters": 0.45,
+        "atmosphere": "#e8a070",
+        "caps": 0.12,
+        "seed": 1969
+      }
+    },
+    {
+      "id": "mars",
+      "label": "Mars (mars) · flight view (orbit phase) · look kind rocky",
+      "state": {
+        "phase": "orbit",
+        "angle": 0.23561944901923468,
+        "altitude": 1
+      },
+      "look": {
+        "kind": "rocky",
+        "colors": [
+          "#603725",
+          "#9f5535",
+          "#d08254",
+          "#e9af7f"
+        ],
+        "craters": 0.45,
+        "atmosphere": "#e8a070",
+        "caps": 0.12,
+        "seed": 4212
+      }
+    }
+  ]
+}

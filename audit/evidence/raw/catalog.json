@@ -1,0 +1,954 @@
+{
+  "bodies": [
+    {
+      "id": "moon",
+      "name": "The Moon",
+      "type": "moon",
+      "kind": null,
+      "size": 96,
+      "seed": 1969,
+      "dem": "moon-imbrium",
+      "biomes": false,
+      "weather": {
+        "solar-storm": 0.9,
+        "meteor-shower": 1.1
+      }
+    },
+    {
+      "id": "mars",
+      "name": "Mars",
+      "type": "planet",
+      "kind": null,
+      "size": 112,
+      "seed": 4212,
+      "dem": "mars-jezero",
+      "biomes": false,
+      "weather": {
+        "dust-devil": 2.2,
+        "dust-storm": 0.8,
+        "meteor-shower": 0.3
+      }
+    },
+    {
+      "id": "europa",
+      "name": "Europa",
+      "type": "moon",
+      "kind": null,
+      "size": 96,
+      "seed": 1610,
+      "dem": null,
+      "biomes": false,
+      "weather": {
+        "cryo-fog": 1.6,
+        "meteor-shower": 0.4
+      }
+    },
+    {
+      "id": "ceres",
+      "name": "Ceres",
+      "type": "asteroid",
+      "kind": null,
+      "size": 80,
+      "seed": 1801,
+      "dem": null,
+      "biomes": false,
+      "weather": {
+        "solar-storm": 0.7,
+        "meteor-shower": 0.8,
+        "cryo-fog": 0.5
+      }
+    },
+    {
+      "id": "bennu",
+      "name": "Bennu",
+      "type": "asteroid",
+      "kind": null,
+      "size": 56,
+      "seed": 1999,
+      "dem": null,
+      "biomes": false,
+      "weather": {
+        "solar-storm": 1.1,
+        "meteor-shower": 1.4
+      }
+    },
+    {
+      "id": "io",
+      "name": "Io",
+      "type": "moon",
+      "kind": null,
+      "size": 96,
+      "seed": 1979,
+      "dem": null,
+      "biomes": false,
+      "weather": {
+        "solar-storm": 1.3,
+        "meteor-shower": 1.5
+      }
+    },
+    {
+      "id": "terra",
+      "name": "Terra",
+      "type": "planet",
+      "kind": "earth-like",
+      "size": 128,
+      "seed": 2024,
+      "dem": null,
+      "biomes": true,
+      "weather": {}
+    },
+    {
+      "id": "kepler-rust",
+      "name": "Kepler Rust",
+      "type": "planet",
+      "kind": "rocky-planet",
+      "size": 112,
+      "seed": 3141,
+      "dem": null,
+      "biomes": true,
+      "weather": {
+        "dust-devil": 1.8,
+        "dust-storm": 0.5,
+        "meteor-shower": 0.4
+      }
+    },
+    {
+      "id": "frostmoon",
+      "name": "Frostmoon",
+      "type": "moon",
+      "kind": "ice-moon",
+      "size": 96,
+      "seed": 733,
+      "dem": null,
+      "biomes": true,
+      "weather": {
+        "cryo-fog": 1.8,
+        "meteor-shower": 0.3
+      }
+    },
+    {
+      "id": "ironrock",
+      "name": "Ironrock",
+      "type": "asteroid",
+      "kind": "m-type-asteroid",
+      "size": 72,
+      "seed": 5150,
+      "dem": null,
+      "biomes": true,
+      "weather": {
+        "solar-storm": 0.8,
+        "meteor-shower": 1.2
+      }
+    },
+    {
+      "id": "skyhaven",
+      "name": "Skyhaven",
+      "type": "gaseous",
+      "kind": "gaseous",
+      "size": 96,
+      "seed": 8080,
+      "dem": null,
+      "biomes": true,
+      "weather": {
+        "dust-storm": 2.5,
+        "solar-storm": 1
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "chassis-scout",
+      "name": "Scout Frame",
+      "category": "chassis",
+      "description": "Light aluminium frame. Two module slots, modest armour, 10-unit sample bin."
+    },
+    {
+      "id": "chassis-lab",
+      "name": "Field Lab",
+      "category": "chassis",
+      "description": "Mid-size science platform with three module slots and a 16-unit bin."
+    },
+    {
+      "id": "chassis-hauler",
+      "name": "Hauler",
+      "category": "chassis",
+      "description": "Heavy mining chassis. Four slots, thick plating, 30-unit bin."
+    },
+    {
+      "id": "wheels-rigid",
+      "name": "Rigid Wheels",
+      "category": "wheels",
+      "description": "Simple machined wheels. Fast on flats, poor climbers."
+    },
+    {
+      "id": "wheels-rocker",
+      "name": "Rocker-Bogie",
+      "category": "wheels",
+      "description": "The classic. Steady over rocks, climbs single-voxel steps with ease."
+    },
+    {
+      "id": "wheels-tracks",
+      "name": "Treaded Tracks",
+      "category": "wheels",
+      "description": "Slow but nearly unstoppable. Best grip, best climb."
+    },
+    {
+      "id": "power-solar-s",
+      "name": "Solar Wing S",
+      "category": "power",
+      "description": "Folding photovoltaic wing. Great in sunlight, useless at night."
+    },
+    {
+      "id": "power-solar-xl",
+      "name": "Solar Array XL",
+      "category": "power",
+      "description": "Twin high-efficiency arrays for power-hungry builds."
+    },
+    {
+      "id": "power-rtg",
+      "name": "RTG Core",
+      "category": "power",
+      "description": "Radioisotope generator. Steady trickle day and night, anywhere."
+    },
+    {
+      "id": "batt-cell",
+      "name": "Li-Cell Pack",
+      "category": "battery",
+      "description": "Basic 60 unit battery pack."
+    },
+    {
+      "id": "batt-stack",
+      "name": "Stacked Cells",
+      "category": "battery",
+      "description": "A 120 unit stack with better cold tolerance."
+    },
+    {
+      "id": "batt-vault",
+      "name": "Power Vault",
+      "category": "battery",
+      "description": "220 units of deep storage for long nights."
+    },
+    {
+      "id": "tool-scoop",
+      "name": "Sample Scoop",
+      "category": "tool",
+      "description": "Digs soft surface material. Struggles with hard rock."
+    },
+    {
+      "id": "tool-drill",
+      "name": "Percussive Drill",
+      "category": "tool",
+      "description": "Chews through rock and ore at a fair energy price."
+    },
+    {
+      "id": "tool-laser",
+      "name": "Ablation Laser",
+      "category": "tool",
+      "description": "Vaporises anything, fast — if you can feed it."
+    },
+    {
+      "id": "cam-nav",
+      "name": "NavCam",
+      "category": "camera",
+      "description": "Utility camera. Enough to document what you find."
+    },
+    {
+      "id": "cam-pano",
+      "name": "PanoCam",
+      "category": "camera",
+      "description": "Wide sensor with colour calibration targets."
+    },
+    {
+      "id": "cam-science",
+      "name": "ChemCam Pro",
+      "category": "camera",
+      "description": "Publication-grade imaging. Discoveries score highest with it."
+    },
+    {
+      "id": "scan-short",
+      "name": "Proximity Sounder",
+      "category": "scanner",
+      "description": "Pings anomalies within 10 tiles."
+    },
+    {
+      "id": "scan-deep",
+      "name": "Deep Radar",
+      "category": "scanner",
+      "description": "Long-range sweep, 22 tile radius."
+    },
+    {
+      "id": "cargo-crate",
+      "name": "Sample Crate",
+      "category": "cargo",
+      "description": "Holds 20 units of mined material."
+    },
+    {
+      "id": "cargo-hold",
+      "name": "Bulk Hold",
+      "category": "cargo",
+      "description": "Holds 60 units. Heavy when full — plan your power."
+    },
+    {
+      "id": "fuel-aux",
+      "name": "Aux Fuel Tank",
+      "category": "fuel",
+      "description": "40 units of lander fuel. More reach, more targets."
+    },
+    {
+      "id": "fuel-long",
+      "name": "Long-Haul Tank",
+      "category": "fuel",
+      "description": "100 units of fuel for the far destinations."
+    }
+  ],
+  "structures": [
+    {
+      "type": "solar-array",
+      "name": "Solar Array",
+      "category": "functional",
+      "buildable": true
+    },
+    {
+      "type": "beacon",
+      "name": "Nav Beacon",
+      "category": "decorative",
+      "buildable": true
+    },
+    {
+      "type": "drill-rig",
+      "name": "Auto-Drill Rig",
+      "category": "functional",
+      "buildable": true
+    },
+    {
+      "type": "cache",
+      "name": "Supply Cache",
+      "category": "functional",
+      "buildable": true
+    },
+    {
+      "type": "refinery",
+      "name": "Refinery",
+      "category": "functional",
+      "buildable": true
+    },
+    {
+      "type": "habitat-frame",
+      "name": "Habitat Frame",
+      "category": "functional",
+      "buildable": true
+    },
+    {
+      "type": "habitat",
+      "name": "Habitat",
+      "category": "functional",
+      "buildable": false
+    },
+    {
+      "type": "launch-pad",
+      "name": "Launch Pad",
+      "category": "functional",
+      "buildable": true
+    },
+    {
+      "type": "generator",
+      "name": "Generator",
+      "category": "functional",
+      "buildable": true
+    },
+    {
+      "type": "pylon",
+      "name": "Power Pylon",
+      "category": "functional",
+      "buildable": true
+    },
+    {
+      "type": "lander-viking",
+      "name": "Viking Lander",
+      "category": "functional",
+      "buildable": true
+    },
+    {
+      "type": "lander-pathfinder",
+      "name": "Pathfinder Lander",
+      "category": "functional",
+      "buildable": true
+    }
+  ],
+  "landerKits": [
+    {
+      "type": "lander-viking",
+      "name": "Viking Lander",
+      "base": [
+        "stage",
+        "legs",
+        "nozzles",
+        "bus"
+      ],
+      "tiers": [
+        {
+          "name": "Deploy mast",
+          "modules": [
+            "mast"
+          ]
+        },
+        {
+          "name": "Raise dish and solar deck",
+          "modules": [
+            "dish",
+            "solar"
+          ]
+        },
+        {
+          "name": "Fit sample boom and RTG",
+          "modules": [
+            "boom",
+            "rtg",
+            "beacon"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "lander-pathfinder",
+      "name": "Pathfinder Lander",
+      "base": [
+        "bus",
+        "airbags",
+        "petals"
+      ],
+      "tiers": [
+        {
+          "name": "Open petals and lower ramp",
+          "modules": [
+            "ramp"
+          ]
+        },
+        {
+          "name": "Raise mast and solar panels",
+          "modules": [
+            "mast",
+            "solar"
+          ]
+        },
+        {
+          "name": "Fit comms dish and instrument boom",
+          "modules": [
+            "dish",
+            "boom",
+            "beacon"
+          ]
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "iron-plate",
+      "name": "Iron plate",
+      "input": {
+        "iron": 2
+      },
+      "output": {
+        "resource": "iron-plate",
+        "amount": 1
+      }
+    },
+    {
+      "id": "glass",
+      "name": "Glass",
+      "input": {
+        "silica": 2
+      },
+      "output": {
+        "resource": "glass",
+        "amount": 1
+      }
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "input": {
+        "ice": 2
+      },
+      "output": {
+        "resource": "water",
+        "amount": 1
+      }
+    },
+    {
+      "id": "alloy",
+      "name": "Ti-alloy",
+      "input": {
+        "titanium": 1,
+        "iron-plate": 1
+      },
+      "output": {
+        "resource": "alloy",
+        "amount": 1
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": 0,
+      "name": "Air",
+      "yields": null,
+      "colors": [
+        "#000000",
+        "#000000",
+        "#000000"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Regolith",
+      "yields": {
+        "resource": "regolith",
+        "amount": 1
+      },
+      "colors": [
+        "#d99a55",
+        "#a86f38",
+        "#7d5230"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Rock",
+      "yields": {
+        "resource": "stone",
+        "amount": 1
+      },
+      "colors": [
+        "#b08968",
+        "#7d5f47",
+        "#5a4438"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Basalt",
+      "yields": {
+        "resource": "stone",
+        "amount": 2
+      },
+      "colors": [
+        "#6b5a72",
+        "#4e4054",
+        "#392f42"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Water ice",
+      "yields": {
+        "resource": "ice",
+        "amount": 2
+      },
+      "colors": [
+        "#a8e8f0",
+        "#6fc3d8",
+        "#4d9fbd"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Iron ore",
+      "yields": {
+        "resource": "iron",
+        "amount": 2
+      },
+      "colors": [
+        "#c96f4a",
+        "#96502f",
+        "#703a24"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Silica sand",
+      "yields": {
+        "resource": "silica",
+        "amount": 2
+      },
+      "colors": [
+        "#f2dfa7",
+        "#c9b478",
+        "#9c8a5c"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Copper ore",
+      "yields": {
+        "resource": "copper",
+        "amount": 2
+      },
+      "colors": [
+        "#4fbf9f",
+        "#37927a",
+        "#27695c"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Titanium ore",
+      "yields": {
+        "resource": "titanium",
+        "amount": 1
+      },
+      "colors": [
+        "#b9c7d6",
+        "#8595a8",
+        "#5f7186"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Crystal",
+      "yields": {
+        "resource": "crystal",
+        "amount": 1
+      },
+      "colors": [
+        "#c77dff",
+        "#9d4edd",
+        "#7b2cbf"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Fine dust",
+      "yields": {
+        "resource": "regolith",
+        "amount": 1
+      },
+      "colors": [
+        "#eab861",
+        "#c08a3e",
+        "#93672f"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Sulfur deposit",
+      "yields": {
+        "resource": "sulfur",
+        "amount": 2
+      },
+      "colors": [
+        "#f6d743",
+        "#c9ad2e",
+        "#9c8722"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Grass",
+      "yields": {
+        "resource": "regolith",
+        "amount": 1
+      },
+      "colors": [
+        "#7ec850",
+        "#5a9c3a",
+        "#3f7228"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Sand",
+      "yields": {
+        "resource": "silica",
+        "amount": 1
+      },
+      "colors": [
+        "#e8c77e",
+        "#c9a35c",
+        "#a37f42"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Snow",
+      "yields": {
+        "resource": "ice",
+        "amount": 1
+      },
+      "colors": [
+        "#f4f9ff",
+        "#d6e6f2",
+        "#b3cfe0"
+      ]
+    }
+  ],
+  "biomes": [
+    {
+      "id": "dust-basin",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    },
+    {
+      "id": "redrock-desert",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    },
+    {
+      "id": "crater-highlands",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    },
+    {
+      "id": "frozen-tundra",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    },
+    {
+      "id": "grassland-plains",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    },
+    {
+      "id": "temperate-forest",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    },
+    {
+      "id": "icefield",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    },
+    {
+      "id": "cryovolcanic",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    },
+    {
+      "id": "carbonaceous-rubble",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    },
+    {
+      "id": "metallic-regolith",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    },
+    {
+      "id": "cloud-platform",
+      "palette": null,
+      "materials": null,
+      "allow": null
+    }
+  ],
+  "weather": {
+    "dust-devil": {
+      "name": "Dust devil",
+      "icon": "🌪",
+      "minDuration": 28,
+      "maxDuration": 50,
+      "warning": "A dust devil is wandering nearby — it scours solar panels and batters the hull."
+    },
+    "dust-storm": {
+      "name": "Dust storm",
+      "icon": "🌫",
+      "minDuration": 45,
+      "maxDuration": 90,
+      "warning": "Global dust storm: solar output collapses and driving costs more."
+    },
+    "solar-storm": {
+      "name": "Solar storm",
+      "icon": "☀⚡",
+      "minDuration": 30,
+      "maxDuration": 60,
+      "warning": "Radiation surge: electronics drain the battery and instruments cost double."
+    },
+    "meteor-shower": {
+      "name": "Meteor shower",
+      "icon": "☄",
+      "minDuration": 18,
+      "maxDuration": 34,
+      "warning": "Incoming impactors — keep moving and stay clear of strikes."
+    },
+    "cryo-fog": {
+      "name": "Sublimation fog",
+      "icon": "❄",
+      "minDuration": 45,
+      "maxDuration": 95,
+      "warning": "Sublimating ice hazes the surface; the sun dims behind the fog."
+    }
+  },
+  "roverParts": [
+    {
+      "id": "shadow",
+      "order": 0,
+      "sprung": false
+    },
+    {
+      "id": "tracks-far",
+      "order": 8,
+      "sprung": false
+    },
+    {
+      "id": "wheels-far",
+      "order": 10,
+      "sprung": false
+    },
+    {
+      "id": "chassis",
+      "order": 20,
+      "sprung": true
+    },
+    {
+      "id": "charge-strip",
+      "order": 27,
+      "sprung": true
+    },
+    {
+      "id": "cargo",
+      "order": 30,
+      "sprung": true
+    },
+    {
+      "id": "solar",
+      "order": 40,
+      "sprung": true
+    },
+    {
+      "id": "solar-glint",
+      "order": 41,
+      "sprung": true
+    },
+    {
+      "id": "rtg",
+      "order": 42,
+      "sprung": true
+    },
+    {
+      "id": "dish",
+      "order": 46,
+      "sprung": true
+    },
+    {
+      "id": "camera-mast",
+      "order": 50,
+      "sprung": true
+    },
+    {
+      "id": "scanner",
+      "order": 52,
+      "sprung": true
+    },
+    {
+      "id": "tracks-near",
+      "order": 54,
+      "sprung": true
+    },
+    {
+      "id": "wheels-near",
+      "order": 56,
+      "sprung": true
+    },
+    {
+      "id": "wheel-dust",
+      "order": 58,
+      "sprung": false
+    },
+    {
+      "id": "tool-arm",
+      "order": 60,
+      "sprung": true
+    },
+    {
+      "id": "damage",
+      "order": 70,
+      "sprung": true
+    },
+    {
+      "id": "beacon",
+      "order": 78,
+      "sprung": true
+    },
+    {
+      "id": "headlights",
+      "order": 80,
+      "sprung": true
+    },
+    {
+      "id": "heading",
+      "order": 88,
+      "sprung": true
+    }
+  ],
+  "landerModules": [
+    "stage",
+    "legs",
+    "nozzles",
+    "bus",
+    "airbags",
+    "petals",
+    "ramp",
+    "mast",
+    "solar",
+    "dish",
+    "boom",
+    "rtg",
+    "beacon"
+  ],
+  "armTools": [
+    "tool-scoop",
+    "tool-drill",
+    "tool-gripper",
+    "tool-cam"
+  ],
+  "capabilities": {
+    "sourceHash": "65afca69dc91cf2abbcc51ecf04dc6763cdb3ba101cc5e9945460aebf8c96618",
+    "protocolVersion": 1,
+    "commands": [
+      "build",
+      "craft",
+      "scan",
+      "photo",
+      "rotateStructure",
+      "demolish",
+      "upgradeStructure",
+      "upgradeMobility",
+      "upgradeArm"
+    ],
+    "orders": [
+      "move",
+      "drill",
+      "mine",
+      "cancel",
+      "scan",
+      "photo",
+      "launch",
+      "deposit",
+      "upgrade",
+      "placeBlock",
+      "repair"
+    ],
+    "unsupported": [],
+    "snapshotFormat": "takeon-go/v1"
+  },
+  "constants": {
+    "CAMERA_ELEVATION_DEG": 60,
+    "TILE_W": 32,
+    "TILE_H": 28,
+    "TILE_Z": 8,
+    "ROVER_SCALE": 3,
+    "LANDER_SCALE": 6.2,
+    "FLAT_TILE": 12,
+    "LANDER_LEVELS": 4
+  }
+}

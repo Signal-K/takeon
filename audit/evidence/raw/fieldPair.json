@@ -1,0 +1,476 @@
+{
+  "source": "Landnam active engine @takeon/engine 0.3.0-solar.1 (dist; built from freebuff 40b8d87 + solar patch); canvas 920x640",
+  "body": "moon",
+  "seed": 1969,
+  "built": [
+    {
+      "id": "str_1969_1",
+      "type": "cache",
+      "pos": {
+        "x": 49,
+        "y": 48
+      }
+    },
+    {
+      "id": "str_1969_2",
+      "type": "beacon",
+      "pos": {
+        "x": 49,
+        "y": 48
+      }
+    },
+    {
+      "id": "str_1969_3",
+      "type": "solar-array",
+      "pos": {
+        "x": 48,
+        "y": 50
+      }
+    },
+    {
+      "id": "str_1969_4",
+      "type": "drill-rig",
+      "pos": {
+        "x": 48,
+        "y": 51
+      }
+    },
+    {
+      "id": "str_1969_5",
+      "type": "generator",
+      "pos": {
+        "x": 48,
+        "y": 52
+      }
+    },
+    {
+      "id": "str_1969_6",
+      "type": "pylon",
+      "pos": {
+        "x": 48,
+        "y": 53
+      }
+    },
+    {
+      "id": "str_1969_7",
+      "type": "launch-pad",
+      "pos": {
+        "x": 48,
+        "y": 54
+      }
+    },
+    {
+      "id": "str_1969_8",
+      "type": "habitat-frame",
+      "pos": {
+        "x": 48,
+        "y": 55
+      }
+    },
+    {
+      "id": "str_1969_9",
+      "type": "refinery",
+      "pos": {
+        "x": 48,
+        "y": 56
+      }
+    }
+  ],
+  "failed": [],
+  "moves": [
+    {
+      "dir": 1,
+      "pos": {
+        "x": 48,
+        "y": 49
+      }
+    },
+    {
+      "dir": 1,
+      "pos": {
+        "x": 48,
+        "y": 50
+      }
+    },
+    {
+      "dir": 1,
+      "pos": {
+        "x": 48,
+        "y": 51
+      }
+    },
+    {
+      "dir": 1,
+      "pos": {
+        "x": 48,
+        "y": 52
+      }
+    },
+    {
+      "dir": 1,
+      "pos": {
+        "x": 48,
+        "y": 53
+      }
+    },
+    {
+      "dir": 1,
+      "pos": {
+        "x": 48,
+        "y": 54
+      }
+    },
+    {
+      "dir": 1,
+      "pos": {
+        "x": 48,
+        "y": 55
+      }
+    }
+  ],
+  "isoCam": {
+    "zoom": 2,
+    "cx": -64,
+    "cy": 1360,
+    "follow": false,
+    "view": "iso"
+  },
+  "flatCamAfterFit": {
+    "zoom": 0.5222222222222221,
+    "cx": 48.5,
+    "cy": 53.5,
+    "follow": false,
+    "view": "flat"
+  },
+  "flatCamComparable": {
+    "zoom": 4.2,
+    "cx": 48.5,
+    "cy": 52.5,
+    "follow": false,
+    "view": "flat"
+  },
+  "beforeView": "iso",
+  "afterView": "flat",
+  "fieldsBefore": {
+    "frame": {
+      "bodyId": "moon",
+      "size": 96,
+      "spanM": 960000,
+      "tileM": 10000,
+      "voxelM": 10000,
+      "radiusM": 1737400,
+      "originLat": 0,
+      "originLon": 0
+    },
+    "home": {
+      "x": 48,
+      "y": 48
+    },
+    "rover": [
+      {
+        "pos": {
+          "x": 48,
+          "y": 55
+        },
+        "facing": 1,
+        "variant": "rover"
+      }
+    ],
+    "structures": [
+      {
+        "id": "str_1969_1",
+        "pos": {
+          "x": 49,
+          "y": 48
+        },
+        "variant": "cache",
+        "facing": 0,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_2",
+        "pos": {
+          "x": 49,
+          "y": 48
+        },
+        "variant": "beacon",
+        "facing": 0,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_3",
+        "pos": {
+          "x": 48,
+          "y": 50
+        },
+        "variant": "solar-array",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_4",
+        "pos": {
+          "x": 48,
+          "y": 51
+        },
+        "variant": "drill-rig",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 4
+        }
+      },
+      {
+        "id": "str_1969_5",
+        "pos": {
+          "x": 48,
+          "y": 52
+        },
+        "variant": "generator",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_6",
+        "pos": {
+          "x": 48,
+          "y": 53
+        },
+        "variant": "pylon",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_7",
+        "pos": {
+          "x": 48,
+          "y": 54
+        },
+        "variant": "launch-pad",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_8",
+        "pos": {
+          "x": 48,
+          "y": 55
+        },
+        "variant": "habitat-frame",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 0.07999999999999997,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_9",
+        "pos": {
+          "x": 48,
+          "y": 56
+        },
+        "variant": "refinery",
+        "facing": 1,
+        "data": {
+          "powered": false,
+          "progress": 1,
+          "buffered": 0
+        }
+      }
+    ],
+    "anomalies": [],
+    "weather": null
+  },
+  "fieldsAfter": {
+    "frame": {
+      "bodyId": "moon",
+      "size": 96,
+      "spanM": 960000,
+      "tileM": 10000,
+      "voxelM": 10000,
+      "radiusM": 1737400,
+      "originLat": 0,
+      "originLon": 0
+    },
+    "home": {
+      "x": 48,
+      "y": 48
+    },
+    "rover": [
+      {
+        "pos": {
+          "x": 48,
+          "y": 55
+        },
+        "facing": 1,
+        "variant": "rover"
+      }
+    ],
+    "structures": [
+      {
+        "id": "str_1969_1",
+        "pos": {
+          "x": 49,
+          "y": 48
+        },
+        "variant": "cache",
+        "facing": 0,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_2",
+        "pos": {
+          "x": 49,
+          "y": 48
+        },
+        "variant": "beacon",
+        "facing": 0,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_3",
+        "pos": {
+          "x": 48,
+          "y": 50
+        },
+        "variant": "solar-array",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_4",
+        "pos": {
+          "x": 48,
+          "y": 51
+        },
+        "variant": "drill-rig",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 4
+        }
+      },
+      {
+        "id": "str_1969_5",
+        "pos": {
+          "x": 48,
+          "y": 52
+        },
+        "variant": "generator",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_6",
+        "pos": {
+          "x": 48,
+          "y": 53
+        },
+        "variant": "pylon",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_7",
+        "pos": {
+          "x": 48,
+          "y": 54
+        },
+        "variant": "launch-pad",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 1,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_8",
+        "pos": {
+          "x": 48,
+          "y": 55
+        },
+        "variant": "habitat-frame",
+        "facing": 1,
+        "data": {
+          "powered": true,
+          "progress": 0.07999999999999997,
+          "buffered": 0
+        }
+      },
+      {
+        "id": "str_1969_9",
+        "pos": {
+          "x": 48,
+          "y": 56
+        },
+        "variant": "refinery",
+        "facing": 1,
+        "data": {
+          "powered": false,
+          "progress": 1,
+          "buffered": 0
+        }
+      }
+    ],
+    "anomalies": [],
+    "weather": null
+  },
+  "survives": true,
+  "snapshotEntityKindsBefore": {
+    "structure": 9,
+    "rover": 1
+  },
+  "snapshotEntityKindsAfter": {
+    "structure": 9,
+    "rover": 1
+  },
+  "note": "survives compares bodyId, seed, frame, home, rover, structures, anomalies, weather; view differs by design"
+}

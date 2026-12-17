@@ -1,0 +1,54 @@
+{
+  "source": "Landnám vendor @takeon/engine 0.2.9 tarball (dist/render/exploration-rover.js); same part exists in TakeOn main 5feacbc and codex/kes-552 13d874b",
+  "stockSourceHasFactory": "undefined",
+  "items": [
+    {
+      "group": "exploration-heading",
+      "id": "exploration-heading-0",
+      "label": "explorationRoverPart · heading 0 (six exposed wheels, rocker-bogie, mast, tool arm)",
+      "facing": 0,
+      "mining": false,
+      "gradient": false
+    },
+    {
+      "group": "exploration-heading",
+      "id": "exploration-heading-1",
+      "label": "explorationRoverPart · heading 1 (six exposed wheels, rocker-bogie, mast, tool arm)",
+      "facing": 1,
+      "mining": false,
+      "gradient": false
+    },
+    {
+      "group": "exploration-heading",
+      "id": "exploration-heading-2",
+      "label": "explorationRoverPart · heading 2 (six exposed wheels, rocker-bogie, mast, tool arm)",
+      "facing": 2,
+      "mining": false,
+      "gradient": false
+    },
+    {
+      "group": "exploration-heading",
+      "id": "exploration-heading-3",
+      "label": "explorationRoverPart · heading 3 (six exposed wheels, rocker-bogie, mast, tool arm)",
+      "facing": 3,
+      "mining": false,
+      "gradient": false
+    },
+    {
+      "group": "exploration-pose",
+      "id": "exploration-mining",
+      "label": "explorationRoverPart · mining pose (arm dips with sin(time*16))",
+      "facing": 0,
+      "mining": true,
+      "gradient": false
+    },
+    {
+      "group": "exploration-pose",
+      "id": "exploration-gradient",
+      "label": "explorationRoverPart · bodyColors agency gradient option",
+      "facing": 0,
+      "mining": false,
+      "gradient": true
+    }
+  ]
+}

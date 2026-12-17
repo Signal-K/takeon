@@ -1,0 +1,38 @@
+[
+  {
+    "id": "moon",
+    "label": "The Moon (moon) · landing site (48,48) · seed 1969 · iso terrain, no rover",
+    "landingSite": {
+      "x": 48,
+      "y": 48
+    },
+    "seed": 1969,
+    "dem": "moon-imbrium",
+    "view": "iso",
+    "zoom": 2.1
+  },
+  {
+    "id": "mars",
+    "label": "Mars (mars) · landing site (55,57) · seed 4212 · iso terrain, no rover",
+    "landingSite": {
+      "x": 55,
+      "y": 57
+    },
+    "seed": 4212,
+    "dem": "mars-jezero",
+    "view": "iso",
+    "zoom": 2.1
+  },
+  {
+    "id": "terra",
+    "label": "Terra (terra) · landing site (63,65) · seed 2024 · iso terrain, no rover",
+    "landingSite": {
+      "x": 63,
+      "y": 65
+    },
+    "seed": 2024,
+    "dem": null,
+    "view": "iso",
+    "zoom": 2.1
+  }
+]

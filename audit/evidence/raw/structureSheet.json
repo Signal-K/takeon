@@ -1,0 +1,82 @@
+[
+  {
+    "group": "structure",
+    "id": "solar-array",
+    "label": "Solar Array"
+  },
+  {
+    "group": "structure",
+    "id": "beacon",
+    "label": "Nav Beacon"
+  },
+  {
+    "group": "structure",
+    "id": "drill-rig",
+    "label": "Auto-Drill Rig"
+  },
+  {
+    "group": "structure",
+    "id": "cache",
+    "label": "Supply Cache"
+  },
+  {
+    "group": "structure",
+    "id": "refinery",
+    "label": "Refinery"
+  },
+  {
+    "group": "structure",
+    "id": "habitat-frame",
+    "label": "Habitat Frame"
+  },
+  {
+    "group": "structure",
+    "id": "habitat",
+    "label": "Habitat (finished)"
+  },
+  {
+    "group": "structure",
+    "id": "launch-pad",
+    "label": "Launch Pad"
+  },
+  {
+    "group": "structure",
+    "id": "generator",
+    "label": "Generator"
+  },
+  {
+    "group": "structure",
+    "id": "pylon",
+    "label": "Power Pylon"
+  },
+  {
+    "group": "anomaly",
+    "id": "wreckage",
+    "label": "Wreckage"
+  },
+  {
+    "group": "anomaly",
+    "id": "crystal-formation",
+    "label": "Crystal formation"
+  },
+  {
+    "group": "anomaly",
+    "id": "magnetic-anomaly",
+    "label": "Magnetic anomaly"
+  },
+  {
+    "group": "anomaly",
+    "id": "fossil-traces",
+    "label": "Fossil traces"
+  },
+  {
+    "group": "anomaly",
+    "id": "ice-vent",
+    "label": "Ice vent"
+  },
+  {
+    "group": "anomaly",
+    "id": "monolith",
+    "label": "Monolith"
+  }
+]

@@ -1,0 +1,188 @@
+{
+  "source": "Landnám vendor @takeon/base-scene 0.1.19 (src/index.js) + web/public/game/assets v7 art; drawBaseScene, seed 12612",
+  "worldCoordinates": {
+    "launchpad": {
+      "x": -45,
+      "z": 0,
+      "terrain": -1.5766249817975808
+    },
+    "workshop": {
+      "x": -15,
+      "z": 0,
+      "terrain": -0.7077682999908823
+    },
+    "storage": {
+      "x": 15,
+      "z": 0,
+      "terrain": 0.5184258142377791
+    },
+    "control": {
+      "x": 45,
+      "z": 0,
+      "terrain": 1.1170644383201127
+    }
+  },
+  "hubLayout": [
+    {
+      "id": "launchpad",
+      "type": "launchpad",
+      "level": 1,
+      "label": "Launch Pad",
+      "worldX": -45,
+      "worldZ": 0,
+      "x": 240,
+      "y": 313.09205184214693,
+      "width": 116.36363636363635,
+      "height": 102.48103896103896,
+      "index": 0
+    },
+    {
+      "id": "workshop",
+      "type": "workshop",
+      "level": 1,
+      "label": "Workshop",
+      "worldX": -15,
+      "worldZ": 0,
+      "x": 405.81818181818187,
+      "y": 301.9579246544924,
+      "width": 133.8181818181818,
+      "height": 108.56,
+      "index": 1
+    },
+    {
+      "id": "storage",
+      "type": "storage",
+      "level": 1,
+      "label": "Storage",
+      "worldX": 15,
+      "worldZ": 0,
+      "x": 600.7272727272727,
+      "y": 303.98976495958624,
+      "width": 93.09090909090908,
+      "height": 99.39393939393938,
+      "index": 2
+    },
+    {
+      "id": "control",
+      "type": "control",
+      "level": 1,
+      "label": "Control",
+      "worldX": 45,
+      "worldZ": 0,
+      "x": 754.9090909090909,
+      "y": 298.81373810825056,
+      "width": 133.8181818181818,
+      "height": 101.08697788697788,
+      "index": 3
+    }
+  ],
+  "envLayout": [
+    {
+      "id": "launchpad",
+      "type": "launchpad",
+      "level": 1,
+      "label": "Launch Pad",
+      "worldX": -45,
+      "worldZ": 0,
+      "x": 240,
+      "y": 313.09205184214693,
+      "width": 116.36363636363635,
+      "height": 102.48103896103896,
+      "index": 0
+    },
+    {
+      "id": "workshop",
+      "type": "workshop",
+      "level": 1,
+      "label": "Workshop",
+      "worldX": -15,
+      "worldZ": 0,
+      "x": 405.81818181818187,
+      "y": 301.9579246544924,
+      "width": 133.8181818181818,
+      "height": 108.56,
+      "index": 1
+    },
+    {
+      "id": "storage",
+      "type": "storage",
+      "level": 1,
+      "label": "Storage",
+      "worldX": 15,
+      "worldZ": 0,
+      "x": 600.7272727272727,
+      "y": 303.98976495958624,
+      "width": 93.09090909090908,
+      "height": 99.39393939393938,
+      "index": 2
+    },
+    {
+      "id": "control",
+      "type": "control",
+      "level": 1,
+      "label": "Control",
+      "worldX": 45,
+      "worldZ": 0,
+      "x": 754.9090909090909,
+      "y": 298.81373810825056,
+      "width": 133.8181818181818,
+      "height": 101.08697788697788,
+      "index": 3
+    }
+  ],
+  "launchpadLayout": [],
+  "portraitLayout": [
+    {
+      "id": "launchpad",
+      "type": "launchpad",
+      "level": 1,
+      "label": "Launch Pad",
+      "worldX": -45,
+      "worldZ": 0,
+      "x": 11.057692307692307,
+      "y": 444.159195325892,
+      "width": 79.61538461538461,
+      "height": 70.11698489010989,
+      "index": 0
+    },
+    {
+      "id": "workshop",
+      "type": "workshop",
+      "level": 1,
+      "label": "Workshop",
+      "worldX": -15,
+      "worldZ": 0,
+      "x": 124.50961538461539,
+      "y": 436.5412843865022,
+      "width": 91.5576923076923,
+      "height": 74.2761778846154,
+      "index": 1
+    },
+    {
+      "id": "storage",
+      "type": "storage",
+      "level": 1,
+      "label": "Storage",
+      "worldX": 15,
+      "worldZ": 0,
+      "x": 257.8653846153846,
+      "y": 437.9314587779381,
+      "width": 63.69230769230769,
+      "height": 68.0048076923077,
+      "index": 2
+    },
+    {
+      "id": "control",
+      "type": "control",
+      "level": 1,
+      "label": "Control",
+      "worldX": 45,
+      "worldZ": 0,
+      "x": 363.3557692307692,
+      "y": 434.3900485794731,
+      "width": 91.5576923076923,
+      "height": 69.16317567567567,
+      "index": 3
+    }
+  ]
+}

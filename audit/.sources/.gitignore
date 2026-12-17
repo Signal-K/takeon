@@ -1,0 +1,11 @@
+# Local toolchains, browser binaries, caches and source checkouts used to build the audit.
+# Keep only the lightweight audit scripts in git.
+/*
+!/.gitignore
+!/build_inventory.py
+!/build_sheets.py
+!/browser/
+/browser/*
+!/browser/*.mjs
+!/browser/package.json
+!/browser/package-lock.json
