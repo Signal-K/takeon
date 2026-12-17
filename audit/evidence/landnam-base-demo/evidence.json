@@ -1,0 +1,4920 @@
+{
+  "url": "http://127.0.0.1:4173/demo/landnam-base/",
+  "startedAt": "2026-12-17T03:40:02.532Z",
+  "modes": {
+    "landscape": {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "stableRects": {
+        "backWorkshop": {
+          "x": 16,
+          "y": 14,
+          "width": 148,
+          "height": 46,
+          "right": 164,
+          "bottom": 60
+        },
+        "backLaunchpad": {
+          "x": 16,
+          "y": 14,
+          "width": 148,
+          "height": 46,
+          "right": 164,
+          "bottom": 60
+        },
+        "primaryWorkshop": {
+          "x": 1068,
+          "y": 740,
+          "width": 196,
+          "height": 46,
+          "right": 1264,
+          "bottom": 786
+        },
+        "primaryLaunchpad": {
+          "x": 1068,
+          "y": 740,
+          "width": 196,
+          "height": 46,
+          "right": 1264,
+          "bottom": 786
+        },
+        "primaryPortraitCheck": {
+          "x": 1068,
+          "y": 740,
+          "width": 196,
+          "height": 46,
+          "right": 1264,
+          "bottom": 786
+        }
+      },
+      "buttonAnchors": {
+        "backLeft": 16,
+        "backTop": 14,
+        "primaryRight": 1264,
+        "primaryBottom": 786
+      },
+      "renders": {
+        "workshop": 6,
+        "launchpad": 2
+      },
+      "steps": {
+        "workshopBefore": {
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 14,
+              "width": 148,
+              "height": 46,
+              "right": 164,
+              "bottom": 60
+            },
+            "rollout": {
+              "x": 1116,
+              "y": 14,
+              "width": 148,
+              "height": 46,
+              "right": 1264,
+              "bottom": 60
+            },
+            "primary": {
+              "x": 1068,
+              "y": 740,
+              "width": 196,
+              "height": 46,
+              "right": 1264,
+              "bottom": 786
+            },
+            "viewChip": {
+              "x": 997.4375,
+              "y": 20,
+              "width": 108.5625,
+              "height": 34,
+              "right": 1106,
+              "bottom": 54
+            },
+            "status": {
+              "x": 16,
+              "y": 696.21875,
+              "width": 377,
+              "height": 89.78125,
+              "right": 393,
+              "bottom": 786
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 0,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": false,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 1,
+              "launchpad": 0
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Fit booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "workshopAfterFit": {
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 14,
+              "width": 148,
+              "height": 46,
+              "right": 164,
+              "bottom": 60
+            },
+            "rollout": {
+              "x": 1116,
+              "y": 14,
+              "width": 148,
+              "height": 46,
+              "right": 1264,
+              "bottom": 60
+            },
+            "primary": {
+              "x": 1068,
+              "y": 740,
+              "width": 196,
+              "height": 46,
+              "right": 1264,
+              "bottom": 786
+            },
+            "viewChip": {
+              "x": 997.4375,
+              "y": 20,
+              "width": 108.5625,
+              "height": 34,
+              "right": 1106,
+              "bottom": 54
+            },
+            "status": {
+              "x": 16,
+              "y": 696.21875,
+              "width": 377,
+              "height": 89.78125,
+              "right": 393,
+              "bottom": 786
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 2,
+              "launchpad": 0
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "launchpad": {
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 14,
+              "width": 148,
+              "height": 46,
+              "right": 164,
+              "bottom": 60
+            },
+            "rollout": null,
+            "primary": {
+              "x": 1068,
+              "y": 740,
+              "width": 196,
+              "height": 46,
+              "right": 1264,
+              "bottom": 786
+            },
+            "viewChip": {
+              "x": 1150.109375,
+              "y": 14,
+              "width": 113.890625,
+              "height": 34,
+              "right": 1264,
+              "bottom": 48
+            },
+            "status": {
+              "x": 16,
+              "y": 696.21875,
+              "width": 368,
+              "height": 89.78125,
+              "right": 384,
+              "bottom": 786
+            }
+          },
+          "snapshot": {
+            "view": "launchpad",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 2,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "LAUNCHPAD",
+              "primary": "Back to workshop",
+              "backDisabled": false,
+              "rolloutHidden": true
+            }
+          }
+        },
+        "workshopAfterReturn": {
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 14,
+              "width": 148,
+              "height": 46,
+              "right": 164,
+              "bottom": 60
+            },
+            "rollout": {
+              "x": 1116,
+              "y": 14,
+              "width": 148,
+              "height": 46,
+              "right": 1264,
+              "bottom": 60
+            },
+            "primary": {
+              "x": 1068,
+              "y": 740,
+              "width": 196,
+              "height": 46,
+              "right": 1264,
+              "bottom": 786
+            },
+            "viewChip": {
+              "x": 997.4375,
+              "y": 20,
+              "width": 108.5625,
+              "height": 34,
+              "right": 1106,
+              "bottom": 54
+            },
+            "status": {
+              "x": 16,
+              "y": 696.21875,
+              "width": 377,
+              "height": 89.78125,
+              "right": 393,
+              "bottom": 786
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 3,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "canvasToggle": {
+          "removedAt": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 2,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": false,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 4,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Fit booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          },
+          "refitAt": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 5,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "launchpadSecond": {
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 14,
+              "width": 148,
+              "height": 46,
+              "right": 164,
+              "bottom": 60
+            },
+            "rollout": null,
+            "primary": {
+              "x": 1068,
+              "y": 740,
+              "width": 196,
+              "height": 46,
+              "right": 1264,
+              "bottom": 786
+            },
+            "viewChip": {
+              "x": 1150.109375,
+              "y": 14,
+              "width": 113.890625,
+              "height": 34,
+              "right": 1264,
+              "bottom": 48
+            },
+            "status": {
+              "x": 16,
+              "y": 696.21875,
+              "width": 368,
+              "height": 89.78125,
+              "right": 384,
+              "bottom": 786
+            }
+          },
+          "snapshot": {
+            "view": "launchpad",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 5,
+              "launchpad": 2
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "LAUNCHPAD",
+              "primary": "Back to workshop",
+              "backDisabled": false,
+              "rolloutHidden": true
+            }
+          }
+        },
+        "workshopFinal": {
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 14,
+              "width": 148,
+              "height": 46,
+              "right": 164,
+              "bottom": 60
+            },
+            "rollout": {
+              "x": 1116,
+              "y": 14,
+              "width": 148,
+              "height": 46,
+              "right": 1264,
+              "bottom": 60
+            },
+            "primary": {
+              "x": 1068,
+              "y": 740,
+              "width": 196,
+              "height": 46,
+              "right": 1264,
+              "bottom": 786
+            },
+            "viewChip": {
+              "x": 997.4375,
+              "y": 20,
+              "width": 108.5625,
+              "height": 34,
+              "right": 1106,
+              "bottom": 54
+            },
+            "status": {
+              "x": 16,
+              "y": 696.21875,
+              "width": 377,
+              "height": 89.78125,
+              "right": 393,
+              "bottom": 786
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 6,
+              "launchpad": 2
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        }
+      },
+      "consoleErrors": []
+    },
+    "portrait": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stableRects": {
+        "backWorkshop": {
+          "x": 10,
+          "y": 14,
+          "width": 118,
+          "height": 44,
+          "right": 128,
+          "bottom": 58
+        },
+        "backLaunchpad": {
+          "x": 10,
+          "y": 14,
+          "width": 118,
+          "height": 44,
+          "right": 128,
+          "bottom": 58
+        },
+        "primaryWorkshop": {
+          "x": 212,
+          "y": 786,
+          "width": 168,
+          "height": 44,
+          "right": 380,
+          "bottom": 830
+        },
+        "primaryLaunchpad": {
+          "x": 212,
+          "y": 786,
+          "width": 168,
+          "height": 44,
+          "right": 380,
+          "bottom": 830
+        },
+        "primaryPortraitCheck": {
+          "x": 212,
+          "y": 786,
+          "width": 168,
+          "height": 44,
+          "right": 380,
+          "bottom": 830
+        }
+      },
+      "buttonAnchors": {
+        "backLeft": 10,
+        "backTop": 14,
+        "primaryRight": 380,
+        "primaryBottom": 830
+      },
+      "renders": {
+        "workshop": 6,
+        "launchpad": 2
+      },
+      "steps": {
+        "workshopBefore": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 118,
+              "height": 44,
+              "right": 128,
+              "bottom": 58
+            },
+            "rollout": {
+              "x": 262,
+              "y": 14,
+              "width": 118,
+              "height": 44,
+              "right": 380,
+              "bottom": 58
+            },
+            "primary": {
+              "x": 212,
+              "y": 786,
+              "width": 168,
+              "height": 44,
+              "right": 380,
+              "bottom": 830
+            },
+            "viewChip": {
+              "x": 155.390625,
+              "y": 21,
+              "width": 96.609375,
+              "height": 30,
+              "right": 252,
+              "bottom": 51
+            },
+            "status": {
+              "x": 10,
+              "y": 746.5625,
+              "width": 190,
+              "height": 83.4375,
+              "right": 200,
+              "bottom": 830
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 0,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": false,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 1,
+              "launchpad": 0
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Fit booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "workshopAfterFit": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 118,
+              "height": 44,
+              "right": 128,
+              "bottom": 58
+            },
+            "rollout": {
+              "x": 262,
+              "y": 14,
+              "width": 118,
+              "height": 44,
+              "right": 380,
+              "bottom": 58
+            },
+            "primary": {
+              "x": 212,
+              "y": 786,
+              "width": 168,
+              "height": 44,
+              "right": 380,
+              "bottom": 830
+            },
+            "viewChip": {
+              "x": 155.390625,
+              "y": 21,
+              "width": 96.609375,
+              "height": 30,
+              "right": 252,
+              "bottom": 51
+            },
+            "status": {
+              "x": 10,
+              "y": 746.5625,
+              "width": 190,
+              "height": 83.4375,
+              "right": 200,
+              "bottom": 830
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 2,
+              "launchpad": 0
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "launchpad": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 118,
+              "height": 44,
+              "right": 128,
+              "bottom": 58
+            },
+            "rollout": null,
+            "primary": {
+              "x": 212,
+              "y": 786,
+              "width": 168,
+              "height": 44,
+              "right": 380,
+              "bottom": 830
+            },
+            "viewChip": {
+              "x": 282.1875,
+              "y": 14,
+              "width": 97.8125,
+              "height": 30,
+              "right": 380,
+              "bottom": 44
+            },
+            "status": {
+              "x": 10,
+              "y": 746.5625,
+              "width": 190,
+              "height": 83.4375,
+              "right": 200,
+              "bottom": 830
+            }
+          },
+          "snapshot": {
+            "view": "launchpad",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 2,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "LAUNCHPAD",
+              "primary": "Back to workshop",
+              "backDisabled": false,
+              "rolloutHidden": true
+            }
+          }
+        },
+        "workshopAfterReturn": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 118,
+              "height": 44,
+              "right": 128,
+              "bottom": 58
+            },
+            "rollout": {
+              "x": 262,
+              "y": 14,
+              "width": 118,
+              "height": 44,
+              "right": 380,
+              "bottom": 58
+            },
+            "primary": {
+              "x": 212,
+              "y": 786,
+              "width": 168,
+              "height": 44,
+              "right": 380,
+              "bottom": 830
+            },
+            "viewChip": {
+              "x": 155.390625,
+              "y": 21,
+              "width": 96.609375,
+              "height": 30,
+              "right": 252,
+              "bottom": 51
+            },
+            "status": {
+              "x": 10,
+              "y": 746.5625,
+              "width": 190,
+              "height": 83.4375,
+              "right": 200,
+              "bottom": 830
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 3,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "canvasToggle": {
+          "removedAt": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 2,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": false,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 4,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Fit booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          },
+          "refitAt": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 5,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "launchpadSecond": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 118,
+              "height": 44,
+              "right": 128,
+              "bottom": 58
+            },
+            "rollout": null,
+            "primary": {
+              "x": 212,
+              "y": 786,
+              "width": 168,
+              "height": 44,
+              "right": 380,
+              "bottom": 830
+            },
+            "viewChip": {
+              "x": 282.1875,
+              "y": 14,
+              "width": 97.8125,
+              "height": 30,
+              "right": 380,
+              "bottom": 44
+            },
+            "status": {
+              "x": 10,
+              "y": 746.5625,
+              "width": 190,
+              "height": 83.4375,
+              "right": 200,
+              "bottom": 830
+            }
+          },
+          "snapshot": {
+            "view": "launchpad",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 5,
+              "launchpad": 2
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "LAUNCHPAD",
+              "primary": "Back to workshop",
+              "backDisabled": false,
+              "rolloutHidden": true
+            }
+          }
+        },
+        "workshopFinal": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 118,
+              "height": 44,
+              "right": 128,
+              "bottom": 58
+            },
+            "rollout": {
+              "x": 262,
+              "y": 14,
+              "width": 118,
+              "height": 44,
+              "right": 380,
+              "bottom": 58
+            },
+            "primary": {
+              "x": 212,
+              "y": 786,
+              "width": 168,
+              "height": 44,
+              "right": 380,
+              "bottom": 830
+            },
+            "viewChip": {
+              "x": 155.390625,
+              "y": 21,
+              "width": 96.609375,
+              "height": 30,
+              "right": 252,
+              "bottom": 51
+            },
+            "status": {
+              "x": 10,
+              "y": 746.5625,
+              "width": 190,
+              "height": 83.4375,
+              "right": 200,
+              "bottom": 830
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 6,
+              "launchpad": 2
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        }
+      },
+      "consoleErrors": []
+    },
+    "portrait-small": {
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "stableRects": {
+        "backWorkshop": {
+          "x": 10,
+          "y": 14,
+          "width": 74.75,
+          "height": 44,
+          "right": 84.75,
+          "bottom": 58
+        },
+        "backLaunchpad": {
+          "x": 10,
+          "y": 14,
+          "width": 74.75,
+          "height": 44,
+          "right": 84.75,
+          "bottom": 58
+        },
+        "primaryWorkshop": {
+          "x": 210,
+          "y": 582,
+          "width": 140,
+          "height": 44,
+          "right": 350,
+          "bottom": 626
+        },
+        "primaryLaunchpad": {
+          "x": 210,
+          "y": 582,
+          "width": 140,
+          "height": 44,
+          "right": 350,
+          "bottom": 626
+        },
+        "primaryPortraitCheck": {
+          "x": 210,
+          "y": 582,
+          "width": 140,
+          "height": 44,
+          "right": 350,
+          "bottom": 626
+        }
+      },
+      "buttonAnchors": {
+        "backLeft": 10,
+        "backTop": 14,
+        "primaryRight": 350,
+        "primaryBottom": 626
+      },
+      "renders": {
+        "workshop": 7,
+        "launchpad": 2
+      },
+      "steps": {
+        "workshopBefore": {
+          "viewport": {
+            "width": 360,
+            "height": 640
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 74.75,
+              "height": 44,
+              "right": 84.75,
+              "bottom": 58
+            },
+            "rollout": {
+              "x": 254.75,
+              "y": 14,
+              "width": 95.25,
+              "height": 44,
+              "right": 350,
+              "bottom": 58
+            },
+            "primary": {
+              "x": 210,
+              "y": 582,
+              "width": 140,
+              "height": 44,
+              "right": 350,
+              "bottom": 626
+            },
+            "viewChip": {
+              "x": 165.421875,
+              "y": 22,
+              "width": 83.328125,
+              "height": 28,
+              "right": 248.75,
+              "bottom": 50
+            },
+            "status": {
+              "x": 10,
+              "y": 551.59375,
+              "width": 188,
+              "height": 74.40625,
+              "right": 198,
+              "bottom": 626
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 0,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": false,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 2,
+              "launchpad": 0
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Fit booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "workshopAfterFit": {
+          "viewport": {
+            "width": 360,
+            "height": 640
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 74.75,
+              "height": 44,
+              "right": 84.75,
+              "bottom": 58
+            },
+            "rollout": {
+              "x": 254.75,
+              "y": 14,
+              "width": 95.25,
+              "height": 44,
+              "right": 350,
+              "bottom": 58
+            },
+            "primary": {
+              "x": 210,
+              "y": 582,
+              "width": 140,
+              "height": 44,
+              "right": 350,
+              "bottom": 626
+            },
+            "viewChip": {
+              "x": 165.421875,
+              "y": 22,
+              "width": 83.328125,
+              "height": 28,
+              "right": 248.75,
+              "bottom": 50
+            },
+            "status": {
+              "x": 10,
+              "y": 551.59375,
+              "width": 188,
+              "height": 74.40625,
+              "right": 198,
+              "bottom": 626
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 3,
+              "launchpad": 0
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "launchpad": {
+          "viewport": {
+            "width": 360,
+            "height": 640
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 74.75,
+              "height": 44,
+              "right": 84.75,
+              "bottom": 58
+            },
+            "rollout": null,
+            "primary": {
+              "x": 210,
+              "y": 582,
+              "width": 140,
+              "height": 44,
+              "right": 350,
+              "bottom": 626
+            },
+            "viewChip": {
+              "x": 264.125,
+              "y": 14,
+              "width": 85.875,
+              "height": 28,
+              "right": 350,
+              "bottom": 42
+            },
+            "status": {
+              "x": 10,
+              "y": 551.59375,
+              "width": 188,
+              "height": 74.40625,
+              "right": 198,
+              "bottom": 626
+            }
+          },
+          "snapshot": {
+            "view": "launchpad",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 3,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "LAUNCHPAD",
+              "primary": "Back to workshop",
+              "backDisabled": false,
+              "rolloutHidden": true
+            }
+          }
+        },
+        "workshopAfterReturn": {
+          "viewport": {
+            "width": 360,
+            "height": 640
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 74.75,
+              "height": 44,
+              "right": 84.75,
+              "bottom": 58
+            },
+            "rollout": {
+              "x": 254.75,
+              "y": 14,
+              "width": 95.25,
+              "height": 44,
+              "right": 350,
+              "bottom": 58
+            },
+            "primary": {
+              "x": 210,
+              "y": 582,
+              "width": 140,
+              "height": 44,
+              "right": 350,
+              "bottom": 626
+            },
+            "viewChip": {
+              "x": 165.421875,
+              "y": 22,
+              "width": 83.328125,
+              "height": 28,
+              "right": 248.75,
+              "bottom": 50
+            },
+            "status": {
+              "x": 10,
+              "y": 551.59375,
+              "width": 188,
+              "height": 74.40625,
+              "right": 198,
+              "bottom": 626
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 4,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "canvasToggle": {
+          "removedAt": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 2,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": false,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 5,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Fit booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          },
+          "refitAt": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 6,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "launchpadSecond": {
+          "viewport": {
+            "width": 360,
+            "height": 640
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 74.75,
+              "height": 44,
+              "right": 84.75,
+              "bottom": 58
+            },
+            "rollout": null,
+            "primary": {
+              "x": 210,
+              "y": 582,
+              "width": 140,
+              "height": 44,
+              "right": 350,
+              "bottom": 626
+            },
+            "viewChip": {
+              "x": 264.125,
+              "y": 14,
+              "width": 85.875,
+              "height": 28,
+              "right": 350,
+              "bottom": 42
+            },
+            "status": {
+              "x": 10,
+              "y": 551.59375,
+              "width": 188,
+              "height": 74.40625,
+              "right": 198,
+              "bottom": 626
+            }
+          },
+          "snapshot": {
+            "view": "launchpad",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 6,
+              "launchpad": 2
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "LAUNCHPAD",
+              "primary": "Back to workshop",
+              "backDisabled": false,
+              "rolloutHidden": true
+            }
+          }
+        },
+        "workshopFinal": {
+          "viewport": {
+            "width": 360,
+            "height": 640
+          },
+          "rects": {
+            "back": {
+              "x": 10,
+              "y": 14,
+              "width": 74.75,
+              "height": 44,
+              "right": 84.75,
+              "bottom": 58
+            },
+            "rollout": {
+              "x": 254.75,
+              "y": 14,
+              "width": 95.25,
+              "height": 44,
+              "right": 350,
+              "bottom": 58
+            },
+            "primary": {
+              "x": 210,
+              "y": 582,
+              "width": 140,
+              "height": 44,
+              "right": 350,
+              "bottom": 626
+            },
+            "viewChip": {
+              "x": 165.421875,
+              "y": 22,
+              "width": 83.328125,
+              "height": 28,
+              "right": 248.75,
+              "bottom": 50
+            },
+            "status": {
+              "x": 10,
+              "y": 551.59375,
+              "width": 188,
+              "height": 74.40625,
+              "right": 198,
+              "bottom": 626
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 7,
+              "launchpad": 2
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        }
+      },
+      "consoleErrors": []
+    },
+    "phone-landscape": {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "stableRects": {
+        "backWorkshop": {
+          "x": 16,
+          "y": 8,
+          "width": 148,
+          "height": 40,
+          "right": 164,
+          "bottom": 48
+        },
+        "backLaunchpad": {
+          "x": 16,
+          "y": 8,
+          "width": 148,
+          "height": 40,
+          "right": 164,
+          "bottom": 48
+        },
+        "primaryWorkshop": {
+          "x": 656,
+          "y": 342,
+          "width": 172,
+          "height": 40,
+          "right": 828,
+          "bottom": 382
+        },
+        "primaryLaunchpad": {
+          "x": 656,
+          "y": 342,
+          "width": 172,
+          "height": 40,
+          "right": 828,
+          "bottom": 382
+        },
+        "primaryPortraitCheck": {
+          "x": 656,
+          "y": 342,
+          "width": 172,
+          "height": 40,
+          "right": 828,
+          "bottom": 382
+        }
+      },
+      "buttonAnchors": {
+        "backLeft": 16,
+        "backTop": 8,
+        "primaryRight": 828,
+        "primaryBottom": 382
+      },
+      "renders": {
+        "workshop": 7,
+        "launchpad": 2
+      },
+      "steps": {
+        "workshopBefore": {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 8,
+              "width": 148,
+              "height": 40,
+              "right": 164,
+              "bottom": 48
+            },
+            "rollout": {
+              "x": 680,
+              "y": 8,
+              "width": 148,
+              "height": 40,
+              "right": 828,
+              "bottom": 48
+            },
+            "primary": {
+              "x": 656,
+              "y": 342,
+              "width": 172,
+              "height": 40,
+              "right": 828,
+              "bottom": 382
+            },
+            "viewChip": {
+              "x": 561.4375,
+              "y": 11,
+              "width": 108.5625,
+              "height": 34,
+              "right": 670,
+              "bottom": 45
+            },
+            "status": {
+              "x": 16,
+              "y": 316.15625,
+              "width": 359.734375,
+              "height": 65.84375,
+              "right": 375.734375,
+              "bottom": 382
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 0,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": false,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 2,
+              "launchpad": 0
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Fit booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "workshopAfterFit": {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 8,
+              "width": 148,
+              "height": 40,
+              "right": 164,
+              "bottom": 48
+            },
+            "rollout": {
+              "x": 680,
+              "y": 8,
+              "width": 148,
+              "height": 40,
+              "right": 828,
+              "bottom": 48
+            },
+            "primary": {
+              "x": 656,
+              "y": 342,
+              "width": 172,
+              "height": 40,
+              "right": 828,
+              "bottom": 382
+            },
+            "viewChip": {
+              "x": 561.4375,
+              "y": 11,
+              "width": 108.5625,
+              "height": 34,
+              "right": 670,
+              "bottom": 45
+            },
+            "status": {
+              "x": 16,
+              "y": 316.15625,
+              "width": 359.734375,
+              "height": 65.84375,
+              "right": 375.734375,
+              "bottom": 382
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 3,
+              "launchpad": 0
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "launchpad": {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 8,
+              "width": 148,
+              "height": 40,
+              "right": 164,
+              "bottom": 48
+            },
+            "rollout": null,
+            "primary": {
+              "x": 656,
+              "y": 342,
+              "width": 172,
+              "height": 40,
+              "right": 828,
+              "bottom": 382
+            },
+            "viewChip": {
+              "x": 714.109375,
+              "y": 8,
+              "width": 113.890625,
+              "height": 34,
+              "right": 828,
+              "bottom": 42
+            },
+            "status": {
+              "x": 16,
+              "y": 316.15625,
+              "width": 359.734375,
+              "height": 65.84375,
+              "right": 375.734375,
+              "bottom": 382
+            }
+          },
+          "snapshot": {
+            "view": "launchpad",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 3,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "LAUNCHPAD",
+              "primary": "Back to workshop",
+              "backDisabled": false,
+              "rolloutHidden": true
+            }
+          }
+        },
+        "workshopAfterReturn": {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 8,
+              "width": 148,
+              "height": 40,
+              "right": 164,
+              "bottom": 48
+            },
+            "rollout": {
+              "x": 680,
+              "y": 8,
+              "width": 148,
+              "height": 40,
+              "right": 828,
+              "bottom": 48
+            },
+            "primary": {
+              "x": 656,
+              "y": 342,
+              "width": 172,
+              "height": 40,
+              "right": 828,
+              "bottom": 382
+            },
+            "viewChip": {
+              "x": 561.4375,
+              "y": 11,
+              "width": 108.5625,
+              "height": 34,
+              "right": 670,
+              "bottom": 45
+            },
+            "status": {
+              "x": 16,
+              "y": 316.15625,
+              "width": 359.734375,
+              "height": 65.84375,
+              "right": 375.734375,
+              "bottom": 382
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 1,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 4,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "canvasToggle": {
+          "removedAt": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 2,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": false,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 5,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Fit booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          },
+          "refitAt": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 6,
+              "launchpad": 1
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        },
+        "launchpadSecond": {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 8,
+              "width": 148,
+              "height": 40,
+              "right": 164,
+              "bottom": 48
+            },
+            "rollout": null,
+            "primary": {
+              "x": 656,
+              "y": 342,
+              "width": 172,
+              "height": 40,
+              "right": 828,
+              "bottom": 382
+            },
+            "viewChip": {
+              "x": 714.109375,
+              "y": 8,
+              "width": 113.890625,
+              "height": 34,
+              "right": 828,
+              "bottom": 42
+            },
+            "status": {
+              "x": 16,
+              "y": 316.15625,
+              "width": 359.734375,
+              "height": 65.84375,
+              "right": 375.734375,
+              "bottom": 382
+            }
+          },
+          "snapshot": {
+            "view": "launchpad",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 6,
+              "launchpad": 2
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "LAUNCHPAD",
+              "primary": "Back to workshop",
+              "backDisabled": false,
+              "rolloutHidden": true
+            }
+          }
+        },
+        "workshopFinal": {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "rects": {
+            "back": {
+              "x": 16,
+              "y": 8,
+              "width": 148,
+              "height": 40,
+              "right": 164,
+              "bottom": 48
+            },
+            "rollout": {
+              "x": 680,
+              "y": 8,
+              "width": 148,
+              "height": 40,
+              "right": 828,
+              "bottom": 48
+            },
+            "primary": {
+              "x": 656,
+              "y": 342,
+              "width": 172,
+              "height": 40,
+              "right": 828,
+              "bottom": 382
+            },
+            "viewChip": {
+              "x": 561.4375,
+              "y": 11,
+              "width": 108.5625,
+              "height": 34,
+              "right": 670,
+              "bottom": 45
+            },
+            "status": {
+              "x": 16,
+              "y": 316.15625,
+              "width": 359.734375,
+              "height": 65.84375,
+              "right": 375.734375,
+              "bottom": 382
+            }
+          },
+          "snapshot": {
+            "view": "workshop",
+            "site": {
+              "id": "earth-base",
+              "seed": 12612,
+              "revision": 3,
+              "objects": [
+                {
+                  "id": "room.workshop",
+                  "kind": "room",
+                  "type": "workshop",
+                  "worldX": -15,
+                  "worldZ": 0,
+                  "label": "Workshop bay"
+                },
+                {
+                  "id": "pad.launchpad",
+                  "kind": "launchpad",
+                  "worldX": -45,
+                  "worldZ": 0,
+                  "label": "Launch pad"
+                },
+                {
+                  "id": "rocket.prospector",
+                  "kind": "rocket",
+                  "rocketId": "prospector",
+                  "orientation": "east",
+                  "worldX": -44.285714285714285,
+                  "worldZ": 0,
+                  "elevation": 3.451377895752896,
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.77
+                  },
+                  "label": "Prospector"
+                },
+                {
+                  "id": "part.engine",
+                  "kind": "rocket-part",
+                  "partId": "engine",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "engine",
+                  "label": "Engine"
+                },
+                {
+                  "id": "part.fuel-tank",
+                  "kind": "rocket-part",
+                  "partId": "fuel-tank",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "fuel-tank",
+                  "label": "Fuel tank"
+                },
+                {
+                  "id": "part.lander",
+                  "kind": "rocket-part",
+                  "partId": "lander",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "lander",
+                  "label": "Lander module"
+                },
+                {
+                  "id": "part.booster",
+                  "kind": "rocket-part",
+                  "partId": "booster",
+                  "rocketId": "prospector",
+                  "fitted": true,
+                  "attachTo": "rocket.prospector",
+                  "attachSlot": "booster",
+                  "roomPlacement": {
+                    "roomId": "room.workshop",
+                    "x": 0.31
+                  },
+                  "label": "Solid booster set"
+                }
+              ]
+            },
+            "rocket": {
+              "id": "rocket.prospector",
+              "rocketId": "prospector",
+              "orientation": "east",
+              "fittedParts": [
+                "engine",
+                "fuel-tank",
+                "lander",
+                "booster"
+              ]
+            },
+            "siteCreates": 1,
+            "renderCounts": {
+              "workshop": 7,
+              "launchpad": 2
+            },
+            "terrainSamples": {
+              "launchpad": -1.5766249817975808,
+              "workshop": -0.7077682999908823
+            },
+            "overlay": {
+              "viewChip": "WORKSHOP",
+              "primary": "Remove booster",
+              "backDisabled": true,
+              "rolloutHidden": false
+            }
+          }
+        }
+      },
+      "consoleErrors": []
+    }
+  },
+  "narrow320": {
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "rects": {
+      "back": {
+        "x": 10,
+        "y": 14,
+        "width": 74.75,
+        "height": 44,
+        "right": 84.75,
+        "bottom": 58
+      },
+      "rollout": {
+        "x": 214.75,
+        "y": 14,
+        "width": 95.25,
+        "height": 44,
+        "right": 310,
+        "bottom": 58
+      },
+      "primary": {
+        "x": 170,
+        "y": 510,
+        "width": 140,
+        "height": 44,
+        "right": 310,
+        "bottom": 554
+      },
+      "viewChip": {
+        "x": 125.421875,
+        "y": 22,
+        "width": 83.328125,
+        "height": 28,
+        "right": 208.75,
+        "bottom": 50
+      },
+      "status": {
+        "x": 10,
+        "y": 452.828125,
+        "width": 148,
+        "height": 101.171875,
+        "right": 158,
+        "bottom": 554
+      }
+    },
+    "padRects": {
+      "back": {
+        "x": 10,
+        "y": 14,
+        "width": 74.75,
+        "height": 44,
+        "right": 84.75,
+        "bottom": 58
+      },
+      "rollout": null,
+      "primary": {
+        "x": 170,
+        "y": 510,
+        "width": 140,
+        "height": 44,
+        "right": 310,
+        "bottom": 554
+      },
+      "viewChip": {
+        "x": 224.125,
+        "y": 14,
+        "width": 85.875,
+        "height": 28,
+        "right": 310,
+        "bottom": 42
+      },
+      "status": {
+        "x": 10,
+        "y": 452.828125,
+        "width": 148,
+        "height": 101.171875,
+        "right": 158,
+        "bottom": 554
+      }
+    },
+    "consoleErrors": []
+  },
+  "finishedAt": "2026-12-17T03:40:05.980Z",
+  "ok": true
+}

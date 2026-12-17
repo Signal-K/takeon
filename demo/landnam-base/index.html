@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TakeOn × Landnám — one Earth base site</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="app" class="app" data-view="workshop">
+    <canvas id="world" class="world" aria-label="Earth base site: workshop interior and launchpad views"></canvas>
+    <div id="overlay" class="overlay">
+      <div class="overlay-row overlay-top">
+        <button type="button" id="back-button" class="ui-button ui-back" data-testid="back">Back</button>
+        <div class="top-right">
+          <span id="view-chip" class="view-chip" data-testid="view-chip">WORKSHOP</span>
+          <button type="button" id="rollout-button" class="ui-button ui-rollout" data-testid="rollout">Roll out →</button>
+        </div>
+      </div>
+      <div class="overlay-row overlay-bottom">
+        <div id="status-panel" class="status-panel" data-testid="status" aria-live="polite">
+          <span id="status-site" class="status-site"></span>
+          <span id="status-rocket" class="status-rocket"></span>
+          <span id="status-parts" class="status-parts"></span>
+          <span id="status-hint" class="status-hint"></span>
+        </div>
+        <button type="button" id="primary-button" class="ui-button ui-primary" data-testid="primary">Fit booster</button>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

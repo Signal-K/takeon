@@ -85,6 +85,38 @@ was needed engine-side for this pass; settlements/refineries/research-labs
 are called out there as a later module split, which the construction-scene
 work above already anticipates (open catalogs, no engine fork needed).
 
+## Base site: workshop and launchpad
+
+The audit in [`audit/landnam-takeon-asset-audit.md`](../audit/landnam-takeon-asset-audit.md)
+found that Landnam's workshop is a CSS/PNG plate screen while its launchpad
+(`LaunchPadView`) draws the Earth terrain with `facilities: []`, then paints
+the gantry separately and positions the rocket as a DOM image. The two views
+do not share a site. `@takeon/base-scene` now covers that handoff without a
+second terrain renderer.
+
+**Fix (base-scene 0.1.20, additive):** `createBaseSite({ id, seed, objects })`
+keeps placed objects (room, pad, rocket, parts) as plain data with stable ids,
+`revision` and `snapshot()`. Each object holds its placement (rocket pad seat
+and room slot, booster rack slot); parts attach to the rocket. `drawBaseScene`
+accepts `objects`
+(`layoutBaseObjects`) and a `view` camera crop (`createBaseCamera`) onto the
+same world coordinates. With no `view`/`objects`, the camera and draw-call
+trace are identical to 0.1.19. `@takeon/engine` is unchanged.
+
+The runnable proof is [`demo/landnam-base/`](../demo/landnam-base/README.md)
+(`npm run demo:landnam`): one seed-12612 site, a workshop window onto the
+launchpad, booster fit/remove, and Workshop → Launchpad → Workshop round trips
+checked in three viewports. Screenshots and JSON checks are in
+`audit/evidence/landnam-base-demo/`.
+
+To wire it into Landnam: vendor `@takeon/base-scene` 0.1.20, create one site
+object from the player's rocket record, use the canvas interior and window in
+`AgencyWorkshopScreen`, and pass the site's room, pad and rocket objects to
+`LaunchPadView` instead of its separate gantry draw and DOM rocket. Keep the
+vendored engine at `0.3.0-solar.1`: current TakeOn `0.3.0` HEAD lacks that
+tarball's `render/deploy` (`startRoverDeploy`) and the renderer/camera work on
+branch `freebuff/732cca0d3d686b5055b2e09c`.
+
 ## Summary of engine changes
 
 | Area | Before | After |
