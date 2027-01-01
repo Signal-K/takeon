@@ -5,6 +5,7 @@ export interface CoreCapabilities {
   protocolVersion: 1;
   /** Absent on older engine artifacts. */
   sharedContractVersion?: number;
+  authoringVersion?: number;
   sourceHash: string;
   orders: string[];
   commands: string[];
@@ -84,6 +85,18 @@ export interface ScienceDelivery {
   submit(submission: ScienceSubmission): Promise<ScienceReceipt>;
   receipt(requestId: string): Promise<ScienceReceipt>;
 }
+export interface SystemRequest { version: 1; universeId: string; systemId: string; loreRevision: string; seed: number; kind: 'known-solar' | 'fictional'; planetCount: number }
+export interface SystemManifest { version: 1; request: SystemRequest; dataKind: string; bodies: Array<{id:string; parentId:string; name:string; kind:string; templateId:string; seed:number; landable:boolean}> }
+export type AuthoredParams = Record<string, string | number | boolean>;
+export interface AuthoredObject { id:string; template:string; position:{x:number;y:number;z:number}; parameters:AuthoredParams }
+export interface AuthoredScene { id:string; template:string; siteId:string; camera:string; style:string; parameters:AuthoredParams; objects:AuthoredObject[] }
+export interface AuthoredLevel { id:string; sceneId:string; actions:Array<{operation:string;parameters:AuthoredParams}> }
+export interface GameManifest { schemaVersion:1; gameId:string; moduleRevision:string; registryVersion:string; system:SystemRequest; sites:Array<{bodyId:string;site:SharedSite}>; scenes:AuthoredScene[]; levels:AuthoredLevel[] }
+export interface AuthoringProposal { schemaVersion:1; baseDigest:string; addScenes:AuthoredScene[]; addLevels:AuthoredLevel[]; replaceLevels:AuthoredLevel[] }
+export interface ParameterSpec { kind:'number'|'integer'|'boolean'|'enum'|'object'|'dataset'; min?:number; max?:number; choices?:string[] }
+type ParameterRegistry=Record<string,ParameterSpec>;
+/** Trusted, game-owned registry: never accept this from the AI/model. */
+export interface GameRegistry { gameId:string;version:string;moduleRevision:string;templates:Record<string,{params:ParameterRegistry;cameras:string[];styles:string[];allowedActions:string[];allowedObjects:string[];view:'surface'|'orbit'}>;objects:Record<string,ParameterRegistry>;actions:Record<string,ParameterRegistry>;scienceDatasets:Record<string,ScienceProvenance>|null }
 export interface GoEngine {
   step(dtSeconds: number): CoreEvent[];
   order(kind: string, arg?: number): boolean;
@@ -105,6 +118,10 @@ export interface GoCore {
   createEngine(seed: number, bodyId: string): GoEngine;
   solarProfiles(): SolarProfile[];
   sharedWorld(request: SharedWorldRequest): SharedWorldManifest;
+  systemManifest(request:SystemRequest):SystemManifest;
+  validateGameManifest(manifest:GameManifest,registry:GameRegistry):string;
+  previewProposal(manifest:GameManifest,registry:GameRegistry,proposal:AuthoringProposal):GameManifest;
+  proposalSchema(manifest:GameManifest,registry:GameRegistry):Record<string,unknown>;
   styledSolarSample(point: VersionedSolarPoint): StyledSolarSample;
   solarLanding(request: SolarLandingRequest): SolarLanding;
 }
@@ -162,6 +179,23 @@ export function connectGoCore(transport: CoreTransport): GoCore {
           !Number.isSafeInteger(request.width) || !Number.isSafeInteger(request.height))
         throw new Error('takeon-core: invalid solar landing parameters');
       return call('solarLanding', { solar: request });
+    },
+    systemManifest(request) {
+      if(capabilities.authoringVersion!==1) throw new Error('takeon-core: authoring contract unavailable');
+      if(!Number.isInteger(request.seed)||request.seed<0||request.seed>0xffffffff||!Number.isInteger(request.planetCount)) throw new Error('takeon-core: invalid system parameters');
+      return call('systemManifest',{system:request});
+    },
+    validateGameManifest(manifest,registry) {
+      if(capabilities.authoringVersion!==1) throw new Error('takeon-core: authoring contract unavailable');
+      return call('authoringValidate',{authoring:{manifest,registry,proposal:null}});
+    },
+    previewProposal(manifest,registry,proposal) {
+      if(capabilities.authoringVersion!==1) throw new Error('takeon-core: authoring contract unavailable');
+      return call('authoringCandidate',{authoring:{manifest,registry,proposal}});
+    },
+    proposalSchema(manifest,registry) {
+      if(capabilities.authoringVersion!==1) throw new Error('takeon-core: authoring contract unavailable');
+      return call('authoringSchema',{authoring:{manifest,registry,proposal:null}});
     },
     createEngine(seed, bodyId) {
       if (!Number.isSafeInteger(seed)) throw new Error('takeon-core: seed must be a safe integer');

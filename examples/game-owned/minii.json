@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "gameId": "minii",
+  "moduleRevision": "takeon-authoring/v1-review",
+  "registryVersion": "1",
+  "system": {
+    "version": 1,
+    "universeId": "star-sailors",
+    "systemId": "sol",
+    "loreRevision": "preview-1",
+    "seed": 1969,
+    "kind": "known-solar",
+    "planetCount": 0
+  },
+  "sites": [
+    {
+      "bodyId": "earth",
+      "site": {
+        "version": 1,
+        "universeId": "star-sailors",
+        "siteId": "earth:observatory-demo",
+        "bodyId": "earth",
+        "loreRevision": "preview-1",
+        "styleVersion": 1,
+        "seed": 4290025165,
+        "latitude": -32,
+        "longitude": 115
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "observation-j",
+      "template": "observatory",
+      "siteId": "earth:observatory-demo",
+      "camera": "instrument-j",
+      "style": "minii-observatory",
+      "parameters": {
+        "instrument": "lightcurve"
+      },
+      "objects": [
+        {
+          "id": "readout",
+          "template": "readout",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "parameters": {}
+        }
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "id": "practice-observation",
+      "sceneId": "observation-j",
+      "actions": [
+        {
+          "operation": "inspect-evidence",
+          "parameters": {
+            "dataset": "training-lightcurve-v1",
+            "readout": "readout"
+          }
+        }
+      ]
+    }
+  ]
+}

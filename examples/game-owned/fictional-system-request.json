@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "universeId": "star-sailors",
+  "systemId": "fictional-alpha",
+  "loreRevision": "preview-1",
+  "seed": 1969,
+  "kind": "fictional",
+  "planetCount": 5
+}

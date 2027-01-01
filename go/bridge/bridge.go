@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	takeon "github.com/Signal-K/takeon-go"
+	"github.com/Signal-K/takeon-go/authoring"
 	"math"
 )
 
@@ -20,6 +21,8 @@ type SolarRequest struct {
 }
 
 type Request struct {
+	System      *takeon.SystemRequest      `json:"system"`
+	Authoring   json.RawMessage            `json:"authoring"`
 	SharedWorld *takeon.SharedWorldRequest `json:"sharedWorld"`
 	Solar       *SolarRequest              `json:"solar"`
 	Location    *takeon.LocationSpec       `json:"location"`
@@ -170,6 +173,37 @@ func (s *Session) Call(input string) string {
 	return string(b)
 }
 func (s *Session) dispatch(r Request) (any, error) {
+	if r.Op == "systemManifest" {
+		if r.System == nil {
+			return nil, fmt.Errorf("takeon: system request required")
+		}
+		return takeon.GenerateSystemManifest(*r.System)
+	}
+	if r.Op == "authoringValidate" || r.Op == "authoringCandidate" || r.Op == "authoringSchema" {
+		input, err := authoring.Decode[struct {
+			Manifest authoring.Manifest  `json:"manifest"`
+			Registry authoring.Registry  `json:"registry"`
+			Proposal *authoring.Proposal `json:"proposal"`
+		}](r.Authoring)
+		if err != nil {
+			return nil, err
+		}
+		if err = authoring.Validate(input.Manifest, input.Registry); err != nil {
+			return nil, err
+		}
+		switch r.Op {
+		case "authoringCandidate":
+			if input.Proposal == nil {
+				return nil, fmt.Errorf("takeon: proposal required")
+			}
+			return authoring.Candidate(input.Manifest, *input.Proposal, input.Registry)
+		case "authoringSchema":
+			return authoring.ProposalSchema(input.Manifest, input.Registry), nil
+		default:
+			return authoring.Digest(input.Manifest)
+		}
+	}
+
 	if r.Op == "sharedWorld" {
 		if r.SharedWorld == nil {
 			return nil, fmt.Errorf("takeon: shared world request required")
