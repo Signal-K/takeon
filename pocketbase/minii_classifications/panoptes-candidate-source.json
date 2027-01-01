@@ -1,0 +1,41 @@
+{
+  "provider": "Zooniverse Panoptes",
+  "projectId": 19413,
+  "workflowId": 22354,
+  "subjectId": 128047149,
+  "setId": 149187,
+  "frames": [
+    {
+      "ordinal": 1,
+      "sha256": "31c42c1d378cd3494d9ad6aeb3a633c90bdda8eaea394e8ccaa92606c2558d0f",
+      "size": 100370,
+      "width": 790,
+      "height": 790,
+      "sourceUrl": "https://panoptes-uploads.zooniverse.org/subject_location/0ed32a42-39b0-41be-aab6-ea9de5a4ae99.png"
+    },
+    {
+      "ordinal": 2,
+      "sha256": "abe9affd398beea97e682599b4aecd7e0db753a6844b468e8ff96b1eee99c3c6",
+      "size": 99591,
+      "width": 790,
+      "height": 790,
+      "sourceUrl": "https://panoptes-uploads.zooniverse.org/subject_location/70e88601-f401-4847-b32b-31a7dcf2fa32.png"
+    },
+    {
+      "ordinal": 3,
+      "sha256": "f6dee471bd3dc75cb10bac0723384a173c3555d885736362237c2654d1e27efc",
+      "size": 99021,
+      "width": 790,
+      "height": 790,
+      "sourceUrl": "https://panoptes-uploads.zooniverse.org/subject_location/98bcee84-b673-4cbc-b541-c2c9f3362379.png"
+    },
+    {
+      "ordinal": 4,
+      "sha256": "4d049b13191e655f71c35581e263ca757f36777d7a466d51aa51640685a406bf",
+      "size": 100571,
+      "width": 790,
+      "height": 790,
+      "sourceUrl": "https://panoptes-uploads.zooniverse.org/subject_location/9f7c363c-7376-4f89-bb68-1ba1c2d09bc7.png"
+    }
+  ]
+}

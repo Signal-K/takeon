@@ -1,0 +1,83 @@
+{
+  "adapter": "asteroid",
+  "project": 19413,
+  "subject": 123233252,
+  "workflow": 22354,
+  "verdict": "motion",
+  "reference": [
+    [
+      389.0,
+      399.0,
+      511.7021,
+      467.9961
+    ],
+    [
+      395.6667,
+      393.0,
+      511.1888,
+      465.6971
+    ],
+    [
+      395.0,
+      391.0,
+      507.6175,
+      466.6151
+    ],
+    [
+      399.0,
+      391.0,
+      508.7493,
+      465.6745
+    ]
+  ],
+  "dir": "dmp-known",
+  "label": "known main belt object (141784) 2002 NV13, project gold answer 0; four ordered source frames, no precise cadence metadata verified",
+  "dates": [
+    "2020-02-01 (ordered frame 1)",
+    "2020-02-01 (ordered frame 2)",
+    "2020-02-01 (ordered frame 3)",
+    "2020-02-01 (ordered frame 4)"
+  ],
+  "frames": [
+    {
+      "file": "frame-1.png",
+      "sha256": "4acfd186328f32fd457bb54de06865fa89d0117851b9fff0f6b8b44c14474966",
+      "width": 790,
+      "height": 790,
+      "size": 98475
+    },
+    {
+      "file": "frame-2.png",
+      "sha256": "0f7970377fd72dbec0512133beaf69e311fd5ed90fa46e858112303d05a16134",
+      "width": 790,
+      "height": 790,
+      "size": 98347
+    },
+    {
+      "file": "frame-3.png",
+      "sha256": "8aca7a270377f61893b4801c3a537c0fdc5d7930718d73344062786d08c52a22",
+      "width": 790,
+      "height": 790,
+      "size": 99924
+    },
+    {
+      "file": "frame-4.png",
+      "sha256": "7a4a23aa6d08ea6c79cf4f8dab6213dddffb5f346be891c828fcac6f1bdcc1ae",
+      "width": 790,
+      "height": 790,
+      "size": 99653
+    }
+  ],
+  "version": "dmp-known-nv13-motion-v1",
+  "lesson": "asteroid-motion-01",
+  "partner_submission": false,
+  "training_only": true,
+  "media_policy": "Private developer review only. Redistribution rights not established. Never deploy frame assets.",
+  "referenceCalibration": {
+    "method": "prepared-rgb-threshold-largest-8-connected-component-centroid-v2",
+    "units": "continuous original-source pixels, 0-origin, pixel centers offset +0.5",
+    "targetThreshold": 100,
+    "starThreshold": 180,
+    "datasetAndReceiptVersionUnchanged": true
+  }
+}

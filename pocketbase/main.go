@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"log"
 
+	mc "github.com/Signal-K/takeon/pocketbase/minii_classifications"
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase"
 	"github.com/pocketbase/pocketbase/core"
@@ -49,6 +50,9 @@ func main() {
 			log.Printf("takeon: catalog seed failed: %v", err)
 		}
 		registerRoutes(app, se)
+		if err := mc.Register(app, se, verifyWithSharedBackend); err != nil {
+			return err
+		}
 		return se.Next()
 	})
 
