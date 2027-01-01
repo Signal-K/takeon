@@ -1,0 +1,453 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "addLevels": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "collect-ore"
+                      ],
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "laserChargeSeconds": {
+                          "type": "number"
+                        },
+                        "quota": {
+                          "type": "integer"
+                        },
+                        "target": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "laserChargeSeconds",
+                        "quota",
+                        "target"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "parameters"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "meteor-hazard"
+                      ],
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "ratePerMinute": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "ratePerMinute"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "parameters"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "return-haul"
+                      ],
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "required": [],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "parameters"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "sceneId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "actions",
+          "id",
+          "sceneId"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "addScenes": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "camera": {
+            "enum": [
+              "arcade-side"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "objects": {
+            "items": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "material": {
+                          "enum": [
+                            "iron",
+                            "silica",
+                            "copper"
+                          ],
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "material",
+                        "quantity"
+                      ],
+                      "type": "object"
+                    },
+                    "position": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "z": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "z"
+                      ],
+                      "type": "object"
+                    },
+                    "template": {
+                      "enum": [
+                        "ore"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "parameters",
+                    "position",
+                    "template"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "size"
+                      ],
+                      "type": "object"
+                    },
+                    "position": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "z": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "z"
+                      ],
+                      "type": "object"
+                    },
+                    "template": {
+                      "enum": [
+                        "rock"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "parameters",
+                    "position",
+                    "template"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "rocket": {
+                "enum": [
+                  "starter",
+                  "surveyor"
+                ],
+                "type": "string"
+              },
+              "speed": {
+                "type": "number"
+              },
+              "terrain": {
+                "enum": [
+                  "regolith",
+                  "crater",
+                  "ridge"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "rocket",
+              "speed",
+              "terrain"
+            ],
+            "type": "object"
+          },
+          "siteId": {
+            "enum": [
+              "moon:imbrium-demo"
+            ],
+            "type": "string"
+          },
+          "style": {
+            "enum": [
+              "landnam-painted"
+            ],
+            "type": "string"
+          },
+          "template": {
+            "enum": [
+              "mining-field"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "camera",
+          "id",
+          "objects",
+          "parameters",
+          "siteId",
+          "style",
+          "template"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "baseDigest": {
+      "enum": [
+        "13612095ccbb54fbfa1c3ab1fb5513b0b2a39e8142cb6d34e8b71f22c8ae7d95"
+      ],
+      "type": "string"
+    },
+    "replaceLevels": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "collect-ore"
+                      ],
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "laserChargeSeconds": {
+                          "type": "number"
+                        },
+                        "quota": {
+                          "type": "integer"
+                        },
+                        "target": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "laserChargeSeconds",
+                        "quota",
+                        "target"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "parameters"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "meteor-hazard"
+                      ],
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "ratePerMinute": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "ratePerMinute"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "parameters"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "return-haul"
+                      ],
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "required": [],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "parameters"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "id": {
+            "enum": [
+              "first-haul"
+            ],
+            "type": "string"
+          },
+          "sceneId": {
+            "enum": [
+              "moon-field"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "actions",
+          "id",
+          "sceneId"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schemaVersion": {
+      "enum": [
+        1
+      ],
+      "type": "integer"
+    }
+  },
+  "required": [
+    "addLevels",
+    "addScenes",
+    "baseDigest",
+    "replaceLevels",
+    "schemaVersion"
+  ],
+  "type": "object"
+}

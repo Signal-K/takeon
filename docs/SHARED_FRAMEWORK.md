@@ -1,5 +1,7 @@
 # TakeOn — shared Star Sailors framework (review foundation v1)
 
+**Authoring direction clarification:** [Game-owned scenes and manifest workflow](GAME_OWNED_AUTHORING.md) supersedes any suggestion that authoring should revolve around exporting individual scenes. TakeOn is imported as a pinned module into each game repository; source files belong to each game. The prior standalone asset manifest import remains supported for compatibility.
+
 **Decision:** TakeOn is the Go-first cross-platform engine and development framework, not one specific Star Sailors game and not merely an asset exporter. Keep Node.js as the content/editor/development host; renderers, platform shells and per-game scene graphs remain adapters. A React authoring tool is acceptable; a player game is not a collection of React web pages. The target browser host should mount a scene tree, input and game loop in one canvas viewport, not Next route transitions for gameplay. Native Godot receives the same versioned content and scene contracts; there is no requirement to replace its rendering/physics with a duplicate UI stack.
 
 ## Source and preservation

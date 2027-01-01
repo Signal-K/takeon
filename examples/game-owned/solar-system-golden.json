@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "request": {
+    "version": 1,
+    "universeId": "star-sailors",
+    "systemId": "sol",
+    "loreRevision": "preview-1",
+    "seed": 1969,
+    "kind": "known-solar",
+    "planetCount": 0
+  },
+  "dataKind": "known-identities-stylized",
+  "bodies": [
+    {
+      "id": "sun",
+      "parentId": "",
+      "name": "Sun",
+      "kind": "star",
+      "templateId": "",
+      "seed": 3263540368,
+      "landable": false
+    },
+    {
+      "id": "mercury",
+      "parentId": "sun",
+      "name": "Mercury",
+      "kind": "planet",
+      "templateId": "mercury",
+      "seed": 3568980362,
+      "landable": true
+    },
+    {
+      "id": "venus",
+      "parentId": "sun",
+      "name": "Venus",
+      "kind": "planet",
+      "templateId": "venus",
+      "seed": 1764473286,
+      "landable": true
+    },
+    {
+      "id": "earth",
+      "parentId": "sun",
+      "name": "Earth",
+      "kind": "planet",
+      "templateId": "earth",
+      "seed": 4290025165,
+      "landable": true
+    },
+    {
+      "id": "mars",
+      "parentId": "sun",
+      "name": "Mars",
+      "kind": "planet",
+      "templateId": "mars",
+      "seed": 2903319012,
+      "landable": true
+    },
+    {
+      "id": "jupiter",
+      "parentId": "sun",
+      "name": "Jupiter",
+      "kind": "planet",
+      "templateId": "jupiter",
+      "seed": 1002286121,
+      "landable": false
+    },
+    {
+      "id": "saturn",
+      "parentId": "sun",
+      "name": "Saturn",
+      "kind": "planet",
+      "templateId": "saturn",
+      "seed": 2449916167,
+      "landable": false
+    },
+    {
+      "id": "uranus",
+      "parentId": "sun",
+      "name": "Uranus",
+      "kind": "planet",
+      "templateId": "uranus",
+      "seed": 934508069,
+      "landable": false
+    },
+    {
+      "id": "neptune",
+      "parentId": "sun",
+      "name": "Neptune",
+      "kind": "planet",
+      "templateId": "neptune",
+      "seed": 2441502978,
+      "landable": false
+    },
+    {
+      "id": "moon",
+      "parentId": "earth",
+      "name": "Moon",
+      "kind": "moon",
+      "templateId": "moon",
+      "seed": 2240389826,
+      "landable": true
+    },
+    {
+      "id": "phobos",
+      "parentId": "mars",
+      "name": "Phobos",
+      "kind": "moon",
+      "templateId": "phobos",
+      "seed": 3159621548,
+      "landable": true
+    },
+    {
+      "id": "deimos",
+      "parentId": "mars",
+      "name": "Deimos",
+      "kind": "moon",
+      "templateId": "deimos",
+      "seed": 3390734429,
+      "landable": true
+    },
+    {
+      "id": "io",
+      "parentId": "jupiter",
+      "name": "Io",
+      "kind": "moon",
+      "templateId": "io",
+      "seed": 4202528006,
+      "landable": true
+    },
+    {
+      "id": "europa",
+      "parentId": "jupiter",
+      "name": "Europa",
+      "kind": "moon",
+      "templateId": "europa",
+      "seed": 2820805808,
+      "landable": true
+    },
+    {
+      "id": "ganymede",
+      "parentId": "jupiter",
+      "name": "Ganymede",
+      "kind": "moon",
+      "templateId": "ganymede",
+      "seed": 3742691942,
+      "landable": true
+    },
+    {
+      "id": "callisto",
+      "parentId": "jupiter",
+      "name": "Callisto",
+      "kind": "moon",
+      "templateId": "callisto",
+      "seed": 4258509647,
+      "landable": true
+    },
+    {
+      "id": "titan",
+      "parentId": "saturn",
+      "name": "Titan",
+      "kind": "moon",
+      "templateId": "titan",
+      "seed": 3713944105,
+      "landable": true
+    },
+    {
+      "id": "enceladus",
+      "parentId": "saturn",
+      "name": "Enceladus",
+      "kind": "moon",
+      "templateId": "enceladus",
+      "seed": 516287148,
+      "landable": true
+    },
+    {
+      "id": "mimas",
+      "parentId": "saturn",
+      "name": "Mimas",
+      "kind": "moon",
+      "templateId": "mimas",
+      "seed": 3261356095,
+      "landable": true
+    },
+    {
+      "id": "tethys",
+      "parentId": "saturn",
+      "name": "Tethys",
+      "kind": "moon",
+      "templateId": "tethys",
+      "seed": 56894919,
+      "landable": true
+    },
+    {
+      "id": "dione",
+      "parentId": "saturn",
+      "name": "Dione",
+      "kind": "moon",
+      "templateId": "dione",
+      "seed": 719167724,
+      "landable": true
+    },
+    {
+      "id": "rhea",
+      "parentId": "saturn",
+      "name": "Rhea",
+      "kind": "moon",
+      "templateId": "rhea",
+      "seed": 4063392361,
+      "landable": true
+    },
+    {
+      "id": "iapetus",
+      "parentId": "saturn",
+      "name": "Iapetus",
+      "kind": "moon",
+      "templateId": "iapetus",
+      "seed": 2080203939,
+      "landable": true
+    },
+    {
+      "id": "miranda",
+      "parentId": "uranus",
+      "name": "Miranda",
+      "kind": "moon",
+      "templateId": "miranda",
+      "seed": 1603439995,
+      "landable": true
+    },
+    {
+      "id": "ariel",
+      "parentId": "uranus",
+      "name": "Ariel",
+      "kind": "moon",
+      "templateId": "ariel",
+      "seed": 1858839791,
+      "landable": true
+    },
+    {
+      "id": "umbriel",
+      "parentId": "uranus",
+      "name": "Umbriel",
+      "kind": "moon",
+      "templateId": "umbriel",
+      "seed": 1150241316,
+      "landable": true
+    },
+    {
+      "id": "titania",
+      "parentId": "uranus",
+      "name": "Titania",
+      "kind": "moon",
+      "templateId": "titania",
+      "seed": 2367724168,
+      "landable": true
+    },
+    {
+      "id": "oberon",
+      "parentId": "uranus",
+      "name": "Oberon",
+      "kind": "moon",
+      "templateId": "oberon",
+      "seed": 2242862092,
+      "landable": true
+    },
+    {
+      "id": "triton",
+      "parentId": "neptune",
+      "name": "Triton",
+      "kind": "moon",
+      "templateId": "triton",
+      "seed": 890901598,
+      "landable": true
+    },
+    {
+      "id": "eros",
+      "parentId": "sun",
+      "name": "Eros",
+      "kind": "asteroid",
+      "templateId": "eros",
+      "seed": 3835737261,
+      "landable": true
+    },
+    {
+      "id": "vesta",
+      "parentId": "sun",
+      "name": "Vesta",
+      "kind": "asteroid",
+      "templateId": "vesta",
+      "seed": 655778826,
+      "landable": true
+    },
+    {
+      "id": "itokawa",
+      "parentId": "sun",
+      "name": "Itokawa",
+      "kind": "asteroid",
+      "templateId": "itokawa",
+      "seed": 2372235812,
+      "landable": true
+    },
+    {
+      "id": "ryugu",
+      "parentId": "sun",
+      "name": "Ryugu",
+      "kind": "asteroid",
+      "templateId": "ryugu",
+      "seed": 2218642892,
+      "landable": true
+    },
+    {
+      "id": "psyche",
+      "parentId": "sun",
+      "name": "Psyche",
+      "kind": "asteroid",
+      "templateId": "psyche",
+      "seed": 2885466548,
+      "landable": true
+    },
+    {
+      "id": "bennu",
+      "parentId": "sun",
+      "name": "Bennu",
+      "kind": "asteroid",
+      "templateId": "bennu",
+      "seed": 455913965,
+      "landable": true
+    },
+    {
+      "id": "ceres",
+      "parentId": "sun",
+      "name": "Ceres",
+      "kind": "asteroid",
+      "templateId": "ceres",
+      "seed": 2413084938,
+      "landable": true
+    },
+    {
+      "id": "lutetia",
+      "parentId": "sun",
+      "name": "Lutetia",
+      "kind": "asteroid",
+      "templateId": "lutetia",
+      "seed": 2078478298,
+      "landable": true
+    }
+  ]
+}

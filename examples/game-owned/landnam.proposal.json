@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "baseDigest": "13612095ccbb54fbfa1c3ab1fb5513b0b2a39e8142cb6d34e8b71f22c8ae7d95",
+  "addScenes": [],
+  "addLevels": [],
+  "replaceLevels": [
+    {
+      "id": "first-haul",
+      "sceneId": "moon-field",
+      "actions": [
+        {
+          "operation": "collect-ore",
+          "parameters": {
+            "target": "iron-1",
+            "quota": 3,
+            "laserChargeSeconds": 1
+          }
+        },
+        {
+          "operation": "meteor-hazard",
+          "parameters": {
+            "ratePerMinute": 3
+          }
+        },
+        {
+          "operation": "return-haul",
+          "parameters": {}
+        }
+      ]
+    }
+  ]
+}
