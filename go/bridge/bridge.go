@@ -20,14 +20,15 @@ type SolarRequest struct {
 }
 
 type Request struct {
-	Solar    *SolarRequest        `json:"solar"`
-	Location *takeon.LocationSpec `json:"location"`
-	Module   *takeon.WorldState   `json:"module"`
-	Mission  *takeon.Mission      `json:"mission"`
-	Base     takeon.Vec2f         `json:"base"`
-	Tile     takeon.Vec2f         `json:"tile"`
-	Gain     takeon.Gain          `json:"gain"`
-	Raw      json.RawMessage      `json:"raw"`
+	SharedWorld *takeon.SharedWorldRequest `json:"sharedWorld"`
+	Solar       *SolarRequest              `json:"solar"`
+	Location    *takeon.LocationSpec       `json:"location"`
+	Module      *takeon.WorldState         `json:"module"`
+	Mission     *takeon.Mission            `json:"mission"`
+	Base        takeon.Vec2f               `json:"base"`
+	Tile        takeon.Vec2f               `json:"tile"`
+	Gain        takeon.Gain                `json:"gain"`
+	Raw         json.RawMessage            `json:"raw"`
 
 	Voxels   []int                   `json:"voxels"`
 	Op       string                  `json:"op"`
@@ -169,6 +170,12 @@ func (s *Session) Call(input string) string {
 	return string(b)
 }
 func (s *Session) dispatch(r Request) (any, error) {
+	if r.Op == "sharedWorld" {
+		if r.SharedWorld == nil {
+			return nil, fmt.Errorf("takeon: shared world request required")
+		}
+		return takeon.GenerateSharedWorld(*r.SharedWorld)
+	}
 	if r.Op == "module" {
 		switch r.Kind {
 		case "demo":

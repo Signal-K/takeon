@@ -3,6 +3,8 @@
  * live here: this module only loads WASM and translates its JSON boundary. */
 export interface CoreCapabilities {
   protocolVersion: 1;
+  /** Absent on older engine artifacts. */
+  sharedContractVersion?: number;
   sourceHash: string;
   orders: string[];
   commands: string[];
@@ -49,6 +51,39 @@ export interface SolarLanding {
   up: [number, number, number]; east: [number, number, number]; north: [number, number, number];
   stepDegrees: number; width: number; height: number; patch: StyledSolarSample[];
 }
+export interface SharedSite {
+  version: 1; universeId: string; siteId: string; bodyId: string;
+  loreRevision: string; styleVersion: number; seed: number; latitude: number; longitude: number;
+}
+export interface SharedWorldRequest {
+  site: SharedSite; stepDegrees: number; width: number; height: number; view: 'surface' | 'orbit';
+}
+export interface SharedWorldManifest {
+  version: 1; site: SharedSite; profile: SolarProfile; view: 'surface' | 'orbit';
+  dataKind: 'stylized-game-field'; patch: SolarLanding;
+}
+export interface ScienceProvenance {
+  provider: string; datasetId: string; subjectId: string; revision: string;
+  attribution: string; license: string; dataKind: 'observed' | 'synthetic-training';
+}
+export interface ScienceAsset { id: string; mediaType: string; sha256: string }
+export interface ScienceChallenge {
+  version: 1; challengeId: string; gameId: string; siteId: string; evidenceKind: string;
+  training: boolean; provenance: ScienceProvenance; assets: ScienceAsset[];
+}
+export interface ScienceSubmission {
+  version: 1; challengeId: string; requestId: string; decision: string;
+  marks: Array<{assetId: string; x: number; y: number}>;
+}
+export interface ScienceReceipt {
+  version: 1; receiptId: string; challengeId: string; requestId: string; status: string; training: boolean;
+}
+/** Authenticated application transport only; validation/receipts stay server-side. */
+export interface ScienceDelivery {
+  challenge(request: {gameId: string; siteId: string; evidenceKind: string}): Promise<ScienceChallenge>;
+  submit(submission: ScienceSubmission): Promise<ScienceReceipt>;
+  receipt(requestId: string): Promise<ScienceReceipt>;
+}
 export interface GoEngine {
   step(dtSeconds: number): CoreEvent[];
   order(kind: string, arg?: number): boolean;
@@ -69,6 +104,7 @@ export interface GoCore {
   readonly capabilities: CoreCapabilities;
   createEngine(seed: number, bodyId: string): GoEngine;
   solarProfiles(): SolarProfile[];
+  sharedWorld(request: SharedWorldRequest): SharedWorldManifest;
   styledSolarSample(point: VersionedSolarPoint): StyledSolarSample;
   solarLanding(request: SolarLandingRequest): SolarLanding;
 }
@@ -105,6 +141,15 @@ export function connectGoCore(transport: CoreTransport): GoCore {
   return {
     capabilities,
     solarProfiles: () => call('solarProfiles'),
+    sharedWorld(request) {
+      if (capabilities.sharedContractVersion !== 1) throw new Error('takeon-core: shared world contract unavailable');
+      validatePoint({id: request.site.bodyId, seed: request.site.seed,
+        latitude: request.site.latitude, longitude: request.site.longitude});
+      if (!Number.isSafeInteger(request.site.styleVersion) || !Number.isSafeInteger(request.site.version) ||
+          !Number.isFinite(request.stepDegrees) || !Number.isSafeInteger(request.width) || !Number.isSafeInteger(request.height))
+        throw new Error('takeon-core: invalid shared world parameters');
+      return call('sharedWorld', {sharedWorld: request});
+    },
     styledSolarSample(point) {
       validatePoint(point);
       if (!Number.isSafeInteger(point.styleVersion))
