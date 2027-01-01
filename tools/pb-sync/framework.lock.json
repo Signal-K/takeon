@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "services": {
+    "takeon": {
+      "repository": "https://github.com/Signal-K/takeon.git",
+      "commit": "af1e94689d6c8344535c4e277ad159d0d76d6dc2",
+      "source": "pocketbase",
+      "version": "v0.39.5",
+      "port": 8094,
+      "flyApp": "signal-k-takeon",
+      "files": {
+        "Dockerfile": "789ceee4109d502a214ffb0b4fcfbf8365293387f02e087783560e547043f314",
+        "auth.go": "c2c8a94c01ed3c84ceb34b407dd0f42a86133bb00bb5b0da2196d1debb982213",
+        "fly.toml": "c97019e5d961ebbdb85038bdebe64be97258746033e4745e5a5dcf177fa0a57e",
+        "go.mod": "62791dc9da73920179484f16f2d16e62666381dec41f72e90a5623689686ba12",
+        "go.sum": "237ac355f8f7b3aaeafd9d9967e34ee06306f9c7d9210a795c98a3b56332cb43",
+        "hooks.go": "ec996c740541acdaaf9c5d66b6a64bb1afa87606de9dd9b0b66b2c5f855705c3",
+        "main.go": "967342b43ba0d920a9581df41dd64d4575777f33e2ee9e4e035e6c27a2e59d18",
+        "pb_migrations/1760000000_takeon_collections.js": "36907cfb2186491861173033c749041bdbb004b68c7743560a53680cef8df655",
+        "routes.go": "7fdd01ef7c23c944000eb84c20b1e1b374a49fcc0a8f9b44950dbe302c0cf1a6",
+        "routes_test.go": "eb79ae15743af8370b3c1f80618efd9a1bdb28f886c1b99a6e8c2f2353a7116f",
+        "seed/bodies.json": "2a226babdd20c8b8dffac7c325929097ed92390790c318a8ca008d5ffc0aa32e",
+        "seed/parts.json": "5e4e8a45d2a2768d743b26715ae141628803f6f4f9baae4181af3af1b7cb9d01"
+      }
+    },
+    "hub": {
+      "repository": "https://github.com/Signal-K/tickets-please.git",
+      "commit": "c21ab5c7bd663463dc1894f9d80546d3b5f9ad1a",
+      "source": "backend",
+      "version": "v0.39.0",
+      "port": 8090,
+      "flyApp": "signal-k-pocketbase",
+      "files": null
+    }
+  }
+}
