@@ -1,0 +1,114 @@
+{
+  "gameId": "landnam",
+  "version": "1",
+  "moduleRevision": "takeon-authoring/v1-review",
+  "templates": {
+    "mining-field": {
+      "params": {
+        "rocket": {
+          "kind": "enum",
+          "min": 0,
+          "max": 0,
+          "choices": [
+            "starter",
+            "surveyor"
+          ]
+        },
+        "speed": {
+          "kind": "number",
+          "min": 1,
+          "max": 30,
+          "choices": null
+        },
+        "terrain": {
+          "kind": "enum",
+          "min": 0,
+          "max": 0,
+          "choices": [
+            "regolith",
+            "crater",
+            "ridge"
+          ]
+        }
+      },
+      "cameras": [
+        "arcade-side"
+      ],
+      "styles": [
+        "landnam-painted"
+      ],
+      "allowedActions": [
+        "collect-ore",
+        "meteor-hazard",
+        "return-haul"
+      ],
+      "allowedObjects": [
+        "ore",
+        "rock"
+      ],
+      "view": "surface"
+    }
+  },
+  "objects": {
+    "ore": {
+      "material": {
+        "kind": "enum",
+        "min": 0,
+        "max": 0,
+        "choices": [
+          "iron",
+          "silica",
+          "copper"
+        ]
+      },
+      "quantity": {
+        "kind": "integer",
+        "min": 1,
+        "max": 20,
+        "choices": null
+      }
+    },
+    "rock": {
+      "size": {
+        "kind": "number",
+        "min": 0.1,
+        "max": 10,
+        "choices": null
+      }
+    }
+  },
+  "actions": {
+    "collect-ore": {
+      "laserChargeSeconds": {
+        "kind": "number",
+        "min": 0.1,
+        "max": 4,
+        "choices": null
+      },
+      "quota": {
+        "kind": "integer",
+        "min": 1,
+        "max": 20,
+        "choices": null
+      },
+      "target": {
+        "kind": "object",
+        "min": 0,
+        "max": 0,
+        "choices": [
+          "ore"
+        ]
+      }
+    },
+    "meteor-hazard": {
+      "ratePerMinute": {
+        "kind": "integer",
+        "min": 0,
+        "max": 12,
+        "choices": null
+      }
+    },
+    "return-haul": {}
+  },
+  "scienceDatasets": null
+}
