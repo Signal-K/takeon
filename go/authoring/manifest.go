@@ -303,3 +303,13 @@ func Candidate(base Manifest, p Proposal, r Registry) (Manifest, error) {
 	}
 	return next, nil
 }
+
+// ValidateComponentTemplate validates a reusable object definition without
+// allowing unresolved object references. The host owns executable factories.
+func ValidateComponentTemplate(r Registry, template string, p Params) error {
+	spec, ok := r.Objects[template]
+	if !ok {
+		return fmt.Errorf("authoring: unregistered component template %s", template)
+	}
+	return paramsValid(p, spec, map[string]string{}, r.ScienceDatasets)
+}

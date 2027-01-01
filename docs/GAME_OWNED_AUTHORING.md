@@ -1,5 +1,7 @@
 # TakeOn imported by each game — authored scenes, not exported scenes
 
+The additive [game-local editor service](GAME_LOCAL_EDITOR.md) implements the repository scanner, scoped draft/apply boundary and sandbox transition proof.
+
 ## Architecture correction
 
 The source of truth is **each game repo**. Landnám, HM and Minii import a pinned release of TakeOn as a versioned Go/Node runtime and native Godot adapter. The TakeOn repo owns generic algorithms, contracts, authoring SDK and editor tools, not their scenes, levels or styles. The default workflow is not exporting each scene from an external editor. Open the game repository in its editor/dev host, edit files there, and Run the actual game scene against the same module. Optional asset conversion for offline Godot builds remains a build step, not an authoring workflow. The prior shared-world manifest importer remains supported.

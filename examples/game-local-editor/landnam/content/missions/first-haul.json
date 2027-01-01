@@ -1,0 +1,10 @@
+{
+  "id": "first-haul-mission",
+  "levelIds": [
+    "first-haul"
+  ],
+  "requires": [],
+  "components": [
+    "iron-template"
+  ]
+}

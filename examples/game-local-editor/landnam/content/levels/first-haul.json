@@ -1,0 +1,24 @@
+{
+  "id": "first-haul",
+  "sceneId": "moon-field",
+  "actions": [
+    {
+      "operation": "collect-ore",
+      "parameters": {
+        "target": "iron-1",
+        "quota": 2,
+        "laserChargeSeconds": 1
+      }
+    },
+    {
+      "operation": "meteor-hazard",
+      "parameters": {
+        "ratePerMinute": 3
+      }
+    },
+    {
+      "operation": "return-haul",
+      "parameters": {}
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "iron-template",
+  "template": "ore",
+  "parameters": {
+    "material": "iron",
+    "quantity": 6
+  }
+}
