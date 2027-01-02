@@ -881,3 +881,10 @@
 .tka-tree-row button:focus-visible{outline:2px solid #a78bfa;outline-offset:-2px}
 .tka-columns nav li ul{border-left:1px solid #50586c;margin-left:11px;padding-left:8px}
 @media(max-width:560px){.tka-tree-row .tka-tree-toggle,.tka-tree-spacer{flex-basis:44px}.tka-tree-row .tka-node{min-height:44px}}
+.tka-source-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tka-source-input{position:relative;height:65vh;max-height:600px;min-height:200px;background:#1c2027}
+.tka-source-input pre,.tka-source-input textarea{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0;padding:12px;border:0;border-radius:0;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;overflow:auto}
+.tka-source-input pre{pointer-events:none}.tka-source-input textarea{resize:none;background:transparent;color:transparent;caret-color:#dce4ef;outline-offset:-2px;-webkit-text-fill-color:transparent}
+.tka-source-input textarea::selection{background:#36485caa;color:transparent}
+.tka-inspector-fields{border:0;margin:0;padding:0;min-width:0}
+@media(max-width:560px){.tka-source-input{height:44vh}}

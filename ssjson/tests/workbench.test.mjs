@@ -69,3 +69,16 @@ test('bound existing level field uses game compiler; exact source and scene iden
  assert.throws(()=>acceptRuntimeProperty({currentSource:source,proposal:{...draft,after:'{}'},adapter}),/differs/);
  assert.equal(acceptRuntimeProperty({currentSource:source,proposal:draft,adapter}).source,draft.after);
 });
+
+test('free-text scene proposal validates exact bytes, ranges and registered types; no source mutation until accept',()=>{
+ const s=make(),text=original.replace('# keep this note','# revised note').replace('"height": 2','"height": 4');
+ assert.throws(()=>s.proposeSource({path:scene,text:original+'}',baseRevision:0}));
+ assert.throws(()=>s.proposeSource({path:scene,text:original.replace('"height": 2','"height": 999'),baseRevision:0}));
+ assert.throws(()=>s.proposeSource({path:scene,text:original.replace('"height": 2','"height": 2, "unregistered": 3'),baseRevision:0}));
+ assert.throws(()=>s.proposeSource({path:scene,text:original.replace('"parent":"body"','"parent":null'),baseRevision:0}));
+ const p=s.proposeSource({path:scene,text,baseRevision:0});
+ assert.equal(s.source(scene),original);assert.equal(s.previewSource(p).nodes[1].parameters.height,4);
+ assert.throws(()=>s.applySource({...p,range:{start:1,end:2}}));s.applySource(p);assert.equal(s.source(scene),text);
+ assert.throws(()=>s.applySource(p),/Stale/);assert.equal(s.undo(),true);assert.equal(s.source(scene),original);
+ assert.equal(s.redo(),true);assert.equal(s.source(scene),text);
+});

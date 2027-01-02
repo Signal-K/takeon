@@ -105,6 +105,53 @@ export class SceneAuthoringSession {
   sources.set(expected.path,{...f,source:expected.after,document:parseSSJSON(expected.after)});
   return this.#inspect(expected.path,sources);
  }
+ /** Opt-in source draft for a scene's registered parameters and notes. Keep
+  * legacy wrappers, identities, scene membership and unrelated metadata immutable. */
+ proposeSource({path,text,baseRevision}){
+  if(baseRevision!==this.#revision)fail('Stale source revision');
+  const file=this.#sources.get(path);if(!file||file.document.kind!=='scene'||own(file.document,'runtime'))fail('Only authored scenes support source editing');
+  const doc=parseSSJSON(text),old=file.document;
+  const stable=x=>Array.isArray(x)?x.map(stable):obj(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,stable(x[k])])):x;
+  const same=(a,b)=>JSON.stringify(stable(a))===JSON.stringify(stable(b));
+  const fixed=d=>Object.fromEntries(Object.entries(d).filter(([k])=>!['nodes','title','description'].includes(k)));
+  if(!same(fixed(doc),fixed(old)))fail('Source mode cannot change scene identity or unrelated metadata');
+  const a=old.nodes??[],b=doc.nodes??[];
+  if(a.length!==b.length)fail('Structural scene edits require a registered game adapter');
+  for(let i=0;i<a.length;i++){
+   const x=a[i],y=b[i];const metadata=n=>Object.fromEntries(Object.entries(n).filter(([k])=>k!=='parameters'));
+   if(!same(metadata(x),metadata(y)))fail('Structural scene edits require a registered game adapter');
+   const rules=own(this.#schemas,x.definition)?this.#schemas[x.definition]:{};
+   for(const k of new Set([...Object.keys(x.parameters??{}),...Object.keys(y.parameters??{})])){
+    if(same(x.parameters?.[k],y.parameters?.[k]))continue;
+    if(!own(rules,k)||!safeKey.test(k)||blocked.has(k))fail('Unregistered editable property: '+k);
+    if(own(y.parameters??{},k))validateRule(rules[k],y.parameters[k]);
+   }
+  }
+  const candidate=new Map(this.#sources);candidate.set(path,{...file,source:text,document:doc});this.#validate(candidate);
+  const resolved=this.#inspect(path,candidate);
+  for(const node of resolved.nodes)for(const p of node.properties)if(p.value!==undefined)validateRule(p.rule,p.value);
+  let start=0,end=file.source.length,other=text.length;
+  while(start<end&&start<other&&file.source[start]===text[start])start++;
+  while(end>start&&other>start&&file.source[end-1]===text[other-1]){end--;other--;}
+  return {kind:'source',path,baseRevision,before:file.source,after:text,range:{start,end},removed:file.source.slice(start,end),added:text.slice(start,other)};
+ }
+ #verifySource(proposal){
+  if(proposal.kind!=='source')fail('Expected source proposal');
+  const expected=this.proposeSource({path:proposal.path,text:proposal.after,baseRevision:proposal.baseRevision});
+  for(const key of ['before','after','removed','added'])if(proposal[key]!==expected[key])fail('Source proposal differs from exact preview');
+  if(proposal.range?.start!==expected.range.start||proposal.range?.end!==expected.range.end)fail('Source proposal range differs');
+  return expected;
+ }
+ previewSource(proposal){
+  const expected=this.#verifySource(proposal),f=this.#sources.get(expected.path),sources=new Map(this.#sources);
+  sources.set(expected.path,{...f,source:expected.after,document:parseSSJSON(expected.after)});
+  return this.#inspect(expected.path,sources);
+ }
+ applySource(proposal){
+  const expected=this.#verifySource(proposal);
+  if(expected.before===expected.after)return this.#revision;
+  this.#replace(expected.path,expected.after);this.#undo.push({path:expected.path,before:expected.before,after:expected.after});this.#redo=[];return this.#revision;
+ }
  /** A proposal is inert; the trusted caller must pass back the exact accepted edit. */
  apply(proposal){
   const expected=this.propose(proposal);

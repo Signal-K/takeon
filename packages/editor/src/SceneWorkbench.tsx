@@ -14,6 +14,7 @@ export type AuthoringNode = { id: string; parent: string | null; sourceRange?: {
 export type AuthoringScene = { sceneId: string; nodes: AuthoringNode[] };
 export type AuthoringRequest = { path: string; nodeId: string; key: string; value: Primitive; baseRevision: number };
 export type AuthoringProposal = AuthoringRequest & { kind: 'property'; before: string; after: string; removed: string; added: string; range: { start: number; end: number } };
+export type AuthoringSourceProposal = {kind:'source';path:string;baseRevision:number;before:string;after:string;range:{start:number;end:number};removed:string;added:string};
 export interface SceneWorkbenchSession {
   readonly revision: number;
   readonly files: { path: string; id: string; kind: string }[];
@@ -23,6 +24,9 @@ export interface SceneWorkbenchSession {
   propose(request: AuthoringRequest): AuthoringProposal;
   preview?(proposal: AuthoringProposal): AuthoringScene;
   apply(proposal: AuthoringProposal): number;
+  proposeSource?(request:{path:string;text:string;baseRevision:number}): AuthoringSourceProposal;
+  previewSource?(proposal:AuthoringSourceProposal): AuthoringScene;
+  applySource?(proposal:AuthoringSourceProposal): number;
   undo(): boolean;
   redo(): boolean;
 }
@@ -44,6 +48,10 @@ export function SceneWorkbench({ session, initialScene, renderScene, onChange, s
   const [pending, setPending] = useState<AuthoringProposal | null>(null);
   const [dismissed, setDismissed] = useState<AuthoringProposal>();
   const [error, setError] = useState('');
+  const [sourceDraft,setSourceDraft] = useState<{text:string;baseRevision:number}|null>(null);
+  const [sourceProposal,setSourceProposal] = useState<AuthoringSourceProposal|null>(null);
+  const editorInput=useRef<HTMLTextAreaElement>(null);
+  const editorMirror=useRef<HTMLPreElement>(null);
   const [treeOpen, setTreeOpen] = useState(true);
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -52,10 +60,13 @@ export function SceneWorkbench({ session, initialScene, renderScene, onChange, s
   const treePanel = useRef<HTMLElement>(null);
   const scene = session.inspect(path);
   const selected = scene.nodes.find(n => n.id === nodeId);
-  const proposal = pending ?? (suggestion !== dismissed ? suggestion : undefined);
+  const proposal = sourceDraft ? undefined : pending ?? (suggestion !== dismissed ? suggestion : undefined);
   const source = session.source(path);
+  const sourceMode=Boolean(sourceDraft);
+  const sourceCapable=Boolean(session.proposeSource && session.previewSource && session.applySource);
   let preview = scene;
   try { if (session.preview && proposal?.path===path && proposal.baseRevision===session.revision) preview=session.preview(proposal); } catch { /* invalid external suggestion stays uncommitted */ }
+  try{if(sourceProposal && session.previewSource && sourceProposal.baseRevision===session.revision)preview=session.previewSource(sourceProposal);}catch{/* review remains inert */}
   const displayed = (p: AuthoringProperty) => proposal?.path===path && proposal.nodeId===nodeId && proposal.key===p.key ? proposal.value : p.value;
   const attempt = (fn: () => void) => { try { fn(); setError(''); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } };
   const select = (id: string) => attempt(() => {
@@ -83,6 +94,10 @@ export function SceneWorkbench({ session, initialScene, renderScene, onChange, s
       return cuts.slice(0,-1).map((a,i)=><span key={a} className={'tka-token-'+t.kind+(range&&a>=range.start&&a<range.end?' tka-selected-source':'')} data-source-start={range?.start===a?true:undefined}>{text.slice(a,cuts[i+1])}</span>);
     });
   };
+  const beginSource=()=>{setPending(null);setDismissed(suggestion);setError('');setSourceProposal(null);setSourceDraft({text:source,baseRevision:session.revision});};
+  const rejectSource=()=>{setSourceDraft(null);setSourceProposal(null);setError('');};
+  const reviewSource=()=>attempt(()=>{if(sourceDraft&&session.proposeSource)setSourceProposal(session.proposeSource({path,text:sourceDraft.text,baseRevision:sourceDraft.baseRevision}));});
+  const changeText=(text:string)=>{setSourceDraft(d=>d?{...d,text}:d);setSourceProposal(null);setError('');};
   const choose = (p: AuthoringProperty, value: Primitive) => attempt(() => setPending(session.propose({ path, nodeId: nodeId!, key: p.key, value, baseRevision: session.revision })));
   const afterChange = (target: string) => { setPending(null); setDismissed(suggestion); refresh(n => n + 1); onChange?.(target, session.source(target)); };
   const history = (redo: boolean) => attempt(() => {
@@ -103,32 +118,42 @@ export function SceneWorkbench({ session, initialScene, renderScene, onChange, s
   return <div className="tka-workbench">
     <header className="tka-toolbar">
       <button aria-pressed={treeOpen} onClick={() => setTreeOpen(v => !v)}>Tree</button>
-      <select aria-label="Scene file" value={path} onChange={e => { setPath(e.currentTarget.value); setNodeId(null); setPending(null); setCollapsed(new Set()); }}>
+      <select aria-label="Scene file" disabled={sourceMode} value={path} onChange={e => { setPath(e.currentTarget.value); setNodeId(null); setPending(null); setCollapsed(new Set()); }}>
         {session.files.filter(f => f.kind === 'scene').map(f => <option key={f.path}>{f.path}</option>)}
       </select>
       <span>rev {session.revision}</span>
-      <button onClick={() => history(false)}>Undo</button><button onClick={() => history(true)}>Redo</button>
+      <button disabled={sourceMode} onClick={() => history(false)}>Undo</button><button disabled={sourceMode} onClick={() => history(true)}>Redo</button>
       <button aria-pressed={inspectorOpen} onClick={() => setInspectorOpen(v => !v)}>Inspector</button>
     </header>
     <div className="tka-columns" data-tree={treeOpen} data-inspector={inspectorOpen}>
       {treeOpen && <nav ref={treePanel} aria-label="Game object tree"><strong>Scene objects</strong><div className="tka-scene-root"><span aria-hidden="true">◫</span> {scene.sceneId}<small>{scene.nodes.length} objects</small></div><ul>{children(null)}</ul></nav>}
-      <section className="tka-source"><div className="tka-file">{path}</div>
-        <pre ref={sourcePanel} tabIndex={0} aria-label="Game-owned SSJSON source"><code>{proposal?.path === path && proposal.before === source ? <>{syntax(source,0,proposal.range.start)}<del>{syntax(source,proposal.range.start,proposal.range.end,false)}</del><ins>{syntax(proposal.after,proposal.range.start,proposal.range.start+proposal.added.length,false)}</ins>{syntax(source,proposal.range.end)}</> : syntax(source)}</code></pre>
+      <section className="tka-source"><div className="tka-file tka-source-heading">{path}{sourceCapable&&!sourceMode&&<button onClick={beginSource}>Edit source</button>}</div>
+        {sourceMode&&!sourceProposal?<div className="tka-source-input">
+          <pre ref={editorMirror} aria-hidden="true"><code>{syntax(sourceDraft!.text,0,sourceDraft!.text.length,false)}{'\n'}</code></pre>
+          <textarea autoFocus ref={editorInput} aria-label="Edit SSJSON draft" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={sourceDraft!.text} onChange={e=>changeText(e.currentTarget.value)}
+            onScroll={e=>{if(editorMirror.current){editorMirror.current.scrollTop=e.currentTarget.scrollTop;editorMirror.current.scrollLeft=e.currentTarget.scrollLeft;}}}
+            onKeyDown={e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const t=e.currentTarget;t.setRangeText('  ',t.selectionStart,t.selectionEnd,'end');changeText(t.value);}if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();reviewSource();}}}/>
+        </div>:
+        <pre ref={sourcePanel} tabIndex={0} aria-label="Game-owned SSJSON source"><code>{proposal?.path === path && proposal.before === source ? <>{syntax(source,0,proposal.range.start)}<del>{syntax(source,proposal.range.start,proposal.range.end,false)}</del><ins>{syntax(proposal.after,proposal.range.start,proposal.range.start+proposal.added.length,false)}</ins>{syntax(source,proposal.range.end)}</> : sourceProposal ? <>{syntax(source,0,sourceProposal.range.start)}<del>{syntax(source,sourceProposal.range.start,sourceProposal.range.end,false)}</del><ins>{syntax(sourceProposal.after,sourceProposal.range.start,sourceProposal.range.start+sourceProposal.added.length,false)}</ins>{syntax(source,sourceProposal.range.end)}</> : syntax(source)}</code></pre>}
+        {sourceMode&&<div className="tka-review"><strong>{sourceProposal?'Review source draft':'Unsaved source draft'}</strong>
+          {sourceProposal?<><button onClick={()=>attempt(()=>{session.applySource!(sourceProposal);rejectSource();afterChange(path);})}>Accept source</button><button onClick={()=>setSourceProposal(null)}>Continue editing</button></>:<button onClick={reviewSource}>Review source</button>}
+          <button onClick={rejectSource}>Discard source draft</button>
+        </div>}
         {selected&&!selected.sourceRange&&<small className="tka-file">No local authored span for {selected.id} (inherited or unmapped).</small>}
-        {proposal && <div className="tka-review"><strong>Proposed change</strong> <small>{proposal.nodeId} / {proposal.key}</small>
+        {proposal && !sourceMode && <div className="tka-review"><strong>Proposed change</strong> <small>{proposal.nodeId} / {proposal.key}</small>
           <button onClick={() => attempt(() => { session.apply(proposal); afterChange(proposal.path); })}>Accept</button>
           <button onClick={() => { setPending(null); setDismissed(suggestion); }}>Reject draft</button>
         </div>}
         {error && <p role="alert">{error}</p>}
       </section>
       <section className="tka-preview"><div className="tka-file">Scene preview {preview !== scene && <small>· draft</small>}</div>{renderScene(preview, nodeId, select)}</section>
-      {inspectorOpen && <aside aria-label="Selected object inspector"><strong>{selected?.title ?? 'Select an object'}</strong>{selected && <><small>{selected.definition}</small>
+      {inspectorOpen && <aside aria-label="Selected object inspector"><strong>{selected?.title ?? 'Select an object'}</strong>{selected && <><small>{selected.definition}</small><fieldset disabled={sourceMode} className="tka-inspector-fields">
         {selected.properties.map(p => <label key={p.key}>{p.key} <small>{p.origin}</small>
           {p.rule.type === 'boolean' ? <input type="checkbox" checked={Boolean(displayed(p))} onChange={e => choose(p, e.currentTarget.checked)} />
             : p.rule.type === 'enum' ? <select value={String(displayed(p) ?? '')} onChange={e => { const option = p.rule.values?.find(v => String(v) === e.currentTarget.value); if (option !== undefined) choose(p, option); }}>{p.rule.values?.map(v => <option key={String(v)} value={String(v)}>{String(v)}</option>)}</select>
             : p.rule.type === 'integer' || p.rule.type === 'number' ? <input type="number" min={p.rule.min} max={p.rule.max} step={p.rule.type === 'integer' ? 1 : 'any'} value={Number(displayed(p) ?? 0)} onChange={e => { if (e.currentTarget.value !== '') choose(p, e.currentTarget.valueAsNumber); }} />
             : <input key={String(p.value)} defaultValue={String(displayed(p) ?? '')} maxLength={p.rule.maxLength} onBlur={e => choose(p, e.currentTarget.value)} />}
-        </label>)}</>}</aside>}
+        </label>)}</fieldset></>}</aside>}
     </div>
   </div>;
 }

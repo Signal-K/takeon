@@ -6,6 +6,7 @@ export type Scene={sceneId:string;nodes:Node[]};
 export type Selection={path:string;nodeId:string};
 export type EditRequest={path:string;nodeId:string;key:string;value:Primitive;baseRevision:number};
 export type Proposal=EditRequest&{kind:'property';before:string;after:string;range:{start:number;end:number};removed:string;added:string};
+export type SourceProposal={kind:'source';path:string;baseRevision:number;before:string;after:string;range:{start:number;end:number};removed:string;added:string};
 export type RuntimeEntity={id:string;kind?:string;[key:string]:unknown};
 export type RuntimeSnapshot={entities:RuntimeEntity[]};
 export type Binding={nodeId:string;runtimeId:string};
@@ -22,6 +23,9 @@ export class SceneAuthoringSession {
  selectRuntime(path:string,runtimeId:string,snapshot:RuntimeSnapshot,bindings:Binding[]):Selection;
  propose(request:EditRequest):Proposal;
  preview(proposal:Proposal):Scene;
+ proposeSource(request:{path:string;text:string;baseRevision:number}):SourceProposal;
+ previewSource(proposal:SourceProposal):Scene;
+ applySource(proposal:SourceProposal):number;
  apply(proposal:Proposal):number;
  undo():boolean;redo():boolean;
  beginSandbox(seed:number,initial:unknown):unknown; sandbox():unknown; updateSandbox(state:unknown):unknown; discardSandbox():void;
