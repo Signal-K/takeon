@@ -26,3 +26,7 @@ export class SceneAuthoringSession {
  undo():boolean;redo():boolean;
  beginSandbox(seed:number,initial:unknown):unknown; sandbox():unknown; updateSandbox(state:unknown):unknown; discardSandbox():void;
 }
+export type RuntimePropertyAdapter<T>={id:string;sceneId:string;fields:Record<string,{path:(string|number)[];rule:Rule}>;compile:(runtime:Record<string,unknown>)=>T};
+export type RuntimeProposal<T>={kind:'runtime-property';id:string;sceneId:string;field:string;value:Primitive;before:string;after:string;range:{start:number;end:number};removed:string;added:string;compiled:T};
+export function proposeRuntimeProperty<T>(args:{source:string;field:string;value:Primitive;adapter:RuntimePropertyAdapter<T>}):RuntimeProposal<T>;
+export function acceptRuntimeProperty<T>(args:{currentSource:string;proposal:RuntimeProposal<T>;adapter:RuntimePropertyAdapter<T>}):{source:string;compiled:T};

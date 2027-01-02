@@ -122,3 +122,29 @@ export class SceneAuthoringSession {
  updateSandbox(state){if(!this.#sandbox||this.#sandbox.sourceRevision!==this.#revision)fail('Sandbox needs restart after source change');this.#sandbox.state=clone(state);return this.sandbox();}
  discardSandbox(){this.#sandbox=null;}
 }
+
+/** Game-specific compatibility adapter for an existing real level wrapper.
+ * Only the trusted host's explicit field registry supplies the path and rule;
+ * the existing game compiler must validate the complete candidate runtime.
+ * This is deliberately not an arbitrary JSON pointer editor. */
+export function proposeRuntimeProperty({source,field,value,adapter}){
+ const {document,spans}=inspectSSJSONSource(source);
+ if(document.kind!=='level'||!document.runtime||document.id!==adapter.id||document.runtime.id!==adapter.id||document.runtime.sceneId!==adapter.sceneId)fail('Runtime identity differs from registered adapter');
+ if(!own(adapter.fields,field))fail('Unknown runtime field');
+ const spec=adapter.fields[field];validateRule(spec.rule,value);
+ const path=spec.path;
+ if(!Array.isArray(path)||!path.length||path.length>32||path.some(k=>!(Number.isSafeInteger(k)&&k>=0)&&!(typeof k==='string'&&safeKey.test(k)&&!blocked.has(k))))fail('Invalid registered runtime path');
+ let current=document.runtime;for(const key of path){if(current===null||!own(current,key))fail('Bound runtime field missing');current=current[key];}
+ if(!primitive(current))fail('Runtime field must be primitive');
+ const span=spanAt(spans,['runtime',...path]);if(!span)fail('No source binding');
+ const added=JSON.stringify(value),after=source.slice(0,span.start)+added+source.slice(span.end);
+ const next=parseSSJSON(after);if(next.runtime.id!==adapter.id||next.runtime.sceneId!==adapter.sceneId)fail('Identity changed');
+ const compiled=adapter.compile(clone(next.runtime)); // trusted game-owned compiler, not source code
+ return {kind:'runtime-property',id:adapter.id,sceneId:adapter.sceneId,field,value,before:source,after,range:span,removed:source.slice(span.start,span.end),added,compiled};
+}
+export function acceptRuntimeProperty({currentSource,proposal,adapter}){
+ if(currentSource!==proposal.before)fail('Runtime source changed');
+ const expected=proposeRuntimeProperty({source:currentSource,field:proposal.field,value:proposal.value,adapter});
+ for(const key of ['id','sceneId','after','removed','added'])if(expected[key]!==proposal[key])fail('Runtime proposal differs from exact preview');
+ return {source:expected.after,compiled:expected.compiled};
+}

@@ -56,3 +56,16 @@ test('runtime selection uses explicit IDs and reports absent/unmapped objects; i
  const initial={items:2};s.beginSandbox(43,initial);s.updateSandbox({items:1});assert.equal(initial.items,2);assert.equal(s.source(scene),original);
  s.apply(s.propose({path:scene,nodeId:'mast',key:'height',value:4,baseRevision:0}));assert.throws(()=>s.updateSandbox({items:0}));s.discardSandbox();assert.equal(s.sandbox(),null);
 });
+
+test('bound existing level field uses game compiler; exact source and scene identity required',async()=>{
+ const {proposeRuntimeProperty,acceptRuntimeProperty}=await import('../workbench.mjs');
+ const source='# retain\n{"$format":"ssjson/0.1","id":"haul","kind":"level","runtime":{"id":"haul","sceneId":"moon-mining","quota":2,"charges":4}}';
+ const adapter={id:'haul',sceneId:'moon-mining',fields:{quota:{path:['quota'],rule:{type:'integer',min:1,max:10}}},compile:runtime=>{if(runtime.quota>=runtime.charges)throw Error('Insufficient charges');return {goal:runtime.quota}}};
+ const draft=proposeRuntimeProperty({source,field:'quota',value:3,adapter});assert.deepEqual(draft.compiled,{goal:3});
+ assert.equal(draft.removed,'2');assert.equal(draft.added,'3');assert.equal(draft.after,source.replace('"quota":2','"quota":3'));
+ assert.throws(()=>proposeRuntimeProperty({source,field:'charges',value:100,adapter}));
+ assert.throws(()=>proposeRuntimeProperty({source,field:'quota',value:9,adapter}),/Insufficient/);
+ assert.throws(()=>acceptRuntimeProperty({currentSource:source+' ',proposal:draft,adapter}),/changed/);
+ assert.throws(()=>acceptRuntimeProperty({currentSource:source,proposal:{...draft,after:'{}'},adapter}),/differs/);
+ assert.equal(acceptRuntimeProperty({currentSource:source,proposal:draft,adapter}).source,draft.after);
+});
