@@ -1,0 +1,27 @@
+{
+  "system": {
+    "version": 1,
+    "universeId": "star-sailors",
+    "systemId": "sol",
+    "loreRevision": "preview-1",
+    "seed": 1969,
+    "kind": "known-solar",
+    "planetCount": 0
+  },
+  "sites": [
+    {
+      "bodyId": "moon",
+      "site": {
+        "version": 1,
+        "universeId": "star-sailors",
+        "siteId": "moon:imbrium-demo",
+        "bodyId": "moon",
+        "loreRevision": "preview-1",
+        "styleVersion": 1,
+        "seed": 2240389826,
+        "latitude": 32,
+        "longitude": -15
+      }
+    }
+  ]
+}

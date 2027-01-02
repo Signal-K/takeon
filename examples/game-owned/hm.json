@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "gameId": "hm",
+  "moduleRevision": "takeon-authoring/v1-review",
+  "registryVersion": "1",
+  "system": {
+    "version": 1,
+    "universeId": "star-sailors",
+    "systemId": "sol",
+    "loreRevision": "preview-1",
+    "seed": 1969,
+    "kind": "known-solar",
+    "planetCount": 0
+  },
+  "sites": [
+    {
+      "bodyId": "moon",
+      "site": {
+        "version": 1,
+        "universeId": "star-sailors",
+        "siteId": "moon:imbrium-demo",
+        "bodyId": "moon",
+        "loreRevision": "preview-1",
+        "styleVersion": 1,
+        "seed": 2240389826,
+        "latitude": 32,
+        "longitude": -15
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "moon-course",
+      "template": "rover-course",
+      "siteId": "moon:imbrium-demo",
+      "camera": "rover-follow",
+      "style": "hm-diorama",
+      "parameters": {
+        "distanceM": 80,
+        "gravity": 1.62
+      },
+      "objects": [
+        {
+          "id": "finish",
+          "template": "route-marker",
+          "position": {
+            "x": 80,
+            "y": 0,
+            "z": 0
+          },
+          "parameters": {}
+        },
+        {
+          "id": "flag",
+          "template": "flag-zone",
+          "position": {
+            "x": 52,
+            "y": 0,
+            "z": 0
+          },
+          "parameters": {
+            "radiusM": 3
+          }
+        }
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "id": "moon-flag-training",
+      "sceneId": "moon-course",
+      "actions": [
+        {
+          "operation": "plant-flag",
+          "parameters": {
+            "target": "flag",
+            "payloadRequired": true
+          }
+        },
+        {
+          "operation": "drive-to",
+          "parameters": {
+            "target": "finish"
+          }
+        }
+      ]
+    }
+  ]
+}

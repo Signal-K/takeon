@@ -57,8 +57,18 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm install
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - run: npm ci
+      - name: Go shared framework, authoring and sandbox tests
+        working-directory: go
+        run: go test -p 1 ./...
       - run: npm run build -w @takeon/engine
+      - name: Independent game module and editor CLI smoke
+        shell: bash
+        run: bash scripts/check-unified-framework.sh
       - run: npm test -w @takeon/engine
       - run: npm run build -w @takeon/pixi
       - run: npm run build -w @takeon/ui

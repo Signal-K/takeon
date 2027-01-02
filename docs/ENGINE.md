@@ -8,7 +8,7 @@ is enforced in CI by `test/layering.test.ts` — lower layers may never import
 upward.
 
 ```
-util ──► world ──► sim ──► scene ──► render ──► input
+util ──► world ──► sim ──► scene ──► render ──► input          go ──► flight (space flight · orbit)
  │        │         │        │          │
  │        │         │        │          └── iso diorama · flat 2D map · entity parts
  │        │         │        └── renderer-agnostic frame description
@@ -72,6 +72,114 @@ on TakeOn may want no diorama at all.
 
 To add a third view (WebGL, Pixi, SVG…), implement `SceneView` and draw from
 `buildScene(sim)`; nothing else needs to know.
+
+## Space flight and orbit
+
+`flight/` is a second kind of scene beside the surface: a craft travelling
+between bodies, then circling one. Its rules run in the Go core
+(`go/flight.go`), like every other rule; the TypeScript side is the handle,
+the view and the embed.
+
+Control is limited on purpose. The craft keeps its course and its speed. The
+player can only:
+
+- **nudge** it inside a corridor (each axis -1..1) to avoid debris and fly
+  through boost cells and samples;
+- **boost**, spending one whole charge to go faster for a moment;
+- in orbit, **trim** the lap (x) and the height (y), and **mark** the site
+  passing underneath.
+
+`samples` sets how many pickups are samples rather than boost cells (0 for a
+host with no use for them) and `boostGain` how much charge a cell adds.
+
+A flight cannot be lost: a hit slows the craft and wears the hull, which never
+falls below 0.1. What a hit costs is the host's decision.
+
+```ts
+import { createFlightScene, getBody } from '@takeon/engine';
+
+const flight = createFlightScene({
+  canvas,
+  destination: getBody('mars')!,            // or a FlightBodyLook of your own
+  config: { seed: 7, duration: 60, debris: 0.4, pickups: 0.4, boostCharges: 1,
+            sites: [{ id: 'basin', label: 'North basin', angle: 1.2 }] },
+  onEvent: (e) => { /* phase · hit · pickup · sample · boost · lap · overhead · site */ },
+});
+flight.start();
+flight.snapshot(); // FlightHUD from Go: { phase, percent, boosts, canMark, prompt, … }
+```
+
+| Piece | Where | What it owns |
+|---|---|---|
+| Rules | `go/flight.go` | Corridor, collisions, boost, phases, orbit, sites, snapshot. Fixed 60 Hz |
+| Layout, HUD, touch | `go/flight_draw.go` | `FlightStage.Draw` → `FlightDraw`: every frame as screen-space shapes in paint order (camera, projection, craft lathe, fades, shake). `FlightHUDOf` words the HUD; `FlightTouchSteer` maps a finger to a nudge |
+| `FlightSim` | `flight/sim.ts` | Synchronous handle over the Go flight: `step`, `draw`, `hud`, `setCraft` |
+| `FlightBodyLook`, `bodyTexture`, `BodyRaster` | `flight/look.ts` | What a body looks like from space, as data and pixels. DOM-free |
+| `FlightCraftLook` | `flight/craft.ts` | The craft as sections along an axis (data; Go lays it out as a lathe) |
+| `FlightView` | `flight/view.ts` | Paints a `FlightDraw` on Canvas 2D, plus the sky, globe and limb textures |
+| `createFlightScene` | `flight/scene.ts` | Canvas embed: loop, keyboard and pointer steering, HUD |
+| iOS | `swift/Sources/TakeonCore/GoTakeonFlight.swift`, `TakeonFlightCanvas.swift` | `GoTakeonFlight` over `mobile.Flight`; `takeonPaintFlight` paints a `FlightDraw` into a SwiftUI `GraphicsContext` |
+| Android | `go/android/takeon-kotlin/.../TakeonFlight.kt`, `TakeonFlightPainter.kt` | `TakeonFlight` over `mobile.Flight`; `TakeonFlightPainter` paints a `FlightDraw` on an Android `Canvas` |
+
+**One picture on every platform.** The web, SwiftUI and Android views of a
+flight paint the same Go draw list, so they cannot drift apart. A native host
+is four calls a frame: feed input (`steer`, `steerToward` for a finger,
+`boost`, `mark`), `step(dt)`, `draw(width, height, dt)`, paint it; `hud()` gives
+the counts and the one line to show. Shapes are `ellipse`, `poly`, `line`,
+`glow` and `text`, plus `vignette` and three host textures placed by the list:
+`sky` (starfield, seeded by `skySeed`), `globe` (the destination ahead) and
+`limb` (the destination from orbit). A filled shape with `lit` is shaded across
+`lit` with the fill scaled 1.12, 0.92 and 0.42; that is how the craft and the
+debris read as solid.
+
+```swift
+let flight = try GoTakeonFlight(configJSON: #"{"seed":7,"duration":60,"debris":0.4,"pickups":0.4}"#)
+TakeonFlightCanvas(step: { dt, size in
+    try? flight.step(dt)
+    return try? flight.draw(width: size.width, height: size.height, dt: dt)
+}, touch: { flight.steerToward(tx: $0, ty: $1) }, release: { flight.steer(x: 0, y: 0) })
+```
+
+```kotlin
+val flight = TakeonFlight("""{"seed":7,"duration":60,"debris":0.4,"pickups":0.4}""")
+val painter = TakeonFlightPainter()
+// in onDraw(canvas): flight.step(dt); painter.paint(canvas, flight.draw(widthDp, heightDp, dt), density)
+```
+
+**Phases.** `departure → cruise → approach → orbit`, by course progress (0.08,
+0.86 and 1). The corridor only holds objects during cruise. `startPhase`
+mounts part of a flight: `'orbit'` is an in-orbit scene with no trip at all.
+
+**Who owns the clock.** By default the sim paces the trip over `duration`
+seconds. A host with its own persisted trip clock sets `hostPaced: true` and
+calls `setProgress(0..1)`; the corridor still scrolls and plays, and boosts and
+hits come back as events for the host to turn into time.
+
+**The corridor is endless and stored nowhere.** Objects are generated per
+60-unit segment from the seed, so a save holds only which ones were used.
+`snapshot()` / `resume` round-trip a flight exactly.
+
+**The view** is perspective drawn on Canvas 2D, with no GL dependency:
+
+- the destination is a real globe: an equirectangular surface map painted from
+  the look (seamless noise sampled on the sphere), rastered once into
+  per-pixel latitude, longitude and light, then looked up at a new rotation
+  each frame. Asteroids get an uneven outline, atmospheres a limb glow, gas
+  giants bands and rings;
+- corridor frames, dust streaks, debris and pickups are projected through one
+  camera and depth-sorted around the craft;
+- the craft is a lathe: every section is a run of lit rings along the axis, so
+  one description reads from behind in flight and from the side in orbit.
+  Describe a vehicle as `sections` (tail first), `fins` and `boosters`;
+- in orbit only the visible limb of a very large globe is rastered, and it
+  turns with the craft's angle.
+
+The view draws the world only. Text, buttons and meters belong to the host;
+`@takeon/ui` ships `<TakeOnFlight>` with a `FlightScreen` slot as stock chrome.
+
+Native hosts bind the same rules through `mobile.NewFlight(configJSON)`
+(`Steer`, `Boost`, `Mark`, `SetProgress`, `Step`, `Snapshot`) and draw with
+their own renderer.
 
 ## One place, many scenes
 
@@ -298,3 +406,82 @@ scenes.
 - **A view** — implement `SceneView`, draw from `buildScene`.
 - **A HUD component** — add a slot key in `@takeon/ui` and register the default.
 - **A gameplay rule** — it goes in `sim/`, with a test. Nowhere else.
+
+## Field module (KES-541)
+
+`src/field/` is a self-contained, opt-in model for mobile scenes. It sits apart from the voxel world and the isometric renderer, which are unchanged.
+
+- **`FieldTerrain`** is a continuous height function in metres, deterministic from `(recipe, seed)`.
+  - The five styles are `regolith`, `rust`, `carbon`, `metal` and `ice`.
+  - The landing area is always flat and clear, and the first deposits sit a short drive from it. `terrain.sources` holds full attribution for any real data, and `terrain.credits` holds a short HUD credit.
+- **Field PCG** (`pcg.ts`, KES-543) builds the surface from a recipe of layers, `{ kind, ...params }`. Each registered `FieldLayer` can have up to three passes:
+  - `prepare` places features before the grid is built.
+  - `shape` adds height and tone to each sample.
+  - `place` runs on the finished surface and can read height and slope.
+
+  Hosts add kinds with `registerFieldLayer` and pass `recipe` to compose their own; `recipeForStyle` gives the defaults. The built-in kinds are:
+  - `dem`: a seeded window of a real DTM in true metres. If the field is wider than the patch, the patch is stretched and its heights are scaled by the same factor, so slopes stay true. The landing moves to the flattest open ground.
+  - `craters`: a measured size–frequency power law, N(≥D) = a·D^-b. The default is the lunar small-crater equilibrium, a = 0.0794, b = 2.
+  - `boulders`: the Golombek–Rapp rock-abundance model, F(D) = k·e^(−qD).
+  - `dunes`, `relief`, `ridges` and `grain`: procedural shape and detail.
+  - `deposits`: ore in hollows.
+
+  Which recipe each body gets by default:
+  - The Moon starts from Kaguya Taurus-Littrow.
+  - Mars starts from HiRISE Jezero or Gale.
+  - Bodies with no surface data are procedural.
+- **Real DTM patches** (`dem.ts`, `dems.generated.ts`) are windows cut from USGS analysis-ready DTMs (CC0) by `scripts/fetch-field-dems.py`. The script uses rasterio and range-reads cloud-optimised GeoTIFFs. It picks the roughest window a rover can still drive and stores heights in decimetres. Hosts add their own with `registerFieldDem`.
+- **`FieldPlanner`** (`path.ts`) does tap-to-drive routing. It runs A* on a 1 m grid. Cells steeper than the rover can climb, or under a boulder (grown by the rover's half width), are closed. Open cells cost more the steeper they are. The path is then pulled tight into a few straight legs.
+- **`FieldVehicle`** is a skid-steer rover in continuous space.
+  - `follow(route)` drives a planned route by itself. Manual input drops the route. If the rover is held up for more than 1.2 s it gives up and calls `onStuck`.
+  - Manual input is a screen direction. The camera is north-up, so the screen direction is also the world direction.
+  - It turns toward the input and drives once it faces it.
+  - Slopes push back with the body's gravity, grades over `maxGrade` stop it, and boulders block it.
+  - It runs on a fixed 60 Hz step.
+- **`FieldRenderer`** (KES-543) is a WebGL2 3D view. It replaced the top-down canvas view, which read as tiny and upside-down on a phone.
+  - The camera is built for a phone held upright. It never turns, and it looks north and steeply down, about 60° on the surface and 62° in orbit, like a top-down action game. A low chase camera wasted half of a portrait screen on sky and squeezed the ground into a strip.
+  - It frames a fixed ground width across the narrow side of the screen (18 m on the surface, wide enough to see where to send the rover, and 26 m in orbit), so the rover is the same size on every phone. It leads the way the vehicle is moving, so the rover sits a little below centre with room ahead.
+  - The terrain is one mesh: 0.5 m inside the field, with a coarse apron out to the horizon.
+  - Shading is per pixel: a south-west sun, baked self-shadows, a tiling grain texture, wheel tracks, the vehicle's shadow, ore glow and the laser hit point.
+  - Boulders, ore crystals, the rover (wheels spin with the odometer) and the ship are low-poly meshes from `meshes.ts`.
+  - The laser beam, sparks and engine flares are additive billboards.
+  - The look is painted and inked, in the Out There: Omega manner. Lighting falls in cel bands, shadows lean plum and distance fades into a coloured haze. The scene renders off-screen into colour, normal and depth targets. A comic pass then draws navy ink lines where depth creases or normals break, adds hatching to the deepest shade, and applies a warm/plum grade, paper grain and a vignette. Lines fade with distance so the horizon stays painted.
+  - The sky is painted per style: saturated nebulae, stars and a banded, inked planet for airless bodies, and a lilac sky with warm cloud banks for rust. The steep camera rarely shows it.
+  - Models are outlined wherever they meet the ground, however far away the camera is. Fog and line fade scale with the camera distance.
+  - Over a crater rim, the camera tilts steeper rather than lose the rover behind it.
+  - The rover is the Landnam/TakeOn rover in 3D, part for part with the iso painter (`render/rover.ts`). Pass `rover` as a `RoverSpec` and `roverLookFromSpec` reads its fit-out:
+    - hull colour and chassis (scout, a longer hauler, a taller lab);
+    - six dark spoked wheels, or tracks;
+    - blue solar wings out to the sides, or an RTG;
+    - a camera mast with a white head and stereo eyes;
+    - a scanner whip with a cyan tip;
+    - a jointed tool arm, where the laser leaves;
+    - a cargo bed.
+
+    Every build also has the ribbed blue-grey aft tank, the white dish, the green charge strip and the amber beacon. There is no orange, as on the iso rover. Vertex colours are weathered at build time (`MeshBuilder.weather`).
+  - The mining ship is Landnam's (`laser/ship.png`, the minimal mine pass): a cream hull with a pointed nose, blue side and spine stripes, a blue-framed cockpit, a dorsal fin, a grey nozzle, landing legs and a ventral laser.
+  - Call `project()` to turn a world point into CSS pixels, and `pick()` to turn CSS pixels into a ground point.
+- **`FieldOrbiter`** is the mining ship on a low pass. It drifts north at orbital speed, the stick slides it east and west and trims the drift, and it comes round again at the south edge.
+- **`FieldMiner`** is the laser. It locks only onto surveyed ore within range (rover 7 m, orbit 45 m) and cuts until the deposit is empty. `depositScale` (opt-in) makes the bigger veins that orbit fields use.
+- **`mountFieldScene(canvas, opts)`** wires these together.
+  - `mode` is `surface` or `orbit`.
+  - On the surface the rover takes commands. Tap the ground and it plans a route and drives there. Tap surveyed ore and it drives into laser range and mines the ore until it is empty. Arrows and WASD steer by hand and cancel the order.
+  - Hosts can call `command(x, y)`, read `order` and listen on `onOrder`. The overlay draws the dotted route, a marker at the goal, and a red cross where a tap has no way through.
+  - In orbit, drag to steer, and a quick tap on surveyed ore aims the laser.
+  - Rockets and rovers never scan: a survey probe mapped the site before the ship was built. The seams it found (`surveyed`, every seam by default, or a list of ids) are on the ground from the first frame; `surveyed()` lists them and `reveal(ids)` adds a probe map that comes in mid-run.
+  - The host owns the HUD and calls `laser(on)`.
+  - Pass an `overlay` canvas to get the route, the drag ring (orbit) and pointers to off-screen ore. The pointers stay clear of the top gauge panel and the bottom thumb buttons.
+
+### Hosting the field (`@takeon/engine/field`)
+
+The 3D field (KES-541, KES-543) is its own entry point, `import { mountFieldScene } from '@takeon/engine/field'`, so a host can load it on demand without the iso engine. It only depends on `util/rng`, `util/noise` and `types`. For a host running a mining order:
+
+- `resources` lists ore by likelihood; the first one is always the seam nearest the landing, so list what the order wants first.
+- `capacity` is the hold size: the laser stops at it and a rover with a cargo bed shows a crate per quarter full.
+- `ship` picks the rocket on the orbit pass, one of Landnam's rocket types: `explorer` (default), `prospector` or `surveyor` (`FIELD_SHIP_KINDS`).
+- The rover is built from blocks on a 1 m grid, Haphazard Martians style: hex nodes, braced girders, wheels on the end columns, a blue Navcam mast at the front, one fitted part per bay. It is 1.8 m over the wheels.
+- `ORE_COLOURS` is mutable; write the host's mineral colours into it before mounting.
+- `terrain.credits` names the real DTM under Mars and Moon fields; show it.
+- Surveyed ore off screen, or hidden under the host's gauge panel (top left) or thumb buttons (bottom right), gets an edge pointer with its distance. Seams that point the same way (within 96 px) share one pointer, and pointers stay below the host's gauge panel and hint (at least 124 px from the top), labelled with the nearest distance and a count of the rest (`70 m +2`), so labels never overlap.
+
+Landnam mounts it in `FieldMiningScreen` for mining contracts (vendored as a 0.2.5 repack).

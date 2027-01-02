@@ -18,6 +18,7 @@ cd desktop && npm install && npm start   # optional Electron shell for the edito
 cd pocketbase && TAKEON_ALLOW_ANON=true go run . serve --http 127.0.0.1:8094
 node scripts/export-catalog.mjs   # regen pocketbase/seed/*.json after catalog edits
 node scripts/fetch-dem.mjs        # embed real MOLA/LOLA DEM patches (needs trek.nasa.gov)
+python3 scripts/fetch-field-dems.py  # cut real HiRISE/Kaguya DTM windows for field scenes (pip install rasterio numpy)
 ```
 
 Runtime verification recipe: `.claude/skills/verify/SKILL.md`.
@@ -31,6 +32,14 @@ Runtime verification recipe: `.claude/skills/verify/SKILL.md`.
   flattens a frame into renderer-agnostic entities; `render/` has two views
   (`IsoRenderer`, `FlatRenderer`) behind the `SceneView` interface. Architecture
   overview: `docs/ENGINE.md`.
+- **Space flight is its own scene family** (`flight/`, rules in `go/flight.go`): limited-control flight between
+  bodies and in-orbit scenes. It imports only `go` and `util`. See the "Space flight and orbit" section of
+  `docs/ENGINE.md`.
+- **Go decides the flight picture; platforms only paint it.** `go/flight_draw.go` lays out every frame as
+  screen-space shapes (`FlightDraw`), words the HUD (`FlightHUD`) and maps touch to steering. The web
+  (`flight/view.ts`), SwiftUI (`swift/.../TakeonFlightCanvas.swift`) and Android
+  (`go/android/.../TakeonFlightPainter.kt`) painters are thin and must not compute layout, camera, fades or
+  HUD text. A visual change to a flight goes in Go, then each painter only if it needs a new shape kind.
 - **Entity art is componentised**: the rover is a list of registered parts
   (`render/rover.ts`, `registerRoverPart`), the 2D view has a painter per entity
   kind (`registerFlatPainter`). Add hardware as a part, not as more branches.

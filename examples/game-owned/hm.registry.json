@@ -1,0 +1,80 @@
+{
+  "gameId": "hm",
+  "version": "1",
+  "moduleRevision": "takeon-authoring/v1-review",
+  "templates": {
+    "rover-course": {
+      "params": {
+        "distanceM": {
+          "kind": "number",
+          "min": 20,
+          "max": 500,
+          "choices": null
+        },
+        "gravity": {
+          "kind": "number",
+          "min": 0.01,
+          "max": 4,
+          "choices": null
+        }
+      },
+      "cameras": [
+        "rover-follow"
+      ],
+      "styles": [
+        "hm-diorama"
+      ],
+      "allowedActions": [
+        "drive-to",
+        "plant-flag"
+      ],
+      "allowedObjects": [
+        "route-marker",
+        "flag-zone"
+      ],
+      "view": "surface"
+    }
+  },
+  "objects": {
+    "flag-zone": {
+      "radiusM": {
+        "kind": "number",
+        "min": 0.5,
+        "max": 10,
+        "choices": null
+      }
+    },
+    "route-marker": {}
+  },
+  "actions": {
+    "drive-to": {
+      "target": {
+        "kind": "object",
+        "min": 0,
+        "max": 0,
+        "choices": [
+          "route-marker"
+        ]
+      }
+    },
+    "plant-flag": {
+      "payloadRequired": {
+        "kind": "boolean",
+        "min": 0,
+        "max": 0,
+        "choices": [
+          "true"
+        ]
+      },
+      "target": {
+        "kind": "object",
+        "min": 0,
+        "max": 0,
+        "choices": [
+          "flag-zone"
+        ]
+      }
+    }
+  },
+  "scienceDatasets": null
+}

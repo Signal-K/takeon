@@ -1,12 +1,13 @@
-import { Material, type Vec2 } from '../types.js';
-import type { Simulation } from '../sim/simulation.js';
+import { Material, type RoverState, type Structure, type Vec2 } from '../types.js';
+import type { SceneSource } from '../scene/source.js';
 import { DIRS } from '../sim/simulation.js';
 import { POWER_RANGE } from '../sim/structures.js';
 import { Camera } from './camera.js';
 import type { SceneView, ViewRotation } from './view.js';
-import { drawAnomaly, drawLaunch, drawStructure } from './entities.js';
+import { drawAnomaly, drawLaunch, drawStructure, launchArc } from './entities.js';
 import { drawRover } from './rover.js';
-import { project, TILE_H, TILE_W, TILE_Z, shade } from './sprites.js';
+import { drawSolid, rocketModel, roverModel, structureModel } from './solid.js';
+import { project, TILE_H, TILE_W, TILE_Z, shade, exposure } from './sprites.js';
 import { MATERIALS } from '../world/materials.js';
 import { skinBiome } from '../world/terrain.js';
 import { hash2, hash3 } from '../util/rng.js';
@@ -112,13 +113,27 @@ export type { ViewRotation } from './view.js';
  * Terrain is composited from cached per-chunk canvases (rebuilt only when
  * voxels change). The camera rotates in 90° steps via a rotated view layer.
  */
+/** Light on the cliff face toward the sun (+u), relative to flat ground. */
+const FACE_LIGHT_SUN = 0.86;
+/** Light on the cliff face across from it (+v): about the darkest lit slope. */
+const FACE_LIGHT_SIDE = 0.66;
+/** How far each strata band is pulled toward the surface material's colour (0 = raw strata). */
+const STRATA_TO_SURFACE = 0.85;
+
+function mixHex(a: string, b: string, t: number): string {
+  const x = parseInt(a.slice(1), 16);
+  const y = parseInt(b.slice(1), 16);
+  const c = (s: number) => Math.round(((x >> s) & 255) * (1 - t) + ((y >> s) & 255) * t);
+  return `#${((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, '0')}`;
+}
+
 export class IsoRenderer implements SceneView {
   readonly kind = 'iso' as const;
   readonly camera: Camera;
   rotation: ViewRotation = 0;
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
-  private sim: Simulation;
+  private sim: SceneSource;
   private terrainLayer: IsoTerrainLayer;
   private stars: { x: number; y: number; r: number; a: number }[] = [];
   private dpr = 1;
@@ -132,11 +147,35 @@ export class IsoRenderer implements SceneView {
   private ambient!: AmbientProfile;
   private lastDrawMs = 0;
   /** Smooth per-frame clock for animation (sim.time only ticks at 10 Hz). */
-  private renderTime = 0;
+  /** Seconds of drawn time; `propLaunches` are stamped against it. */
+  renderTime = 0;
   /** Host-planned route, drawn as a presentation-only surface overlay. */
   private route: readonly Vec2[] = [];
   /** Draw the rover. Off until the game turns it on: a landscape has no vehicle in it unless one is brought. */
   showRover = false;
+  /** Faint survey grid on terrain tops. Hosts that want a clean diorama turn it off before the first draw. */
+  fieldGrid = true;
+  /** Pulse a gold ring on the route's last point (a host-shown goal). */
+  routeGoalRing = false;
+  /**
+   * Structures drawn but not simulated (a diorama's outpost). They never reach
+   * the sim, the economy or a save; they read as powered. Presentation only.
+   */
+  props: Structure[] = [];
+  /** Rocket launches drawn but not simulated; `t` is in render seconds (`renderTime`). */
+  propLaunches: { pos: Vec2; t: number }[] = [];
+  /** Draw landmark anomalies (wreckage, spires…) even before a scan. A diorama that frames something else turns this off. */
+  showAnomalies = true;
+  /** Rover size relative to its stock art (which is drawn large to read on a phone field). Presentation only. */
+  roverScale = 1;
+  /**
+   * `sprite`: the stock three-quarter drawing (`rover.ts`). `solid`: the rover
+   * modelled in world units and drawn through the terrain's projection
+   * (`solid.ts`), so it keeps the ground's perspective at any elevation.
+   */
+  art: 'sprite' | 'solid' = 'sprite';
+  /** Outline the tile the rover faces (a driving aid). A diorama turns it off. */
+  facingHint = true;
   /** Smoothed visual heading; simulation heading remains discrete/deterministic. */
   private visualFacing = 0;
   // ── Adaptive resolution ───────────────────────────────────────────────
@@ -148,7 +187,7 @@ export class IsoRenderer implements SceneView {
   private frameEma = 16;
   private lastQualityMs = 0;
 
-  constructor(canvas: HTMLCanvasElement, sim: Simulation, camera: Camera = new Camera()) {
+  constructor(canvas: HTMLCanvasElement, sim: SceneSource, camera: Camera = new Camera()) {
     this.canvas = canvas;
     this.sim = sim;
     this.camera = camera;
@@ -158,15 +197,28 @@ export class IsoRenderer implements SceneView {
     this.terrainLayer = new IsoTerrainLayer(sim.world, (g, u, v, proj) => this.drawColumnV(g, u, v, proj, 1));
     this.initStars();
     this.activate();
-    const r = sim.rover;
-    const v = this.toView(r.pos.x, r.pos.y);
-    this.camera.centerOnTile(v.x, v.y, sim.world.height(r.pos.x, r.pos.y));
+    const r = this.focusTileXY();
+    const v = this.toView(r.x, r.y);
+    this.camera.centerOnTile(v.x, v.y, Math.max(0, sim.world.height(r.x, r.y)));
     this.ambient = this.ambientProfile();
     this.spawnCritters();
     this.spawnFlora();
     this.spawnFlyers();
     this.lastDrawMs = nowMs();
-    this.visualFacing = sim.rover.facing;
+    this.visualFacing = sim.rover?.facing ?? 0;
+  }
+
+  /**
+   * The tile the view is about: the rover's, or the landing site when the
+   * source has no rover (a survey or replay with no vehicle, KES-212).
+   */
+  private focusTileXY(): Vec2 {
+    return this.sim.rover?.pos ?? this.sim.landingSite;
+  }
+
+  /** The smooth point the view is about, interpolated during rover moves. */
+  private focusPoint(): Vec2 {
+    return this.sim.rover?.renderPos ?? this.sim.landingSite;
   }
 
   /** Show a host-planned route without storing it in world state or a save. */
@@ -210,10 +262,11 @@ export class IsoRenderer implements SceneView {
     if (rotation === this.rotation) return;
     this.rotation = rotation;
     this.terrainLayer.invalidateAll();
-    const r = this.sim.rover;
-    const v = this.toView(r.renderPos.x, r.renderPos.y);
-    this.camera.centerOnTile(v.x, v.y, this.sim.world.height(r.pos.x, r.pos.y));
-    this.camera.follow = true;
+    const f = this.focusPoint();
+    const t = this.focusTileXY();
+    const v = this.toView(f.x, f.y);
+    this.camera.centerOnTile(v.x, v.y, Math.max(0, this.sim.world.height(t.x, t.y)));
+    this.camera.follow = this.sim.rover != null;
   }
 
   rotateClockwise(): void {
@@ -256,12 +309,12 @@ export class IsoRenderer implements SceneView {
 
   /**
    * Set the backing-store size from CSS size × effective DPR. The device
-   * pixel ratio is capped at 1.5 (past that the extra pixels cost fill rate
-   * with no visible payoff on a smoothed iso scene) and further scaled by
+   * pixel ratio is capped at 2 (1.5 left phone screens visibly soft; the
+   * terrain chunks are baked at the same density, see IsoTerrainLayer) and further scaled by
    * `renderScale`, which the frame-rate governor tunes down on slow devices.
    */
   private applyBacking(): void {
-    this.dpr = Math.min(this.reqDpr, 1.5) * this.renderScale;
+    this.dpr = Math.min(this.reqDpr, 2) * this.renderScale;
     this.canvas.width = Math.max(1, Math.round(this.cssW * this.dpr));
     this.canvas.height = Math.max(1, Math.round(this.cssH * this.dpr));
   }
@@ -316,27 +369,42 @@ export class IsoRenderer implements SceneView {
     const pB = proj(u + 0.5, v + 0.5, cs[2]);
     const pL = proj(u - 0.5, v + 0.5, cs[3]);
 
+    // The column's surface material: its top, and the colour its faces lean to.
+    const m = world.get(w.x, w.y, h) || Material.Regolith;
+    const topColor = this.tinted(m, 0);
+
     // ── Cliff faces first (they sit behind/below the top) ──────────────
     const hSE = this.heightV(u + 1, v);
     const hSW = this.heightV(u, v + 1);
-    if (cs[1] > hSE + 0.01 || cs[2] > hSE + 0.01 || hSE < 0) {
-      this.drawFace(g, proj, scale, w.x, w.y, u + 0.5, v - 0.5, cs[1], u + 0.5, v + 0.5, cs[2], hSE, 2);
+    // A face's foot follows the neighbour's smoothed surface along the shared
+    // edge, not its flat column height: a smoothed neighbour dips below that,
+    // and the gap read as black notches under every step.
+    const nSE = hSE >= 0 ? this.tileCorners(u + 1, v, hSE) : null;
+    const nSW = hSW >= 0 ? this.tileCorners(u, v + 1, hSW) : null;
+    const seA = nSE ? nSE[0] : hSE;
+    const seB = nSE ? nSE[3] : hSE;
+    const swA = nSW ? nSW[1] : hSW;
+    const swB = nSW ? nSW[0] : hSW;
+    if (cs[1] > seA + 0.01 || cs[2] > seB + 0.01 || hSE < 0) {
+      this.drawFace(g, proj, scale, w.x, w.y, u + 0.5, v - 0.5, cs[1], u + 0.5, v + 0.5, cs[2], hSE, 2, topColor, seA, seB);
     }
-    if (cs[2] > hSW + 0.01 || cs[3] > hSW + 0.01 || hSW < 0) {
-      this.drawFace(g, proj, scale, w.x, w.y, u + 0.5, v + 0.5, cs[2], u - 0.5, v + 0.5, cs[3], hSW, 1);
+    if (cs[2] > swA + 0.01 || cs[3] > swB + 0.01 || hSW < 0) {
+      this.drawFace(g, proj, scale, w.x, w.y, u + 0.5, v + 0.5, cs[2], u - 0.5, v + 0.5, cs[3], hSW, 1, topColor, swA, swB);
     }
 
     // ── Top polygon ─────────────────────────────────────────────────────
-    const m = world.get(w.x, w.y, h) || Material.Regolith;
     const def = MATERIALS[m];
-    const topColor = this.tinted(m, 0);
-    // Lighting: sun from screen top-left; slope toward it brightens.
-    // Ground tone varies in smooth organic blobs (low-frequency noise) plus
-    // a whisper of per-tile grain — no checkerboard, Crashlands-style patches.
-    const slope = (cs[0] - cs[2]) * 0.16 + (cs[3] - cs[1]) * 0.07;
-    const blob = (fbm2(w.x * 0.11, w.y * 0.11, this.sim.seed ^ 0x600d, 3) - 0.5) * 0.34;
-    const grain = (hash2(w.x, w.y, 0xf00d) - 0.5) * def.jitter * 0.6;
-    const bright = Math.max(0.62, Math.min(1.36, 1 + slope + blob + grain));
+    // Lighting: one sun from screen top-left, the same one the entity art uses.
+    // Slopes away from it darken more than slopes toward it brighten, so relief
+    // reads by its shadow side on dark ground too. Ground tone varies in soft
+    // organic blobs plus a whisper of per-tile grain, kept small so patches
+    // never read as a second light. `exposure` rolls highlights off, so pale
+    // ground keeps its colour instead of clipping to white.
+    const facing = (cs[0] - cs[2]) * 0.2 + (cs[3] - cs[1]) * 0.09;
+    const slope = facing > 0 ? facing * 0.75 : facing * 1.3;
+    const blob = (fbm2(w.x * 0.11, w.y * 0.11, this.sim.seed ^ 0x600d, 3) - 0.5) * 0.18;
+    const grain = (hash2(w.x, w.y, 0xf00d) - 0.5) * def.jitter * 0.5;
+    const bright = Math.max(0.58, Math.min(1.24, 1 + slope + blob + grain));
 
     g.beginPath();
     g.moveTo(pT.x, pT.y);
@@ -344,13 +412,15 @@ export class IsoRenderer implements SceneView {
     g.lineTo(pB.x, pB.y);
     g.lineTo(pL.x, pL.y);
     g.closePath();
-    g.fillStyle = shade(topColor, bright);
+    g.fillStyle = exposure(topColor, bright);
     g.fill();
     // Faint field grid, re-projected with the tile so the higher camera
     // still reads as a surveyed surface rather than a painted blob.
-    g.strokeStyle = 'rgba(186, 214, 230, 0.32)';
-    g.lineWidth = Math.max(0.6, 0.75 * scale);
-    g.stroke();
+    if (this.fieldGrid) {
+      g.strokeStyle = 'rgba(186, 214, 230, 0.32)';
+      g.lineWidth = Math.max(0.6, 0.75 * scale);
+      g.stroke();
+    }
 
     // Soil texture: clipped speckles, grain streaks and occasional pebbles.
     // A caller may request just the stable base polygon for a low-detail
@@ -371,7 +441,7 @@ export class IsoRenderer implements SceneView {
         const bm = skinBiome(ws.x, ws.y, this.sim.seed);
         if (bm === m) continue;
         const sp = proj(u + du, v + dv, cz);
-        g.fillStyle = shade(this.tinted(bm, 0), bright);
+        g.fillStyle = exposure(this.tinted(bm, 0), bright);
         g.beginPath();
         g.ellipse(sp.x, sp.y, TILE_W * 0.25 * scale, TILE_H * 0.28 * scale, 0, 0, Math.PI * 2);
         g.fill();
@@ -400,17 +470,17 @@ export class IsoRenderer implements SceneView {
         g.beginPath();
         g.ellipse(p.x + pr * 0.3, p.y + pr * 0.35, pr, pr * 0.55, 0, 0, Math.PI * 2);
         g.fill();
-        g.fillStyle = shade(topColor, bright * (r2 > 0.5 ? 1.18 : 0.8));
+        g.fillStyle = exposure(topColor, bright * (r2 > 0.5 ? 1.18 : 0.8));
         g.beginPath();
         g.ellipse(p.x, p.y, pr, pr * 0.6, 0, 0, Math.PI * 2);
         g.fill();
       } else if (r3 < 0.6) {
         // Grain fleck.
-        g.fillStyle = shade(topColor, bright * (r1 > 0.5 ? 1.14 : 0.84));
+        g.fillStyle = exposure(topColor, bright * (r1 > 0.5 ? 1.14 : 0.84));
         g.fillRect(p.x, p.y, 1.4 * scale, 0.9 * scale);
       } else {
         // Wind streak along the diamond axis.
-        g.strokeStyle = shade(topColor, bright * 0.9);
+        g.strokeStyle = exposure(topColor, bright * 0.9);
         g.lineWidth = 0.5 * scale;
         g.beginPath();
         g.moveTo(p.x - 3 * scale, p.y + 1.2 * scale);
@@ -471,7 +541,7 @@ export class IsoRenderer implements SceneView {
       // Ice/crystal shards — pale spires, same soft shading as the terrain.
       const tint = m === Material.Ice ? this.tinted(Material.Ice, 0) : this.tinted(m, 0);
       for (const [dx, h] of [[-3, 6], [0.5, 9], [3.5, 5]] as [number, number][]) {
-        g.fillStyle = shade(tint, 1.15 + h * 0.01);
+        g.fillStyle = exposure(tint, 1.15 + h * 0.01);
         g.strokeStyle = outline;
         g.lineWidth = 0.8 * s;
         g.beginPath();
@@ -486,7 +556,7 @@ export class IsoRenderer implements SceneView {
       // Rounded rock cluster.
       const rockHex = this.tinted(Material.Rock, 0);
       for (const [dx, dy, r] of [[-2.5, 0.5, 3.2], [2, 1, 2.4], [0.2, -1.2, 2.1]] as [number, number, number][]) {
-        g.fillStyle = shade(rockHex, bright * (1.05 - Math.abs(dx) * 0.05));
+        g.fillStyle = exposure(rockHex, bright * (1.05 - Math.abs(dx) * 0.05));
         g.strokeStyle = outline;
         g.lineWidth = 0.9 * s;
         g.beginPath();
@@ -513,20 +583,28 @@ export class IsoRenderer implements SceneView {
     zb: number,
     neighbourH: number,
     colorIdx: 1 | 2,
+    /** The column's own top colour: strata bands lean toward it. */
+    surfaceHex: string,
+    /** The neighbour's surface height under each end of the edge. */
+    footA = neighbourH,
+    footB = neighbourH,
   ): void {
     const world = this.sim.world;
     // An absent neighbour is the true rim of the world, not empty map space.
     // Give it a substantial stratified cutaway so an asteroid/planet feels
     // like a contained chunk of geology in the diorama. Interior cliffs keep
     // their exact simulation-derived height.
-    const bottom = Math.min(edgeFaceBottom(neighbourH), Math.min(za, zb));
+    const rim = neighbourH < 0;
+    const footAz = Math.min(za, rim ? edgeFaceBottom(neighbourH) : footA);
+    const footBz = Math.min(zb, rim ? edgeFaceBottom(neighbourH) : footB);
+    const bottom = Math.min(footAz, footBz);
     const top = Math.max(za, zb);
     if (top <= bottom + 0.01) return;
 
     const pa = proj(ua, va, za);
     const pb = proj(ub, vb, zb);
-    const pa0 = proj(ua, va, bottom);
-    const pb0 = proj(ub, vb, bottom);
+    const pa0 = proj(ua, va, footAz);
+    const pb0 = proj(ub, vb, footBz);
 
     g.beginPath();
     g.moveTo(pa.x, pa.y);
@@ -537,11 +615,20 @@ export class IsoRenderer implements SceneView {
     g.save();
     g.clip();
 
-    // Strata bands: each z level filled with that voxel's material colour.
+    // Strata bands: each z level takes that voxel's material colour, pulled
+    // toward the surface material so a step reads as the same ground cut open.
+    // Deep rock on dark worlds is near-black; unblended, steps read as holes.
     for (let z = Math.floor(bottom); z <= Math.ceil(top); z++) {
       const mz = world.get(wx, wy, Math.max(0, Math.min(world.maxHeight - 1, z)));
       const band = 1 + (hash3(wx, wy, z, 0x50a1) - 0.5) * 0.12;
-      g.fillStyle = shade(this.tinted(mz === Material.Air ? Material.Rock : mz, colorIdx), band);
+      // One sun (KES-547): a face is the ground's own colour under the light it
+      // gets. Terrain slopes are lit from the +u/+v (south-east) side, so the
+      // +u face (colorIdx 2) is nearly as bright as flat ground and the +v face
+      // sits near the darkest slope. Each material's separate side colours
+      // were near-black on dark worlds, so steps read as holes in the ground.
+      const light = colorIdx === 2 ? FACE_LIGHT_SUN : FACE_LIGHT_SIDE;
+      const strata = mixHex(this.tinted(mz === Material.Air ? Material.Rock : mz, 0), surfaceHex, STRATA_TO_SURFACE);
+      g.fillStyle = exposure(strata, band * light);
       const t1 = proj(ua, va, z + 1);
       const t2 = proj(ub, vb, z + 1);
       const b1 = proj(ua, va, z);
@@ -564,7 +651,7 @@ export class IsoRenderer implements SceneView {
     // Contact-shadow gradient toward the base of the cliff.
     const gr = g.createLinearGradient(0, Math.min(pa.y, pb.y), 0, Math.max(pa0.y, pb0.y));
     gr.addColorStop(0, 'rgba(12,8,26,0)');
-    gr.addColorStop(1, 'rgba(12,8,26,0.38)');
+    gr.addColorStop(1, 'rgba(12,8,26,0.18)');
     g.fillStyle = gr;
     g.fillRect(
       Math.min(pa.x, pb.x, pa0.x, pb0.x),
@@ -609,38 +696,42 @@ export class IsoRenderer implements SceneView {
 
     // Camera follow (in view space, on the smoothed surface).
     const rover = sim.rover;
+    const focus = this.focusPoint();
     const rz = this.roverZ();
-    const rv = this.toView(rover.renderPos.x, rover.renderPos.y);
-    if (camera.follow) {
+    const rv = this.toView(focus.x, focus.y);
+    if (camera.follow && rover) {
       const p = project(rv.x, rv.y, rz);
       camera.cx += (p.sx - camera.cx) * 0.15;
       camera.cy += (p.sy - camera.cy) * 0.15;
     }
 
     // Terrain chunks in painter order.
-    this.terrainLayer.draw(ctx, camera);
+    this.terrainLayer.draw(ctx, camera, this.dpr);
 
     // Power grid: faint energised links from sources out to what they feed.
     this.drawPowerLinks(daylight);
 
     // Facing-tile / mining highlights on the smoothed surface.
-    const d = DIRS[rover.facing];
-    const fx = rover.pos.x + d.x;
-    const fy = rover.pos.y + d.y;
-    if (world.isSolid(fx, fy)) {
-      this.strokeTilePolygon(fx, fy, 'rgba(255,255,255,0.35)');
+    if (rover) {
+      const d = DIRS[rover.facing];
+      const fx = rover.pos.x + d.x;
+      const fy = rover.pos.y + d.y;
+      // No rover drawn, no facing tile: an outline with nothing behind it reads as a stray mark.
+      if (this.showRover && this.facingHint && world.isSolid(fx, fy)) {
+        this.strokeTilePolygon(fx, fy, 'rgba(255,255,255,0.35)');
+      }
+      if (this.showRover && rover.mining) {
+        const pulse = 0.35 + (Math.sin(sim.time * 10) + 1) * 0.2;
+        this.strokeTilePolygon(rover.mining.pos.x, rover.mining.pos.y, `rgba(125,214,232,${pulse})`);
+      }
+      this.drawFormationRing(rover);
     }
-    if (rover.mining) {
-      const pulse = 0.35 + (Math.sin(sim.time * 10) + 1) * 0.2;
-      this.strokeTilePolygon(rover.mining.pos.x, rover.mining.pos.y, `rgba(125,214,232,${pulse})`);
-    }
-    this.drawRoute(rover.renderPos);
-    this.drawFormationRing();
+    this.drawRoute(focus);
 
     // Entities in view-space diagonal order.
     type Ent = { s: number; draw: () => void };
     const ents: Ent[] = [];
-    for (const a of sim.anomalies) {
+    for (const a of this.showAnomalies ? sim.anomalies : []) {
       if (world.height(a.pos.x, a.pos.y) < 0) continue;
       const av = this.toView(a.pos.x, a.pos.y);
       const az = this.surfaceZ(a.pos.x, a.pos.y);
@@ -650,17 +741,24 @@ export class IsoRenderer implements SceneView {
         draw: () => drawAnomaly(ctx, p.x, p.y, camera.zoom, a, sim.time),
       });
     }
-    for (const st of sim.structures) {
+    for (const st of sim.structures.concat(this.props)) {
       const sv = this.toView(st.pos.x, st.pos.y);
       const sz = this.surfaceZ(st.pos.x, st.pos.y);
       const p = camera.toScreen(...projXY(sv.x, sv.y, sz + 0.55));
-      const powered = sim.powered.has(st.id);
+      const powered = sim.powered.has(st.id) || this.props.includes(st);
       ents.push({
         s: sv.x + sv.y,
-        draw: () => drawStructure(ctx, p.x, p.y, camera.zoom, st, sim.time, daylight, powered),
+        draw: () => {
+          // A pad whose rocket is mid-launch stands empty until the next one is rolled out.
+          const flying = this.propLaunches.some((l) => l.pos.x === st.pos.x && l.pos.y === st.pos.y);
+          const ready = st.cooldownUntil == null || sim.time >= st.cooldownUntil;
+          const model = this.art === 'solid' ? structureModel(st.type, st.progress ?? 1, ready && !flying) : null;
+          if (model) drawSolid(ctx, (px, py) => camera.toScreen(px, py), { x: sv.x, y: sv.y, z: sz + 0.5, heading: 0, scale: 1, zPerUnit: Math.SQRT2 }, model);
+          else drawStructure(ctx, p.x, p.y, camera.zoom, st, sim.time, daylight, powered);
+        },
       });
     }
-    if (this.showRover) {
+    if (this.showRover && rover) {
       const p = camera.toScreen(...projXY(rv.x, rv.y, rz + 0.55));
       const screenFacing = (((rover.facing - this.rotation) % 4) + 4) % 4;
       const shortestTurn = ((screenFacing - this.visualFacing + 6) % 4) - 2;
@@ -668,7 +766,17 @@ export class IsoRenderer implements SceneView {
       const turnLean = Math.max(-0.22, Math.min(0.22, (this.visualFacing - screenFacing) * 0.22));
       ents.push({
         s: rv.x + rv.y,
-        draw: () => drawRover(ctx, p.x, p.y, camera.zoom, rover, daylight, screenFacing as 0 | 1 | 2 | 3, this.renderTime, turnLean),
+        draw: () =>
+          this.art === 'solid'
+            ? drawSolid(ctx, (px, py) => camera.toScreen(px, py), {
+                x: rv.x,
+                y: rv.y,
+                z: rz + 0.5,
+                heading: (this.visualFacing * Math.PI) / 2,
+                scale: this.roverScale,
+                zPerUnit: Math.SQRT2,
+              }, roverModel(rover))
+            : drawRover(ctx, p.x, p.y, camera.zoom * this.roverScale, rover, daylight, screenFacing as 0 | 1 | 2 | 3, this.renderTime, turnLean),
       });
     }
     // Wind strength for flora sway — stiffens in dust weather.
@@ -726,6 +834,24 @@ export class IsoRenderer implements SceneView {
       const lz = this.surfaceZ(l.pos.x, l.pos.y);
       const p = camera.toScreen(...projXY(lv.x, lv.y, lz + 0.55));
       drawLaunch(ctx, p.x, p.y, camera.zoom, sim.time - l.t);
+    }
+    this.propLaunches = this.propLaunches.filter((l) => this.renderTime - l.t < 3.2);
+    for (const l of this.propLaunches) {
+      const lv = this.toView(l.pos.x, l.pos.y);
+      const lz = this.surfaceZ(l.pos.x, l.pos.y);
+      const p = camera.toScreen(...projXY(lv.x, lv.y, lz + 0.55));
+      const age = this.renderTime - l.t;
+      if (this.art !== 'solid') {
+        drawLaunch(ctx, p.x, p.y, camera.zoom, age);
+        continue;
+      }
+      // Solid rocket climbing out of its own flame and smoke.
+      const { rise, alpha } = launchArc(age);
+      if (alpha <= 0) continue;
+      drawLaunch(ctx, p.x, p.y, camera.zoom, age, true);
+      ctx.globalAlpha = alpha;
+      drawSolid(ctx, (px, py) => camera.toScreen(px, py), { x: lv.x, y: lv.y, z: lz + 0.5 + 0.1 * Math.SQRT2 + rise / TILE_Z, heading: 0, scale: 1, zPerUnit: Math.SQRT2, shadow: false }, rocketModel(0));
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -875,7 +1001,7 @@ export class IsoRenderer implements SceneView {
 
   private spawnCritters(): void {
     const world = this.sim.world;
-    const r = this.sim.rover.pos;
+    const r = this.focusTileXY();
     let placed = 0;
     let tries = 0;
     const want = this.ambient.life;
@@ -901,7 +1027,7 @@ export class IsoRenderer implements SceneView {
 
   private spawnFlora(): void {
     const world = this.sim.world;
-    const r = this.sim.rover.pos;
+    const r = this.focusTileXY();
     const want = this.ambient.flora;
     let placed = 0;
     let tries = 0;
@@ -935,7 +1061,7 @@ export class IsoRenderer implements SceneView {
 
   private spawnFlyers(): void {
     if (!this.ambient.flyer) return;
-    const r = this.sim.rover.pos;
+    const r = this.focusTileXY();
     const n = 1 + (Math.random() < 0.4 ? 1 : 0);
     for (let i = 0; i < n; i++) {
       this.flyers.push({
@@ -965,7 +1091,7 @@ export class IsoRenderer implements SceneView {
   private updateAmbient(dt: number): void {
     this.renderTime += dt;
     const world = this.sim.world;
-    const rover = this.sim.rover.renderPos;
+    const rover = this.focusPoint();
     const prof = this.ambient;
     const w = this.sim.weather;
     const storm = w != null && (w.type === 'dust-storm' || w.type === 'dust-devil');
@@ -1041,9 +1167,8 @@ export class IsoRenderer implements SceneView {
   }
 
   /** Cyan ground ring on the nearest crystal spire inside scanner range. */
-  private drawFormationRing(): void {
+  private drawFormationRing(rover: RoverState): void {
     const { ctx, camera, sim } = this;
-    const rover = sim.rover;
     const reach = rover.stats.scanRadius;
     if (reach <= 0) return;
     let best: { x: number; y: number; d: number } | null = null;
@@ -1077,7 +1202,7 @@ export class IsoRenderer implements SceneView {
     const t = this.renderTime;
     // Motes are airborne — one surface reference for the whole field is
     // visually indistinguishable from sampling each and far cheaper.
-    const rover = this.sim.rover.renderPos;
+    const rover = this.focusPoint();
     const baseZ = this.surfaceZ(rover.x, rover.y);
     for (const p of this.particles) {
       const pv = this.toView(p.x, p.y);
@@ -1226,13 +1351,13 @@ export class IsoRenderer implements SceneView {
   /** Faint energised lines from power sources to the structures they feed. */
   private drawPowerLinks(daylight: number): void {
     const { ctx, camera, sim } = this;
-    const structs = sim.structures;
+    const structs = sim.structures.concat(this.props);
     if (structs.length < 2) return;
     const emitters = structs.filter(
       (s) =>
         s.type === 'generator' ||
         (s.type === 'solar-array' && daylight > 0) ||
-        (s.type === 'pylon' && sim.powered.has(s.id)),
+        (s.type === 'pylon' && (sim.powered.has(s.id) || this.props.includes(s))),
     );
     if (emitters.length === 0) return;
     const screenOf = (st: { pos: Vec2 }): { x: number; y: number } => {
@@ -1245,7 +1370,7 @@ export class IsoRenderer implements SceneView {
     ctx.save();
     ctx.lineCap = 'round';
     for (const s of structs) {
-      if (!sim.powered.has(s.id)) continue;
+      if (!sim.powered.has(s.id) && !this.props.includes(s)) continue;
       let best: (typeof structs)[number] | null = null;
       let bestD = Infinity;
       for (const e of emitters) {
@@ -1279,6 +1404,10 @@ export class IsoRenderer implements SceneView {
   /** Rover z on the smoothed surface, interpolated during tile moves. */
   private roverZ(): number {
     const r = this.sim.rover;
+    if (!r) {
+      const t = this.sim.landingSite;
+      return this.surfaceZ(t.x, t.y);
+    }
     if (r.moveFrom) {
       const z0 = this.surfaceZ(r.moveFrom.x, r.moveFrom.y);
       const z1 = this.surfaceZ(r.pos.x, r.pos.y);
@@ -1336,6 +1465,18 @@ export class IsoRenderer implements SceneView {
       ctx.beginPath();
       ctx.arc(p.x, p.y, Math.max(2.6, camera.zoom * (final ? 3.5 : 2.6)), 0, Math.PI * 2);
       ctx.fill();
+      if (final && this.routeGoalRing) {
+        const pulse = 0.55 + 0.45 * Math.sin(this.renderTime * 2.6);
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, TILE_W * camera.zoom * (0.55 + 0.08 * pulse), TILE_H * camera.zoom * (0.55 + 0.08 * pulse), 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(246, 201, 106, ${0.95 * pulse})`;
+        ctx.lineWidth = Math.max(2.2, camera.zoom * 0.9);
+        ctx.shadowColor = 'rgba(246, 201, 106, 0.9)';
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.restore();
+      }
     }
     ctx.restore();
   }
@@ -1412,8 +1553,8 @@ export class IsoRenderer implements SceneView {
   centreTile(): Vec2 {
     const centre = this.pickTile(this.cssW / 2, this.cssH / 2);
     if (centre) return centre;
-    const r = this.sim.rover;
-    return { x: r.pos.x, y: r.pos.y };
+    const r = this.focusTileXY();
+    return { x: r.x, y: r.y };
   }
 
   /** Point the camera at a tile in iso projection. */
@@ -1448,9 +1589,9 @@ export class IsoRenderer implements SceneView {
       this.camera.viewH = h;
       this.camera.zoom = 2.4;
       this.camera.follow = false;
-      const r = this.sim.rover;
-      const rv = this.toView(r.pos.x, r.pos.y);
-      this.camera.centerOnTile(rv.x, rv.y, this.sim.world.height(r.pos.x, r.pos.y));
+      const r = this.focusTileXY();
+      const rv = this.toView(r.x, r.y);
+      this.camera.centerOnTile(rv.x, rv.y, Math.max(0, this.sim.world.height(r.x, r.y)));
       this.draw();
       const c = this.ctx;
       const g = c.createRadialGradient(w / 2, h / 2, h / 3, w / 2, h / 2, h);
@@ -1461,7 +1602,7 @@ export class IsoRenderer implements SceneView {
       c.fillStyle = 'rgba(255,255,255,0.75)';
       c.font = '10px monospace';
       c.fillText(
-        `${this.sim.body.name.toUpperCase()}  T+${this.sim.time.toFixed(0)}s  [${r.pos.x},${r.pos.y}]`,
+        `${this.sim.body.name.toUpperCase()}  T+${this.sim.time.toFixed(0)}s  [${r.x},${r.y}]`,
         8,
         h - 8,
       );
@@ -1506,8 +1647,10 @@ export class IsoRenderer implements SceneView {
       ctx.fillRect(st.pos.x * scale - 1, st.pos.y * scale - 1, scale + 2, scale + 2);
     }
     const r = this.sim.rover;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(r.pos.x * scale - 1, r.pos.y * scale - 1, scale + 2, scale + 2);
+    if (r) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(r.pos.x * scale - 1, r.pos.y * scale - 1, scale + 2, scale + 2);
+    }
   }
 }
 

@@ -6,44 +6,61 @@ import (
 	"encoding/json"
 	"fmt"
 	takeon "github.com/Signal-K/takeon-go"
+	"github.com/Signal-K/takeon-go/authoring"
 	"math"
 )
 
-type Request struct {
-	Module  *takeon.WorldState `json:"module"`
-	Mission *takeon.Mission    `json:"mission"`
-	Base    takeon.Vec2f       `json:"base"`
-	Tile    takeon.Vec2f       `json:"tile"`
-	Gain    takeon.Gain        `json:"gain"`
-	Raw     json.RawMessage    `json:"raw"`
+type SolarRequest struct {
+	StyleVersion *int    `json:"styleVersion,omitempty"`
+	ID           string  `json:"id"`
+	Seed         uint32  `json:"seed"`
+	Latitude     float64 `json:"latitude"`
+	Longitude    float64 `json:"longitude"`
+	Step         float64 `json:"step"`
+	Width        int     `json:"width"`
+	Height       int     `json:"height"`
+}
 
-	Voxels    []int                   `json:"voxels"`
-	VoxelsB64 string                  `json:"voxelsBase64"`
-	Op        string                  `json:"op"`
-	EngineID  int                     `json:"engineId"`
-	Seed      uint32                  `json:"seed"`
-	BodyID    string                  `json:"bodyId"`
-	DT        float64                 `json:"dt"`
-	Kind      string                  `json:"kind"`
-	Arg       int                     `json:"arg"`
-	Text      string                  `json:"text"`
-	X         int                     `json:"x"`
-	Y         int                     `json:"y"`
-	W         int                     `json:"w"`
-	H         int                     `json:"h"`
-	Snapshot  string                  `json:"snapshot"`
-	Cargo     map[string]float64      `json:"cargo"`
-	Config    *takeon.HostData        `json:"config"`
-	Host      *takeon.HostView        `json:"host"`
-	Flight    *takeon.FlightConfig    `json:"flight"`
-	FX        float64                 `json:"fx"`
-	FY        float64                 `json:"fy"`
-	Progress  *float64                `json:"progress"`
-	Craft     *takeon.FlightCraftLook `json:"craft"`
-	State     *takeon.FlightState     `json:"state"`
-	Sites     int                     `json:"sites"`
-	FW        float64                 `json:"fw"`
-	FH        float64                 `json:"fh"`
+type Request struct {
+	System      *takeon.SystemRequest      `json:"system"`
+	Authoring   json.RawMessage            `json:"authoring"`
+	SharedWorld *takeon.SharedWorldRequest `json:"sharedWorld"`
+	Solar       *SolarRequest              `json:"solar"`
+	Location    *takeon.LocationSpec       `json:"location"`
+	Module      *takeon.WorldState         `json:"module"`
+	Mission     *takeon.Mission            `json:"mission"`
+	Base        takeon.Vec2f               `json:"base"`
+	Tile        takeon.Vec2f               `json:"tile"`
+	Gain        takeon.Gain                `json:"gain"`
+	Raw         json.RawMessage            `json:"raw"`
+
+	VoxelsB64 string `json:"voxelsBase64"`
+	Voxels   []int                   `json:"voxels"`
+	Op       string                  `json:"op"`
+	EngineID int                     `json:"engineId"`
+	Seed     uint32                  `json:"seed"`
+	BodyID   string                  `json:"bodyId"`
+	DT       float64                 `json:"dt"`
+	Kind     string                  `json:"kind"`
+	Arg      int                     `json:"arg"`
+	Text     string                  `json:"text"`
+	X        int                     `json:"x"`
+	Y        int                     `json:"y"`
+	W        int                     `json:"w"`
+	H        int                     `json:"h"`
+	Snapshot string                  `json:"snapshot"`
+	Cargo    map[string]float64      `json:"cargo"`
+	Config   *takeon.HostData        `json:"config"`
+	Host     *takeon.HostView        `json:"host"`
+	Flight   *takeon.FlightConfig    `json:"flight"`
+	FX       float64                 `json:"fx"`
+	FY       float64                 `json:"fy"`
+	Progress *float64                `json:"progress"`
+	Craft    *takeon.FlightCraftLook `json:"craft"`
+	State    *takeon.FlightState     `json:"state"`
+	Sites    int                     `json:"sites"`
+	FW       float64                 `json:"fw"`
+	FH       float64                 `json:"fh"`
 }
 type response struct {
 	OK    bool   `json:"ok"`
@@ -60,6 +77,7 @@ type Session struct {
 // the flight, so flights and rover games share one id space.
 func (s *Session) flight(r Request) (any, error) {
 	if r.Kind == "hudOf" {
+		// Pure read of a state the host already holds.
 		if r.State == nil {
 			return nil, fmt.Errorf("takeon: flight state required")
 		}
@@ -101,6 +119,8 @@ func (s *Session) flight(r Request) (any, error) {
 		delete(s.flights, r.EngineID)
 		return true, nil
 	case "step":
+		// One call per frame: the held nudge and, for a host-paced flight, the
+		// trip clock ride along with the step.
 		f.Steer(r.FX, r.FY)
 		if r.Progress != nil {
 			f.SetProgress(*r.Progress)
@@ -155,6 +175,43 @@ func (s *Session) Call(input string) string {
 	return string(b)
 }
 func (s *Session) dispatch(r Request) (any, error) {
+	if r.Op == "systemManifest" {
+		if r.System == nil {
+			return nil, fmt.Errorf("takeon: system request required")
+		}
+		return takeon.GenerateSystemManifest(*r.System)
+	}
+	if r.Op == "authoringValidate" || r.Op == "authoringCandidate" || r.Op == "authoringSchema" {
+		input, err := authoring.Decode[struct {
+			Manifest authoring.Manifest  `json:"manifest"`
+			Registry authoring.Registry  `json:"registry"`
+			Proposal *authoring.Proposal `json:"proposal"`
+		}](r.Authoring)
+		if err != nil {
+			return nil, err
+		}
+		if err = authoring.Validate(input.Manifest, input.Registry); err != nil {
+			return nil, err
+		}
+		switch r.Op {
+		case "authoringCandidate":
+			if input.Proposal == nil {
+				return nil, fmt.Errorf("takeon: proposal required")
+			}
+			return authoring.Candidate(input.Manifest, *input.Proposal, input.Registry)
+		case "authoringSchema":
+			return authoring.ProposalSchema(input.Manifest, input.Registry), nil
+		default:
+			return authoring.Digest(input.Manifest)
+		}
+	}
+
+	if r.Op == "sharedWorld" {
+		if r.SharedWorld == nil {
+			return nil, fmt.Errorf("takeon: shared world request required")
+		}
+		return takeon.GenerateSharedWorld(*r.SharedWorld)
+	}
 	if r.Op == "module" {
 		switch r.Kind {
 		case "demo":
@@ -189,6 +246,54 @@ func (s *Session) dispatch(r Request) (any, error) {
 			return r.Module.Serialize()
 		}
 		return nil, fmt.Errorf("takeon: unknown module operation")
+	}
+	if r.Op == "observedSolarPatch" {
+		if r.Solar == nil {
+			return nil, fmt.Errorf("takeon: solar request required")
+		}
+		q := r.Solar
+		return takeon.SampleObservedPatch(q.ID, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+	}
+	if r.Op == "solarProfiles" {
+		return takeon.SolarProfiles(), nil
+	}
+	if r.Op == "solarSample" || r.Op == "solarPatch" || r.Op == "styledSolarSample" || r.Op == "styledSolarPatch" || r.Op == "solarLanding" || r.Op == "solarOrbit" {
+		if r.Solar == nil {
+			return nil, fmt.Errorf("takeon: solar request required")
+		}
+		q := r.Solar
+		if r.Op == "solarOrbit" {
+			version := takeon.SolarStyleVersion
+			if q.StyleVersion != nil {
+				version = *q.StyleVersion
+			}
+			return takeon.PrepareVersionedSolarOrbit(version, q.ID, q.Seed, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+		}
+		if r.Op == "solarLanding" {
+			if q.StyleVersion != nil {
+				return takeon.PrepareVersionedSolarLanding(*q.StyleVersion, q.ID, q.Seed, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+			}
+			return takeon.PrepareSolarLanding(q.ID, q.Seed, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+		}
+		if r.Op == "styledSolarSample" {
+			if q.StyleVersion != nil {
+				return takeon.SampleVersionedStyledSolarBody(*q.StyleVersion, q.ID, q.Seed, q.Latitude, q.Longitude)
+			}
+			return takeon.SampleStyledSolarBody(q.ID, q.Seed, q.Latitude, q.Longitude)
+		}
+		if r.Op == "styledSolarPatch" {
+			return takeon.SampleStyledSolarPatch(q.ID, q.Seed, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+		}
+		if r.Op == "solarSample" {
+			return takeon.SampleSolarBody(q.ID, q.Seed, q.Latitude, q.Longitude)
+		}
+		return takeon.SampleSolarPatch(q.ID, q.Seed, q.Latitude, q.Longitude, q.Step, q.Width, q.Height)
+	}
+	if r.Op == "location" {
+		if r.Location == nil {
+			return nil, fmt.Errorf("takeon: location spec required")
+		}
+		return takeon.GenerateLocation(*r.Location)
 	}
 	if r.Op == "flight" {
 		return s.flight(r)

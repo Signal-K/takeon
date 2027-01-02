@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "universeId": "star-sailors",
+  "systemId": "sol",
+  "loreRevision": "preview-1",
+  "seed": 1969,
+  "kind": "known-solar",
+  "planetCount": 0
+}

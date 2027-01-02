@@ -1,0 +1,65 @@
+{
+  "gameId": "minii",
+  "version": "1",
+  "moduleRevision": "takeon-authoring/v1-review",
+  "templates": {
+    "observatory": {
+      "params": {
+        "instrument": {
+          "kind": "enum",
+          "min": 0,
+          "max": 0,
+          "choices": [
+            "lightcurve",
+            "asteroid-tracker"
+          ]
+        }
+      },
+      "cameras": [
+        "instrument-j"
+      ],
+      "styles": [
+        "minii-observatory"
+      ],
+      "allowedActions": [
+        "inspect-evidence"
+      ],
+      "allowedObjects": [
+        "readout"
+      ],
+      "view": "orbit"
+    }
+  },
+  "objects": {
+    "readout": {}
+  },
+  "actions": {
+    "inspect-evidence": {
+      "dataset": {
+        "kind": "dataset",
+        "min": 0,
+        "max": 0,
+        "choices": null
+      },
+      "readout": {
+        "kind": "object",
+        "min": 0,
+        "max": 0,
+        "choices": [
+          "readout"
+        ]
+      }
+    }
+  },
+  "scienceDatasets": {
+    "training-lightcurve-v1": {
+      "provider": "TakeOn fixture",
+      "datasetId": "synthetic-demo",
+      "subjectId": "demo-lightcurve",
+      "revision": "1",
+      "attribution": "TakeOn test data",
+      "license": "CC0",
+      "dataKind": "synthetic-training"
+    }
+  }
+}

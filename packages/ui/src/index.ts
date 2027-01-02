@@ -91,6 +91,9 @@ export const SLOT_KEYS = [
   'Meter',
   'Modal',
   'Chip',
+  'FieldHud',
+  'FieldButton',
+  'FieldGauge',
 ] as const;
 
 /** Anchor points that accept host-supplied content. */

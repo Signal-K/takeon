@@ -1,4 +1,4 @@
-import type { BodyDef, MissionState, RoverSpec, StructureType, Vec2 } from '../types.js';
+import type { BodyDef, MissionState, RoverSpec, Structure, StructureType, Vec2 } from '../types.js';
 import { EventBus } from '../util/events.js';
 import { defaultSpec } from '../parts/assembly.js';
 import { DIRS, Simulation, TICK_DT } from '../sim/simulation.js';
@@ -74,6 +74,8 @@ export class RoverGame {
   private order: RoverOrder | null = null;
   /** Planned safe steps for a tap-to-drive order. Never used for manual input. */
   private route: Vec2[] = [];
+  /** Host-shown route (presentation only): drawn instead of the planned route, never driven or saved. */
+  private shownRoute: readonly Vec2[] | null = null;
   private opts: RoverGameOptions;
 
   constructor(opts: RoverGameOptions) {
@@ -144,6 +146,7 @@ export class RoverGame {
 
   // ── Loop ──────────────────────────────────────────────────────────────
 
+  /** Runs the game on the browser's animation frames. A host that owns time calls `advance` and `draw` instead. */
   start(): void {
     if (this.running) return;
     this.running = true;
@@ -151,19 +154,43 @@ export class RoverGame {
     const frame = () => {
       if (!this.running) return;
       const t = now();
-      this.acc += Math.min(0.25, (t - this.last) / 1000);
+      this.advance(Math.min(0.25, (t - this.last) / 1000));
       this.last = t;
-      while (this.acc >= TICK_DT) {
-        this.sim.tick();
-        this.autoWalk();
-        this.acc -= TICK_DT;
-      }
-      this.sim.interpolateRender(this.acc);
-      this.iso.setRoute(this.route);
-      this.renderer.draw();
+      this.draw();
       this.raf = requestAnimationFrame(frame);
     };
     this.raf = requestAnimationFrame(frame);
+  }
+
+  /**
+   * Moves game time forward by `seconds` in fixed 10 Hz steps and returns how many steps ran. Leftover time carries
+   * to the next call, so the same total time always runs the same steps, however it is split: a native shell or a
+   * replay tape driving the clock gets the same simulation as the animation-frame loop.
+   */
+  advance(seconds: number): number {
+    if (!(seconds > 0)) return 0;
+    this.acc += seconds;
+    let steps = 0;
+    // The epsilon absorbs float drift, so ten 0.01 s calls run the same step as one 0.1 s call.
+    while (this.acc >= TICK_DT - 1e-9) {
+      this.sim.tick();
+      this.autoWalk();
+      this.acc = Math.max(0, this.acc - TICK_DT);
+      steps++;
+    }
+    return steps;
+  }
+
+  /** Draws the current frame, interpolating between the last two steps. */
+  draw(): void {
+    this.sim.interpolateRender(this.acc);
+    this.iso.setRoute(this.shownRoute ?? this.route);
+    this.renderer.draw();
+  }
+
+  /** Whether the animation-frame loop is running. */
+  get isRunning(): boolean {
+    return this.running;
   }
 
   stop(): void {
@@ -295,6 +322,28 @@ export class RoverGame {
     this.route = path;
     this.order = { type: 'goto', pos: { ...waypoints[waypoints.length - 1] } };
     return true;
+  }
+
+  /**
+   * Draw a route the rover does not drive (a diorama's "go here" line). Pass
+   * null to go back to showing the planned route. Presentation only.
+   */
+  showRoute(route: readonly Vec2[] | null): void {
+    this.shownRoute = route;
+    this.iso.routeGoalRing = route !== null;
+  }
+
+  /**
+   * Draw structures that are not simulated (a diorama's outpost). They never
+   * reach the sim, the economy or a save. Pass [] to clear. Presentation only.
+   */
+  showProps(props: readonly Structure[]): void {
+    this.iso.props = props.map((p) => ({ ...p, buffer: { ...p.buffer } }));
+  }
+
+  /** Fire a rocket from a tile, drawn only (no cargo, no cooldown). Presentation only. */
+  showLaunch(pos: Vec2): void {
+    this.iso.propLaunches.push({ pos: { ...pos }, t: this.iso.renderTime });
   }
 
   /** Remaining safe route steps, suitable for a host route readout. */
