@@ -1,0 +1,28 @@
+# Contract fixture only: not released gameplay, actual science data or a scheduled event.
+{
+  "$format": "ssjson/0.1",
+  "id": "research-fixture-week",
+  "kind": "mission",
+  "type": "community-event",
+  "parameters": {
+    "contract": "takeon/community/1",
+    "revision": 1,
+    "games": [
+      "landnam",
+      "minii"
+    ],
+    "missionIds": [
+      "landnam/survey-fixture",
+      "minii/route-fixture",
+      "shared/track-fixture"
+    ],
+    "targets": {
+      "game": 2,
+      "science": 2
+    }
+  },
+  "availability": {
+    "startsAt": "2020-01-05T00:00:00Z",
+    "endsAt": "2020-01-12T00:00:00Z"
+  }
+}

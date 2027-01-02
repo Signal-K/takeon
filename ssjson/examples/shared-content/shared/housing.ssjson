@@ -1,0 +1,15 @@
+# Contract fixture only: not released gameplay, actual science data or a scheduled event.
+{
+  "$format": "ssjson/0.1",
+  "id": "housing",
+  "kind": "component",
+  "type": "craft-item",
+  "parameters": {
+    "contract": "takeon/crafting/1",
+    "games": [
+      "landnam",
+      "minii"
+    ],
+    "unit": "count"
+  }
+}

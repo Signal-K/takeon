@@ -107,3 +107,10 @@ Editor assets under editor/ are a static TextMate grammar, language configuratio
 and contrast-aware dark/light token themes; an editor can consume them without
 executing code. No remote marketplace publication. Namespace registry and source
 docs are versioned alongside the shared parser.
+
+## Optional shared content contracts
+
+The [shared content contract](../docs/SHARED_CONTENT_CONTRACT.md) validates
+craft items, stations, recipes, community events and missions using this same
+syntax and existing kinds. It is an optional versioned module, not a runtime
+binding, scientific acceptance service or inventory backend.
