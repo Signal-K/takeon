@@ -1,0 +1,11 @@
+# Definition uses existing HM part kind or course renderer; no runtime binding.
+{
+  "$format": "ssjson/0.1",
+  "id": "motor-wheel",
+  "kind": "component",
+  "title": "Motor wheel",
+  "type": "rover-part",
+  "parameters": {
+    "runtimeKind": "motor"
+  }
+}

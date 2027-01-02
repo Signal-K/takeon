@@ -1,0 +1,12 @@
+# Reference definition from existing runtime assets; proposed SSJSON scene adapter, not wired.
+{
+  "$format": "ssjson/0.1",
+  "id": "explorer-upper",
+  "kind": "component",
+  "title": "Explorer upper section",
+  "type": "rocket-part",
+  "assetId": "landnam/explorer-upper-sprite",
+  "parameters": {
+    "model": "light-upper-right"
+  }
+}

@@ -1,0 +1,9 @@
+# Proposed authoring template; not bound to runtime gameplay.
+{
+  "$format": "ssjson/0.1",
+  "id": "lightcurves",
+  "kind": "workflow",
+  "extends": "observation",
+  "title": "Lightcurves",
+  "playable": false
+}

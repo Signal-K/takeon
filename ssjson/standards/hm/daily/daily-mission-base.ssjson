@@ -1,0 +1,8 @@
+# Template intent; real daily schedule and timers belong to game adapters.
+{
+  "$format": "ssjson/0.1",
+  "id": "daily-mission-base",
+  "kind": "mission",
+  "title": "Daily mission",
+  "playable": false
+}

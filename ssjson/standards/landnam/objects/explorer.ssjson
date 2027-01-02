@@ -1,0 +1,11 @@
+# Reference definition from existing runtime assets; proposed SSJSON scene adapter, not wired.
+{
+  "$format": "ssjson/0.1",
+  "id": "explorer",
+  "kind": "entity",
+  "title": "Explorer rocket",
+  "type": "rocket",
+  "parameters": {
+    "model": "explorer"
+  }
+}

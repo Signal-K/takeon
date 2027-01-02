@@ -1,0 +1,78 @@
+# Object tree follows existing HM starter six-part grid layout, not a new scene builder.
+{
+  "$format": "ssjson/0.1",
+  "id": "starter-rover-reference",
+  "kind": "scene",
+  "title": "Starter rover reference",
+  "nodes": [
+    {
+      "id": "terrain",
+      "definition": "hm/course-terrain",
+      "parent": null
+    },
+    {
+      "id": "sky",
+      "definition": "hm/course-sky",
+      "parent": null
+    },
+    {
+      "id": "starter-rover",
+      "definition": "hm/rover",
+      "parent": null
+    },
+    {
+      "id": "free-wheel",
+      "definition": "hm/free-wheel",
+      "parent": "starter-rover",
+      "parameters": {
+        "gridX": 0,
+        "gridY": 0
+      }
+    },
+    {
+      "id": "frame-left",
+      "definition": "hm/frame",
+      "parent": "starter-rover",
+      "parameters": {
+        "gridX": 1,
+        "gridY": 0
+      }
+    },
+    {
+      "id": "frame-right",
+      "definition": "hm/frame",
+      "parent": "starter-rover",
+      "parameters": {
+        "gridX": 2,
+        "gridY": 0
+      }
+    },
+    {
+      "id": "motor-wheel",
+      "definition": "hm/motor-wheel",
+      "parent": "starter-rover",
+      "parameters": {
+        "gridX": 3,
+        "gridY": 0
+      }
+    },
+    {
+      "id": "frame-upper",
+      "definition": "hm/frame",
+      "parent": "starter-rover",
+      "parameters": {
+        "gridX": 1,
+        "gridY": 1
+      }
+    },
+    {
+      "id": "navcam",
+      "definition": "hm/navcam-mast",
+      "parent": "starter-rover",
+      "parameters": {
+        "gridX": 2,
+        "gridY": 1
+      }
+    }
+  ]
+}

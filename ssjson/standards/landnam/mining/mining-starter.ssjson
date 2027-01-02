@@ -1,0 +1,33 @@
+{
+  "$format": "ssjson/0.1",
+  "id": "mining-starter",
+  "kind": "mission",
+  "extends": "mining-base",
+  "type": "mining-base-solid-surface",
+  "playable": true,
+  "repeatable": false,
+  "locations": ["Moon"],
+
+  "spawns": {
+    "deposits": ["iron", "aluminium", "copper"],
+    "hazards": {
+      "dustDevils": false,
+      "impactMeteors": true
+    }
+  },
+
+  # Proposed current starter rocket; stages are defined by its model.
+  "vehicles": {
+    "type": "rocket",
+    "model": "explorer"
+  },
+
+  # Proposed target from the existing first-haul mission.
+  "goal": { "material": "iron", "quantity": 2 },
+
+  # For this mission, return to the place the player launched from.
+  "nextScene": [
+    { "scene": "transit", "to": $context.origin },
+    { "scene": $context.homeScene, "location": $context.origin }
+  ]
+}
