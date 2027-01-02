@@ -82,3 +82,14 @@ test('free-text scene proposal validates exact bytes, ranges and registered type
  assert.throws(()=>s.applySource(p),/Stale/);assert.equal(s.undo(),true);assert.equal(s.source(scene),original);
  assert.equal(s.redo(),true);assert.equal(s.source(scene),text);
 });
+
+test('template scene draft preserves comments and exact source except new identity; no mutation or automatic renderer',()=>{
+ const s=make(),draft=s.draftSceneFromTemplate({templatePath:scene,path:'draft/course-night.ssjson',id:'course-night'});
+ assert.equal(draft.source,original.replace('"id": "course"','"id": "course-night"'));
+ assert.equal(draft.previewStatus,'requires-host-binding');assert.equal(draft.templateSceneId,'demo/course');
+ assert.equal(draft.scene.sceneId,'demo/course-night');assert.equal(draft.scene.nodes.length,2);
+ assert.equal(s.source(scene),original);assert.equal(s.revision,0);assert.throws(()=>s.source(draft.path));
+ assert.throws(()=>s.draftSceneFromTemplate({templatePath:scene,path:scene,id:'another'}));
+ assert.throws(()=>s.draftSceneFromTemplate({templatePath:scene,path:'draft.ssjson',id:'course'}));
+ assert.throws(()=>s.draftSceneFromTemplate({templatePath:'base.ssjson',path:'draft.ssjson',id:'new-course'}));
+});

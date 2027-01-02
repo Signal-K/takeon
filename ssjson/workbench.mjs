@@ -58,6 +58,22 @@ export class SceneAuthoringSession {
  }
  select(path,nodeId){const scene=this.inspect(path);if(!scene.nodes.some(x=>x.id===nodeId))fail('Unknown scene node');this.#selection={path,nodeId};return this.selection();}
  selection(){return this.#selection?{...this.#selection}:null}
+ /** Create a detached authored scene draft with an explicit source identity.
+  * It has no repo write, session mutation, gameplay status or automatic renderer binding. */
+ draftSceneFromTemplate({templatePath,path,id}){
+  const source=this.#sources.get(templatePath);
+  if(!source||source.document.kind!=='scene'||own(source.document,'runtime'))fail('Choose an authored scene template');
+  if(typeof path!=='string'||!path.endsWith('.ssjson')||path.startsWith('/')||path.includes('\\')||path.split('/').some(p=>!p||p==='.'||p==='..')||this.#sources.has(path))fail('Invalid or existing draft path');
+  if(typeof id!=='string'||id===source.document.id)fail('New scene identity is required');
+  const {spans}=inspectSSJSONSource(source.source),range=spanAt(spans,['id']);
+  if(!range)fail('Template identity has no authored source span');
+  const text=source.source.slice(0,range.start)+JSON.stringify(id)+source.source.slice(range.end);
+  const document=parseSSJSON(text),candidate=new Map(this.#sources);
+  candidate.set(path,{namespace:source.namespace,source:text,document});this.#validate(candidate);
+  const scene=this.#inspect(path,candidate);
+  for(const node of scene.nodes)for(const property of node.properties)if(property.value!==undefined)validateRule(property.rule,property.value);
+  return {kind:'scene-draft',path,id,source:text,templatePath,templateSceneId:source.namespace+'/'+source.document.id,sceneId:scene.sceneId,previewStatus:'requires-host-binding',scene};
+ }
  /** Runtime IDs must be supplied by trusted host, never inferred from display text. */
  diagnostics(path,snapshot,bindings){
   const scene=this.inspect(path);if(!Array.isArray(snapshot?.entities)||!Array.isArray(bindings))fail('Invalid runtime snapshot/bindings');

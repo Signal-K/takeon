@@ -7,6 +7,7 @@ export type Selection={path:string;nodeId:string};
 export type EditRequest={path:string;nodeId:string;key:string;value:Primitive;baseRevision:number};
 export type Proposal=EditRequest&{kind:'property';before:string;after:string;range:{start:number;end:number};removed:string;added:string};
 export type SourceProposal={kind:'source';path:string;baseRevision:number;before:string;after:string;range:{start:number;end:number};removed:string;added:string};
+export type DetachedSceneDraft={kind:'scene-draft';path:string;id:string;source:string;templatePath:string;templateSceneId:string;sceneId:string;previewStatus:'requires-host-binding';scene:Scene};
 export type RuntimeEntity={id:string;kind?:string;[key:string]:unknown};
 export type RuntimeSnapshot={entities:RuntimeEntity[]};
 export type Binding={nodeId:string;runtimeId:string};
@@ -19,6 +20,7 @@ export class SceneAuthoringSession {
  inspect(path:string):Scene;
  select(path:string,nodeId:string):Selection;
  selection():Selection|null;
+ draftSceneFromTemplate(request:{templatePath:string;path:string;id:string}):DetachedSceneDraft;
  diagnostics(path:string,snapshot:RuntimeSnapshot,bindings:Binding[]):Diagnostics;
  selectRuntime(path:string,runtimeId:string,snapshot:RuntimeSnapshot,bindings:Binding[]):Selection;
  propose(request:EditRequest):Proposal;

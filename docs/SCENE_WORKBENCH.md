@@ -25,3 +25,23 @@ A host implementing the three optional source transaction methods exposes **Edit
 This first safe source mode is restricted to existing authored scene files: comments, whitespace, metadata title/description and registered instance parameters. Scene identity, node membership, definition, parent, transforms, asset IDs, unrelated fields, and legacy runtime wrappers cannot be altered here. Those need specific game adapter contracts before enabling arbitrary structural editing. The renderer callback is unchanged. This is not a replacement for any existing file editor.
 
 The compact workspace normally shows only code and scene side-by-side; Explorer is closed until the bottom-left activity toggle is activated, and the inspector is contextual beneath the preview. On small portrait and landscape screens the same activity bar exposes one primary pane at a time (Code / Scene / Explorer), preserving pending drafts and selection when switching panes.
+
+## Approved editor shell and integration boundary (2027-01-02)
+
+The editor starts with the code tab and an optional assistant conversation, not a forced terrain workspace. The bottom-left activity control expands the real catalog file hierarchy and scene tree. Tabs open existing source files (scene files use the validated direct-text draft transaction; component/definition files are read-only here). Scene is an optional dock, and the selected authored object's inspector lives inside that dock. Narrow screens switch between Code and Scene; the assistant and file tree are optional overlay panels. A host supplies its renderer through `renderScene`; the included SVG fixture exercises authored-node selection without claiming to be a shipped game.
+
+`AuthoringAssistantAdapter` is an explicit host contract: messages, status, and a send callback receiving the current file path, scene identity, selected authored node ID and base revision. It does not execute code or grant filesystem writes. Host suggestions enter the existing exact proposal/accept workflow. Without a transport configured, the panel clearly states no assistant is connected and notes are temporary local state.
+
+`SceneAuthoringSession.draftSceneFromTemplate` creates an isolated, new-identity scene source draft, retaining exact template bytes except the root ID. It validates the complete candidate catalog, resolves all registered properties and returns the resolved scene plus its source template identity. No session or repository mutation occurs. The returned `previewStatus: 'requires-host-binding'` deliberately requires an explicit game renderer registration; it does not mark new files playable or insert them into a campaign.
+
+### Existing pilot coverage and gaps
+
+The current private Scene Lab v14 source (exact Site commit `d6d55970eb9a2345caf039e3faee0ba69a5615a7`) is a separate host and persistence surface. Its existing adapters are a finite whitelist, not a general game engine:
+
+| Product | Existing content adapter coverage | What is not yet authored/playable via a new SSJSON file |
+|---|---|---|
+| Landnám | Six approved arcade mining level IDs; compiler validates exact registered runtime operations, parameters and current identity. Real Moon mining runtime is directly previewable; remaining body captures must not be called live. | New campaign IDs/levels, launchpad construction, orbit/solar map, rocket assembly, other mining modes, procedural sandbox entities require explicit compiler and render contracts. |
+| Haphazard Martians | 23 existing campaign IDs, ordered course configuration, materials, gaps, features, ramps, samples, finish; final native compiler is authoritative. | New campaign IDs, full rover builder and payload/flag/daily mission semantics and helicopter gameplay need additional adapter support. |
+| Minii | Two existing observation-map IDs with bounded runtime compiler and separate preview handler; science provenance and actual observations must be preserved. | New actual science tasks/datasets, annotations/classification persistence, new telescope/scientific instrument mechanics need specific workflow and game renderer bindings; synthetic data is not a substitute. |
+
+Agents can generate and validate detached game-owned scene drafts now. Each additional playable operation or level identity should be registered by its owning game, tested through the same runtime/compiler and explicitly linked to a renderer; unsupported operations remain drafts only, with an honest preview-limited status. Owner-authenticated draft creation/queue, approvals, reference split, sunrise theme, and repository synchronization remain host-owned contracts rather than being copied into the reusable package.
