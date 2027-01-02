@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "description": "Versioned Star Sailors JSON authoring syntax and deterministic template resolver",
-  "exports": { ".": "./index.mjs", "./registry": "./registry.json", "./schema": "./schema/ssjson-0.1.schema.json" },
+  "exports": { ".": "./index.mjs", "./workbench": "./workbench.mjs", "./registry": "./registry.json", "./schema": "./schema/ssjson-0.1.schema.json" },
   "scripts": { "test": "node --test tests/*.test.mjs" }
 }

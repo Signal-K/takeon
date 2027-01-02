@@ -44,3 +44,5 @@ export { MapsPanel, type MapsPanelProps } from './panels/MapsPanel.js';
 export { AnalysisPanel, type AnalysisPanelProps } from './panels/AnalysisPanel.js';
 export { RoverPanel, type RoverPanelProps } from './panels/RoverPanel.js';
 export { ConsolePanel, type ConsoleLine, type ConsolePanelProps } from './panels/ConsolePanel.js';
+
+export { SceneWorkbench, type SceneWorkbenchProps, type SceneWorkbenchSession, type AuthoringScene, type AuthoringNode, type AuthoringProperty, type AuthoringProposal, type AuthoringRequest, type AuthoringSourceProposal, type AuthoringAssistantAdapter, type AuthoringAssistantMessage, type AuthoringAssistantContext } from './SceneWorkbench.js';

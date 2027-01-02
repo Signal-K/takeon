@@ -74,6 +74,7 @@ jobs:
       - run: npm run build -w @takeon/ui
       - run: npm test -w @takeon/ui
       - run: npm run build -w @takeon/editor
+      - run: npm test -w @takeon/editor
       - run: npm run build -w takeon-web
 
   backend:
