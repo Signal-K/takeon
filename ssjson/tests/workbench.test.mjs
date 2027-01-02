@@ -32,6 +32,7 @@ test('exact source spans, inheritance, stable scene and node identity',()=>{
 test('inline exact diff, comments unchanged, guarded apply, undo and redo',()=>{
  const s=make();const draft=s.propose({path:scene,nodeId:'mast',key:'height',value:3,baseRevision:0});
  assert.equal(draft.removed,'2');assert.equal(draft.added,'3');assert.equal(s.source(scene),original);
+ assert.equal(s.preview(draft).nodes[1].parameters.height,3);assert.equal(s.inspect(scene).nodes[1].parameters.height,2);assert.equal(s.revision,0);assert.throws(()=>s.preview({...draft,after:'{}'}));
  assert.throws(()=>s.apply({...draft,after:'{}'}));s.apply(draft);
  assert.equal(s.source(scene),original.replace('"height": 2','"height": 3'));
  assert.throws(()=>s.apply(draft),/Stale/);assert.equal(s.inspect(scene).nodes[1].parameters.height,3);

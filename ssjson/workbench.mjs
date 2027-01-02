@@ -42,9 +42,10 @@ export class SceneAuthoringSession {
  get revision(){return this.#revision}
  get files(){return [...this.#sources].map(([path,x])=>({path,id:x.document.id,kind:x.document.kind}));}
  source(path){const f=this.#sources.get(path);if(!f)fail('Unknown source');return f.source;}
- inspect(path){
-  const f=this.#sources.get(path);if(!f||f.document.kind!=='scene')fail('Select a scene file');
-  const catalog=this.#catalog();const scene=resolveSSJSON(catalog,f.namespace+'/'+f.document.id);
+ inspect(path){return this.#inspect(path,this.#sources);}
+ #inspect(path,sources){
+  const f=sources.get(path);if(!f||f.document.kind!=='scene')fail('Select a scene file');
+  const catalog=this.#catalog(sources);const scene=resolveSSJSON(catalog,f.namespace+'/'+f.document.id);
   return {sceneId:f.namespace+'/'+scene.id,nodes:(scene.nodes??[]).map(node=>{
     const definition=resolveSSJSON(catalog,node.definition);const defaults=definition.parameters??{};
     const parameters=merge(defaults,node.parameters??{});
@@ -92,6 +93,15 @@ export class SceneAuthoringSession {
   const after=file.source.slice(0,edit.start)+edit.text+file.source.slice(edit.end);
   const candidate=new Map(this.#sources);candidate.set(path,{...file,source:after,document:parseSSJSON(after)});this.#validate(candidate);
   return {kind:'property',path,nodeId,key,value,baseRevision,before:file.source,after,range:{start:edit.start,end:edit.end},removed:file.source.slice(edit.start,edit.end),added:edit.text};
+ }
+ /** Recompute a candidate scene from exact, validated draft text without
+  * changing authored source, revision, host state, or undo history. */
+ preview(proposal){
+  const expected=this.propose(proposal);
+  for(const key of ['before','after','removed','added'])if(proposal[key]!==expected[key])fail('Proposal differs from exact preview');
+  const f=this.#sources.get(expected.path);const sources=new Map(this.#sources);
+  sources.set(expected.path,{...f,source:expected.after,document:parseSSJSON(expected.after)});
+  return this.#inspect(expected.path,sources);
  }
  /** A proposal is inert; the trusted caller must pass back the exact accepted edit. */
  apply(proposal){

@@ -20,6 +20,7 @@ export interface SceneWorkbenchSession {
   inspect(path: string): AuthoringScene;
   select(path: string, nodeId: string): { path: string; nodeId: string };
   propose(request: AuthoringRequest): AuthoringProposal;
+  preview?(proposal: AuthoringProposal): AuthoringScene;
   apply(proposal: AuthoringProposal): number;
   undo(): boolean;
   redo(): boolean;
@@ -48,6 +49,8 @@ export function SceneWorkbench({ session, initialScene, renderScene, onChange, s
   const selected = scene.nodes.find(n => n.id === nodeId);
   const proposal = pending ?? (suggestion !== dismissed ? suggestion : undefined);
   const source = session.source(path);
+  let preview = scene;
+  try { if (session.preview && proposal?.path===path && proposal.baseRevision===session.revision) preview=session.preview(proposal); } catch { /* invalid external suggestion stays uncommitted */ }
   const displayed = (p: AuthoringProperty) => proposal?.path===path && proposal.nodeId===nodeId && proposal.key===p.key ? proposal.value : p.value;
   const attempt = (fn: () => void) => { try { fn(); setError(''); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } };
   const select = (id: string) => attempt(() => { session.select(path, id); setNodeId(id); setInspectorOpen(true); });
@@ -84,7 +87,7 @@ export function SceneWorkbench({ session, initialScene, renderScene, onChange, s
         </div>}
         {error && <p role="alert">{error}</p>}
       </section>
-      <section className="tka-preview"><div className="tka-file">Scene preview</div>{renderScene(scene, nodeId, select)}</section>
+      <section className="tka-preview"><div className="tka-file">Scene preview {preview !== scene && <small>· draft</small>}</div>{renderScene(preview, nodeId, select)}</section>
       {inspectorOpen && <aside aria-label="Selected object inspector"><strong>{selected?.title ?? 'Select an object'}</strong>{selected && <><small>{selected.definition}</small>
         {selected.properties.map(p => <label key={p.key}>{p.key} <small>{p.origin}</small>
           {p.rule.type === 'boolean' ? <input type="checkbox" checked={Boolean(displayed(p))} onChange={e => choose(p, e.currentTarget.checked)} />

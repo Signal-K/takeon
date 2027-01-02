@@ -21,6 +21,7 @@ export class SceneAuthoringSession {
  diagnostics(path:string,snapshot:RuntimeSnapshot,bindings:Binding[]):Diagnostics;
  selectRuntime(path:string,runtimeId:string,snapshot:RuntimeSnapshot,bindings:Binding[]):Selection;
  propose(request:EditRequest):Proposal;
+ preview(proposal:Proposal):Scene;
  apply(proposal:Proposal):number;
  undo():boolean;redo():boolean;
  beginSandbox(seed:number,initial:unknown):unknown; sandbox():unknown; updateSandbox(state:unknown):unknown; discardSandbox():void;
