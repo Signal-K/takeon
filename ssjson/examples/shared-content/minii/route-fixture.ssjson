@@ -1,0 +1,19 @@
+# Contract fixture only: not released gameplay, actual science data or a scheduled event.
+{
+  "$format": "ssjson/0.1",
+  "id": "route-fixture",
+  "kind": "mission",
+  "type": "community-mission",
+  "parameters": {
+    "contract": "takeon/community/1",
+    "revision": 1,
+    "games": [
+      "minii"
+    ],
+    "campaignId": "shared/research-fixture-week",
+    "evidence": {
+      "kind": "game",
+      "activityId": "route-completion"
+    }
+  }
+}

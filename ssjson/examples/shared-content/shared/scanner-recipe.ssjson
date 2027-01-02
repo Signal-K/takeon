@@ -1,0 +1,33 @@
+# Contract fixture only: not released gameplay, actual science data or a scheduled event.
+{
+  "$format": "ssjson/0.1",
+  "id": "scanner-recipe",
+  "kind": "workflow",
+  "type": "craft-recipe",
+  "parameters": {
+    "contract": "takeon/crafting/1",
+    "games": [
+      "landnam",
+      "minii"
+    ],
+    "station": "shared/workbench",
+    "inputs": [
+      {
+        "item": "shared/housing",
+        "quantity": 1
+      },
+      {
+        "item": "shared/sensor",
+        "quantity": 1
+      },
+      {
+        "item": "shared/circuit",
+        "quantity": 1
+      }
+    ],
+    "output": {
+      "item": "shared/scanner",
+      "quantity": 1
+    }
+  }
+}

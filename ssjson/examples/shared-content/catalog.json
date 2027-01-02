@@ -1,0 +1,42 @@
+[
+  {
+    "namespace": "shared",
+    "path": "shared/housing.ssjson"
+  },
+  {
+    "namespace": "shared",
+    "path": "shared/sensor.ssjson"
+  },
+  {
+    "namespace": "shared",
+    "path": "shared/circuit.ssjson"
+  },
+  {
+    "namespace": "shared",
+    "path": "shared/scanner.ssjson"
+  },
+  {
+    "namespace": "shared",
+    "path": "shared/workbench.ssjson"
+  },
+  {
+    "namespace": "shared",
+    "path": "shared/scanner-recipe.ssjson"
+  },
+  {
+    "namespace": "shared",
+    "path": "shared/research-fixture-week.ssjson"
+  },
+  {
+    "namespace": "landnam",
+    "path": "landnam/survey-fixture.ssjson"
+  },
+  {
+    "namespace": "minii",
+    "path": "minii/route-fixture.ssjson"
+  },
+  {
+    "namespace": "shared",
+    "path": "shared/track-fixture.ssjson"
+  }
+]
