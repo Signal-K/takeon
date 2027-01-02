@@ -27,7 +27,7 @@ const scene='course.ssjson';
 test('exact source spans, inheritance, stable scene and node identity',()=>{
  const {spans}=inspectSSJSONSource(original);const v=spans.get(JSON.stringify(['nodes',1,'parameters','height']));assert.equal(original.slice(v.start,v.end),'2');
  const s=make();assert.deepEqual(s.inspect(scene).nodes.map(x=>[x.id,x.parent]),[['body',null],['mast','body']]);
- const p=s.inspect(scene).nodes[1].properties;assert.equal(p.find(x=>x.key==='color').origin,'definition');assert.equal(p.find(x=>x.key==='color').value,'white');
+ const n=s.inspect(scene).nodes[1];assert.match(original.slice(n.sourceRange.start,n.sourceRange.end),/^\{"id":"mast"/);const p=n.properties;assert.equal(p.find(x=>x.key==='color').origin,'definition');assert.equal(p.find(x=>x.key==='color').value,'white');
 });
 test('inline exact diff, comments unchanged, guarded apply, undo and redo',()=>{
  const s=make();const draft=s.propose({path:scene,nodeId:'mast',key:'height',value:3,baseRevision:0});

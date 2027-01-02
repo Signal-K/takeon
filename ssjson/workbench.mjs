@@ -46,12 +46,14 @@ export class SceneAuthoringSession {
  #inspect(path,sources){
   const f=sources.get(path);if(!f||f.document.kind!=='scene')fail('Select a scene file');
   const catalog=this.#catalog(sources);const scene=resolveSSJSON(catalog,f.namespace+'/'+f.document.id);
+  const {document,spans}=inspectSSJSONSource(f.source);
+  const authored=new Map((document.nodes??[]).map((node,i)=>[node.id,spanAt(spans,['nodes',i])]));
   return {sceneId:f.namespace+'/'+scene.id,nodes:(scene.nodes??[]).map(node=>{
     const definition=resolveSSJSON(catalog,node.definition);const defaults=definition.parameters??{};
     const parameters=merge(defaults,node.parameters??{});
     const schema=own(this.#schemas,node.definition)?this.#schemas[node.definition]:{};
     const properties=Object.entries(schema).filter(([key])=>safeKey.test(key)&&!blocked.has(key)).map(([key,rule])=>({key,rule:clone(rule),value:parameters[key],origin:own(node.parameters??{},key)?'instance':own(defaults,key)?'definition':'unset'}));
-    return {id:node.id,parent:node.parent,definition:node.definition,title:definition.title??definition.id,transform:clone(node.transform??{}),parameters,properties};
+    return {id:node.id,parent:node.parent,sourceRange:authored.get(node.id)??null,definition:node.definition,title:definition.title??definition.id,transform:clone(node.transform??{}),parameters,properties};
   })};
  }
  select(path,nodeId){const scene=this.inspect(path);if(!scene.nodes.some(x=>x.id===nodeId))fail('Unknown scene node');this.#selection={path,nodeId};return this.selection();}

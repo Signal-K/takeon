@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { tokenizeSSJSON } from './ssjsonTokens.js';
 
 /** A structural host interface: the editor package does not assume a storage system, parser,
  * a particular game's renderer, or an AI provider. The SSJSON SceneAuthoringSession implements it. */
@@ -9,7 +10,7 @@ export type AuthoringProperty = {
   value: Primitive | undefined;
   origin: 'instance' | 'definition' | 'unset';
 };
-export type AuthoringNode = { id: string; parent: string | null; definition: string; title: string; parameters: Record<string, unknown>; properties: AuthoringProperty[] };
+export type AuthoringNode = { id: string; parent: string | null; sourceRange?: { start: number; end: number } | null; definition: string; title: string; parameters: Record<string, unknown>; properties: AuthoringProperty[] };
 export type AuthoringScene = { sceneId: string; nodes: AuthoringNode[] };
 export type AuthoringRequest = { path: string; nodeId: string; key: string; value: Primitive; baseRevision: number };
 export type AuthoringProposal = AuthoringRequest & { kind: 'property'; before: string; after: string; removed: string; added: string; range: { start: number; end: number } };
@@ -45,6 +46,10 @@ export function SceneWorkbench({ session, initialScene, renderScene, onChange, s
   const [error, setError] = useState('');
   const [treeOpen, setTreeOpen] = useState(true);
   const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [selectionTick,setSelectionTick]=useState(0);
+  const sourcePanel = useRef<HTMLPreElement>(null);
+  const treePanel = useRef<HTMLElement>(null);
   const scene = session.inspect(path);
   const selected = scene.nodes.find(n => n.id === nodeId);
   const proposal = pending ?? (suggestion !== dismissed ? suggestion : undefined);
@@ -53,7 +58,31 @@ export function SceneWorkbench({ session, initialScene, renderScene, onChange, s
   try { if (session.preview && proposal?.path===path && proposal.baseRevision===session.revision) preview=session.preview(proposal); } catch { /* invalid external suggestion stays uncommitted */ }
   const displayed = (p: AuthoringProperty) => proposal?.path===path && proposal.nodeId===nodeId && proposal.key===p.key ? proposal.value : p.value;
   const attempt = (fn: () => void) => { try { fn(); setError(''); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } };
-  const select = (id: string) => attempt(() => { session.select(path, id); setNodeId(id); setInspectorOpen(true); });
+  const select = (id: string) => attempt(() => {
+    session.select(path,id); setNodeId(id); setInspectorOpen(true); setSelectionTick(n=>n+1);
+    const ancestors = new Set<string>();
+    let parent=scene.nodes.find(n=>n.id===id)?.parent;
+    while(parent && !ancestors.has(parent)){ancestors.add(parent);parent=scene.nodes.find(n=>n.id===parent)?.parent;}
+    setCollapsed(previous=>new Set([...previous].filter(key=>!ancestors.has(key))));
+  });
+  useEffect(()=>{
+    const marker=sourcePanel.current?.querySelector<HTMLElement>('[data-source-start]');
+    if(marker&&sourcePanel.current) sourcePanel.current.scrollTop+=marker.getBoundingClientRect().top-sourcePanel.current.getBoundingClientRect().top-32;
+    const item=treePanel.current?.querySelector<HTMLElement>('[aria-current=true]');
+    if(item&&treePanel.current){
+      const viewport=treePanel.current.getBoundingClientRect(), row=item.getBoundingClientRect();
+      if(row.top<viewport.top||row.bottom>viewport.bottom)treePanel.current.scrollTop+=row.top-viewport.top-32;
+    }
+  },[nodeId,path,treeOpen,session.revision,selectionTick]);
+  const toggle=(id:string)=>setCollapsed(previous=>{const next=new Set(previous);if(next.has(id))next.delete(id);else next.add(id);return next;});
+  const syntax=(text:string,start=0,end=text.length,markRange=true):ReactNode=>{
+    const range=markRange?selected?.sourceRange:null;
+    return tokenizeSSJSON(text).filter(t=>t.start<end&&t.end>start).flatMap(t=>{
+      const from=Math.max(t.start,start),to=Math.min(t.end,end);
+      const cuts=[from,...[range?.start,range?.end].filter((n):n is number=>n!==undefined&&n>from&&n<to),to];
+      return cuts.slice(0,-1).map((a,i)=><span key={a} className={'tka-token-'+t.kind+(range&&a>=range.start&&a<range.end?' tka-selected-source':'')} data-source-start={range?.start===a?true:undefined}>{text.slice(a,cuts[i+1])}</span>);
+    });
+  };
   const choose = (p: AuthoringProperty, value: Primitive) => attempt(() => setPending(session.propose({ path, nodeId: nodeId!, key: p.key, value, baseRevision: session.revision })));
   const afterChange = (target: string) => { setPending(null); setDismissed(suggestion); refresh(n => n + 1); onChange?.(target, session.source(target)); };
   const history = (redo: boolean) => attempt(() => {
@@ -64,13 +93,17 @@ export function SceneWorkbench({ session, initialScene, renderScene, onChange, s
       setPending(null); setDismissed(suggestion); refresh(n => n + 1);
     }
   });
-  const children = (parent: string | null): ReactNode => scene.nodes.filter(n => n.parent === parent).map(n => (
-    <li key={n.id}><button className="tka-node" aria-pressed={n.id === nodeId} onClick={() => select(n.id)}>{n.title} <small>{n.id}</small></button>{scene.nodes.some(c => c.parent === n.id) && <ul>{children(n.id)}</ul>}</li>
-  ));
+  const children = (parent: string | null): ReactNode => scene.nodes.filter(n => n.parent === parent).map(n => {
+    const branch=scene.nodes.some(c=>c.parent===n.id), open=!collapsed.has(n.id);
+    return <li key={n.id}><div className="tka-tree-row" aria-current={n.id===nodeId?true:undefined}>
+      {branch?<button className="tka-tree-toggle" aria-label={(open?'Collapse ':'Expand ')+n.id} aria-expanded={open} onClick={()=>toggle(n.id)}>{open?'▾':'▸'}</button>:<span className="tka-tree-spacer"/>}
+      <button className="tka-node" aria-pressed={n.id===nodeId} onClick={()=>select(n.id)} onKeyDown={e=>{if(branch&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();setCollapsed(previous=>{const next=new Set(previous);if(e.key==='ArrowLeft')next.add(n.id);else next.delete(n.id);return next;});}}}><span aria-hidden="true" className="tka-node-icon">{branch?'◇':'◈'}</span><span>{n.title}<small>{n.id}</small></span></button>
+      </div>{branch&&open&&<ul>{children(n.id)}</ul>}</li>;
+  });
   return <div className="tka-workbench">
     <header className="tka-toolbar">
       <button aria-pressed={treeOpen} onClick={() => setTreeOpen(v => !v)}>Tree</button>
-      <select aria-label="Scene file" value={path} onChange={e => { setPath(e.currentTarget.value); setNodeId(null); setPending(null); }}>
+      <select aria-label="Scene file" value={path} onChange={e => { setPath(e.currentTarget.value); setNodeId(null); setPending(null); setCollapsed(new Set()); }}>
         {session.files.filter(f => f.kind === 'scene').map(f => <option key={f.path}>{f.path}</option>)}
       </select>
       <span>rev {session.revision}</span>
@@ -78,9 +111,10 @@ export function SceneWorkbench({ session, initialScene, renderScene, onChange, s
       <button aria-pressed={inspectorOpen} onClick={() => setInspectorOpen(v => !v)}>Inspector</button>
     </header>
     <div className="tka-columns" data-tree={treeOpen} data-inspector={inspectorOpen}>
-      {treeOpen && <nav aria-label="Game object tree"><strong>Scene objects</strong><ul>{children(null)}</ul></nav>}
+      {treeOpen && <nav ref={treePanel} aria-label="Game object tree"><strong>Scene objects</strong><div className="tka-scene-root"><span aria-hidden="true">◫</span> {scene.sceneId}<small>{scene.nodes.length} objects</small></div><ul>{children(null)}</ul></nav>}
       <section className="tka-source"><div className="tka-file">{path}</div>
-        <pre aria-label="Game-owned SSJSON source"><code>{proposal?.path === path && proposal.before === source ? <>{source.slice(0, proposal.range.start)}<del>{proposal.removed}</del><ins>{proposal.added}</ins>{source.slice(proposal.range.end)}</> : source}</code></pre>
+        <pre ref={sourcePanel} tabIndex={0} aria-label="Game-owned SSJSON source"><code>{proposal?.path === path && proposal.before === source ? <>{syntax(source,0,proposal.range.start)}<del>{syntax(source,proposal.range.start,proposal.range.end,false)}</del><ins>{syntax(proposal.after,proposal.range.start,proposal.range.start+proposal.added.length,false)}</ins>{syntax(source,proposal.range.end)}</> : syntax(source)}</code></pre>
+        {selected&&!selected.sourceRange&&<small className="tka-file">No local authored span for {selected.id} (inherited or unmapped).</small>}
         {proposal && <div className="tka-review"><strong>Proposed change</strong> <small>{proposal.nodeId} / {proposal.key}</small>
           <button onClick={() => attempt(() => { session.apply(proposal); afterChange(proposal.path); })}>Accept</button>
           <button onClick={() => { setPending(null); setDismissed(suggestion); }}>Reject draft</button>

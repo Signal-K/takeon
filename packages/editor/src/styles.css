@@ -860,3 +860,24 @@
 .tka-columns aside label input:not([type=checkbox]),.tka-columns aside label select{width:100%}
 @media(max-width:950px){.tka-columns,.tka-columns[data-tree=false],.tka-columns[data-inspector=false],.tka-columns[data-tree=false][data-inspector=false]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tka-columns nav,.tka-columns aside{max-height:44vh}}
 @media(max-width:560px){.tka-columns,.tka-columns[data-tree=false],.tka-columns[data-inspector=false],.tka-columns[data-tree=false][data-inspector=false]{grid-template-columns:minmax(0,1fr)}.tka-toolbar button,.tka-toolbar select{min-height:44px}.tka-source pre{max-height:44vh}.tka-columns nav,.tka-columns aside{max-height:36vh}}
+
+/* SSJSON scope colours match the shipped SSJSON Dark VSIX theme.
+   Diff backgrounds never replace token foreground colours. */
+.tka-source pre{background:#1c2027;color:#dce4ef;tab-size:2}
+.tka-token-comment{color:#788492;font-style:italic}.tka-token-key{color:#8db8e5}
+.tka-token-string{color:#a8c99c}.tka-token-reference{color:#cba6e6}
+.tka-token-constant{color:#c6a1db}.tka-token-number{color:#e7bd86}
+.tka-token-punctuation{color:#a6b0bc}.tka-token-plain{color:inherit}
+.tka-selected-source{background:#36485c66}
+.tka-source del{background:#633b46;color:inherit}.tka-source ins{background:#294e42;color:inherit}
+.tka-scene-root{font-size:12px;color:#bdc9dc;border-bottom:1px solid var(--tka-divider);padding:12px 0 8px;overflow-wrap:anywhere}
+.tka-scene-root small{display:block;color:#9baac1;padding-left:16px}
+.tka-tree-row{display:flex;align-items:stretch;gap:2px;min-width:0;border-radius:5px}
+.tka-tree-row[aria-current=true]{background:#39334d}
+.tka-tree-row .tka-tree-toggle,.tka-tree-spacer{flex:0 0 24px;padding:0;border:0;background:transparent;text-align:center}
+.tka-tree-row .tka-node{display:flex;gap:6px;align-items:center;flex:1;min-width:0;margin:0;border:0;background:transparent;padding:6px 2px}
+.tka-node>span:last-child{min-width:0;overflow-wrap:anywhere}.tka-node-icon{color:#8db8e5;flex:none}
+.tka-tree-row .tka-node[aria-pressed=true]{background:transparent;outline:1px solid #a78bfa;outline-offset:-1px}
+.tka-tree-row button:focus-visible{outline:2px solid #a78bfa;outline-offset:-2px}
+.tka-columns nav li ul{border-left:1px solid #50586c;margin-left:11px;padding-left:8px}
+@media(max-width:560px){.tka-tree-row .tka-tree-toggle,.tka-tree-spacer{flex-basis:44px}.tka-tree-row .tka-node{min-height:44px}}

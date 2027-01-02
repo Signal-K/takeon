@@ -1,7 +1,7 @@
 export type Primitive=string|number|boolean;
 export type Rule={type:'number'|'integer'|'boolean'|'string'|'enum';min?:number;max?:number;maxLength?:number;values?:Primitive[]};
 export type Property={key:string;rule:Rule;value:Primitive|undefined;origin:'instance'|'definition'|'unset'};
-export type Node={id:string;parent:string|null;definition:string;title:string;transform:Record<string,number[]>;parameters:Record<string,unknown>;properties:Property[]};
+export type Node={id:string;parent:string|null;sourceRange:{start:number;end:number}|null;definition:string;title:string;transform:Record<string,number[]>;parameters:Record<string,unknown>;properties:Property[]};
 export type Scene={sceneId:string;nodes:Node[]};
 export type Selection={path:string;nodeId:string};
 export type EditRequest={path:string;nodeId:string;key:string;value:Primitive;baseRevision:number};
