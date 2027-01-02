@@ -1,0 +1,49 @@
+# Proposed object tree using actual Earth packet/Explorer assets; illustrative transform, no runtime scene change.
+{
+  "$format": "ssjson/0.1",
+  "id": "earth-launchpad-reference",
+  "kind": "scene",
+  "title": "Earth launchpad reference",
+  "nodes": [
+    {
+      "id": "terrain",
+      "definition": "landnam/earth-terrain",
+      "parent": null
+    },
+    {
+      "id": "sky",
+      "definition": "landnam/sky",
+      "parent": null
+    },
+    {
+      "id": "explorer",
+      "definition": "landnam/explorer",
+      "parent": null,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "parameters": {
+        "placement": "illustrative origin, not actual engine position"
+      }
+    },
+    {
+      "id": "upper",
+      "definition": "landnam/explorer-upper",
+      "parent": "explorer"
+    }
+  ]
+}

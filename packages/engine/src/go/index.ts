@@ -3,6 +3,9 @@
  * live here: this module only loads WASM and translates its JSON boundary. */
 export interface CoreCapabilities {
   protocolVersion: 1;
+  /** Absent on older engine artifacts. */
+  sharedContractVersion?: number;
+  authoringVersion?: number;
   sourceHash: string;
   orders: string[];
   commands: string[];
@@ -26,6 +29,74 @@ export interface CoreWindow {
   mats: number[];
   ore: number[];
 }
+export interface SolarProfile {
+  id: string; name: string; type: string; parent: string;
+  temperatureC: number; climate: string; relief: number; landable: boolean;
+}
+export interface StyledSolarSample {
+  radius: number; biome: string; observedElevation: boolean;
+}
+export interface SolarPoint {
+  id: string; seed: number; latitude: number; longitude: number;
+}
+export interface VersionedSolarPoint extends SolarPoint {
+  /** Persist this version with the seed and coordinates for future restoration. */
+  styleVersion: number;
+}
+export interface SolarLandingRequest extends VersionedSolarPoint {
+  step: number; width: number; height: number;
+}
+export interface SolarLanding {
+  styleVersion: number; bodyId: string; seed: number;
+  latitude: number; longitude: number; center: StyledSolarSample;
+  up: [number, number, number]; east: [number, number, number]; north: [number, number, number];
+  stepDegrees: number; width: number; height: number; patch: StyledSolarSample[];
+}
+export interface SharedSite {
+  version: 1; universeId: string; siteId: string; bodyId: string;
+  loreRevision: string; styleVersion: number; seed: number; latitude: number; longitude: number;
+}
+export interface SharedWorldRequest {
+  site: SharedSite; stepDegrees: number; width: number; height: number; view: 'surface' | 'orbit';
+}
+export interface SharedWorldManifest {
+  version: 1; site: SharedSite; profile: SolarProfile; view: 'surface' | 'orbit';
+  dataKind: 'stylized-game-field'; patch: SolarLanding;
+}
+export interface ScienceProvenance {
+  provider: string; datasetId: string; subjectId: string; revision: string;
+  attribution: string; license: string; dataKind: 'observed' | 'synthetic-training';
+}
+export interface ScienceAsset { id: string; mediaType: string; sha256: string }
+export interface ScienceChallenge {
+  version: 1; challengeId: string; gameId: string; siteId: string; evidenceKind: string;
+  training: boolean; provenance: ScienceProvenance; assets: ScienceAsset[];
+}
+export interface ScienceSubmission {
+  version: 1; challengeId: string; requestId: string; decision: string;
+  marks: Array<{assetId: string; x: number; y: number}>;
+}
+export interface ScienceReceipt {
+  version: 1; receiptId: string; challengeId: string; requestId: string; status: string; training: boolean;
+}
+/** Authenticated application transport only; validation/receipts stay server-side. */
+export interface ScienceDelivery {
+  challenge(request: {gameId: string; siteId: string; evidenceKind: string}): Promise<ScienceChallenge>;
+  submit(submission: ScienceSubmission): Promise<ScienceReceipt>;
+  receipt(requestId: string): Promise<ScienceReceipt>;
+}
+export interface SystemRequest { version: 1; universeId: string; systemId: string; loreRevision: string; seed: number; kind: 'known-solar' | 'fictional'; planetCount: number }
+export interface SystemManifest { version: 1; request: SystemRequest; dataKind: string; bodies: Array<{id:string; parentId:string; name:string; kind:string; templateId:string; seed:number; landable:boolean}> }
+export type AuthoredParams = Record<string, string | number | boolean>;
+export interface AuthoredObject { id:string; template:string; position:{x:number;y:number;z:number}; parameters:AuthoredParams }
+export interface AuthoredScene { id:string; template:string; siteId:string; camera:string; style:string; parameters:AuthoredParams; objects:AuthoredObject[] }
+export interface AuthoredLevel { id:string; sceneId:string; actions:Array<{operation:string;parameters:AuthoredParams}> }
+export interface GameManifest { schemaVersion:1; gameId:string; moduleRevision:string; registryVersion:string; system:SystemRequest; sites:Array<{bodyId:string;site:SharedSite}>; scenes:AuthoredScene[]; levels:AuthoredLevel[] }
+export interface AuthoringProposal { schemaVersion:1; baseDigest:string; addScenes:AuthoredScene[]; addLevels:AuthoredLevel[]; replaceLevels:AuthoredLevel[] }
+export interface ParameterSpec { kind:'number'|'integer'|'boolean'|'enum'|'object'|'dataset'; min?:number; max?:number; choices?:string[] }
+type ParameterRegistry=Record<string,ParameterSpec>;
+/** Trusted, game-owned registry: never accept this from the AI/model. */
+export interface GameRegistry { gameId:string;version:string;moduleRevision:string;templates:Record<string,{params:ParameterRegistry;cameras:string[];styles:string[];allowedActions:string[];allowedObjects:string[];view:'surface'|'orbit'}>;objects:Record<string,ParameterRegistry>;actions:Record<string,ParameterRegistry>;scienceDatasets:Record<string,ScienceProvenance>|null }
 export interface GoEngine {
   step(dtSeconds: number): CoreEvent[];
   order(kind: string, arg?: number): boolean;
@@ -45,6 +116,14 @@ export interface GoEngine {
 export interface GoCore {
   readonly capabilities: CoreCapabilities;
   createEngine(seed: number, bodyId: string): GoEngine;
+  solarProfiles(): SolarProfile[];
+  sharedWorld(request: SharedWorldRequest): SharedWorldManifest;
+  systemManifest(request:SystemRequest):SystemManifest;
+  validateGameManifest(manifest:GameManifest,registry:GameRegistry):string;
+  previewProposal(manifest:GameManifest,registry:GameRegistry,proposal:AuthoringProposal):GameManifest;
+  proposalSchema(manifest:GameManifest,registry:GameRegistry):Record<string,unknown>;
+  styledSolarSample(point: VersionedSolarPoint): StyledSolarSample;
+  solarLanding(request: SolarLandingRequest): SolarLanding;
 }
 export interface GoRuntime {
   importObject: WebAssembly.Imports;
@@ -69,8 +148,55 @@ export function connectGoCore(transport: CoreTransport): GoCore {
   const capabilities = call<CoreCapabilities>('capabilities');
   if (capabilities.protocolVersion !== 1)
     throw new Error('takeon-core: unsupported bridge protocol');
+  // JSON serializes NaN and Infinity as null; reject them before the Go bridge
+  // can interpret null as zero and silently select a different landing site.
+  const validatePoint = (point: SolarPoint) => {
+    if (!Number.isInteger(point.seed) || point.seed < 0 || point.seed > 0xffffffff ||
+        !Number.isFinite(point.latitude) || !Number.isFinite(point.longitude))
+      throw new Error('takeon-core: invalid solar seed or coordinates');
+  };
   return {
     capabilities,
+    solarProfiles: () => call('solarProfiles'),
+    sharedWorld(request) {
+      if (capabilities.sharedContractVersion !== 1) throw new Error('takeon-core: shared world contract unavailable');
+      validatePoint({id: request.site.bodyId, seed: request.site.seed,
+        latitude: request.site.latitude, longitude: request.site.longitude});
+      if (!Number.isSafeInteger(request.site.styleVersion) || !Number.isSafeInteger(request.site.version) ||
+          !Number.isFinite(request.stepDegrees) || !Number.isSafeInteger(request.width) || !Number.isSafeInteger(request.height))
+        throw new Error('takeon-core: invalid shared world parameters');
+      return call('sharedWorld', {sharedWorld: request});
+    },
+    styledSolarSample(point) {
+      validatePoint(point);
+      if (!Number.isSafeInteger(point.styleVersion))
+        throw new Error('takeon-core: invalid solar style version');
+      return call('styledSolarSample', { solar: point });
+    },
+    solarLanding(request) {
+      validatePoint(request);
+      if (!Number.isSafeInteger(request.styleVersion) || !Number.isFinite(request.step) ||
+          !Number.isSafeInteger(request.width) || !Number.isSafeInteger(request.height))
+        throw new Error('takeon-core: invalid solar landing parameters');
+      return call('solarLanding', { solar: request });
+    },
+    systemManifest(request) {
+      if(capabilities.authoringVersion!==1) throw new Error('takeon-core: authoring contract unavailable');
+      if(!Number.isInteger(request.seed)||request.seed<0||request.seed>0xffffffff||!Number.isInteger(request.planetCount)) throw new Error('takeon-core: invalid system parameters');
+      return call('systemManifest',{system:request});
+    },
+    validateGameManifest(manifest,registry) {
+      if(capabilities.authoringVersion!==1) throw new Error('takeon-core: authoring contract unavailable');
+      return call('authoringValidate',{authoring:{manifest,registry,proposal:null}});
+    },
+    previewProposal(manifest,registry,proposal) {
+      if(capabilities.authoringVersion!==1) throw new Error('takeon-core: authoring contract unavailable');
+      return call('authoringCandidate',{authoring:{manifest,registry,proposal}});
+    },
+    proposalSchema(manifest,registry) {
+      if(capabilities.authoringVersion!==1) throw new Error('takeon-core: authoring contract unavailable');
+      return call('authoringSchema',{authoring:{manifest,registry,proposal:null}});
+    },
     createEngine(seed, bodyId) {
       if (!Number.isSafeInteger(seed)) throw new Error('takeon-core: seed must be a safe integer');
       const engineId = call<number>('create', { seed: seed >>> 0, bodyId });

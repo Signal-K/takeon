@@ -1,0 +1,8 @@
+# Template intent; the existing 23 campaign levels remain game-owned runtime payloads.
+{
+  "$format": "ssjson/0.1",
+  "id": "campaign-base",
+  "kind": "mission",
+  "title": "Campaign",
+  "playable": false
+}

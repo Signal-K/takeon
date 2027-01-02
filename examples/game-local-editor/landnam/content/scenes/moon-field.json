@@ -1,0 +1,39 @@
+{
+  "id": "moon-field",
+  "template": "mining-field",
+  "siteId": "moon:imbrium-demo",
+  "camera": "arcade-side",
+  "style": "landnam-painted",
+  "parameters": {
+    "terrain": "crater",
+    "rocket": "starter",
+    "speed": 12
+  },
+  "objects": [
+    {
+      "id": "iron-1",
+      "template": "ore",
+      "position": {
+        "x": 18,
+        "y": 4,
+        "z": 0
+      },
+      "parameters": {
+        "material": "iron",
+        "quantity": 6
+      }
+    },
+    {
+      "id": "ridge-rock",
+      "template": "rock",
+      "position": {
+        "x": 24,
+        "y": 2,
+        "z": 0
+      },
+      "parameters": {
+        "size": 2
+      }
+    }
+  ]
+}

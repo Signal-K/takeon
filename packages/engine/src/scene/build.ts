@@ -1,4 +1,4 @@
-import type { Simulation } from '../sim/simulation.js';
+import type { SceneSource } from './source.js';
 import { bodyFrame, tileToPoint, type ScenePerspective } from '../world/frame.js';
 import { createSceneSnapshot } from './snapshot.js';
 import type { Scene, SceneEntity, SceneEntitySnapshot, ViewKind } from './types.js';
@@ -18,7 +18,7 @@ export interface BuildSceneOptions {
  * usable in a worker, and the natural hand-off point for a host game that
  * wants to draw TakeOn's world with its own renderer.
  */
-export function buildScene(sim: Simulation, opts: BuildSceneOptions = {}): Scene {
+export function buildScene(sim: SceneSource, opts: BuildSceneOptions = {}): Scene {
   const { view = 'iso', includeHidden = false, perspective: requestedPerspective } = opts;
   // One frame per scene: every entity below carries the same body-fixed
   // coordinate it would have in an orbit or side-scroll view of this place.
@@ -64,27 +64,30 @@ export function buildScene(sim: Simulation, opts: BuildSceneOptions = {}): Scene
     });
   }
 
+  // A source with no rover (a survey, a terrain replay) has no vehicle entity.
   const rover = sim.rover;
-  entities.push({
-    id: 'rover',
-    kind: 'rover',
-    // renderPos is the interpolated position, so the scene matches the frame.
-    pos: { ...rover.renderPos },
-    z: sim.world.height(rover.pos.x, rover.pos.y),
-    point: tileToPoint(frame, rover.renderPos, sim.world.height(rover.pos.x, rover.pos.y)),
-    facing: rover.facing,
-    variant: rover.spec.id || 'rover',
-    label: rover.spec.name,
-    layer: 30,
-    data: {
-      battery: rover.battery,
-      durability: rover.durability,
-      cargoUsed: rover.cargoUsed,
-      mining: !!rover.mining,
-      moving: rover.moveFrom != null,
-    },
-    ref: rover,
-  });
+  if (rover) {
+    entities.push({
+      id: 'rover',
+      kind: 'rover',
+      // renderPos is the interpolated position, so the scene matches the frame.
+      pos: { ...rover.renderPos },
+      z: sim.world.height(rover.pos.x, rover.pos.y),
+      point: tileToPoint(frame, rover.renderPos, sim.world.height(rover.pos.x, rover.pos.y)),
+      facing: rover.facing,
+      variant: rover.spec.id || 'rover',
+      label: rover.spec.name,
+      layer: 30,
+      data: {
+        battery: rover.battery,
+        durability: rover.durability,
+        cargoUsed: rover.cargoUsed,
+        mining: !!rover.mining,
+        moving: rover.moveFrom != null,
+      },
+      ref: rover,
+    });
+  }
 
   if (sim.weather?.pos) {
     entities.push({

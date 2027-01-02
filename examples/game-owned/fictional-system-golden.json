@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "request": {
+    "version": 1,
+    "universeId": "star-sailors",
+    "systemId": "fictional-alpha",
+    "loreRevision": "preview-1",
+    "seed": 1969,
+    "kind": "fictional",
+    "planetCount": 5
+  },
+  "dataKind": "fictional-seeded",
+  "bodies": [
+    {
+      "id": "fictional-alpha:star",
+      "parentId": "",
+      "name": "fictional-alpha star",
+      "kind": "star",
+      "templateId": "",
+      "seed": 51528147,
+      "landable": false
+    },
+    {
+      "id": "fictional-alpha:planet-01",
+      "parentId": "fictional-alpha:star",
+      "name": "Planet 01",
+      "kind": "planet",
+      "templateId": "earth",
+      "seed": 1446989707,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-01:moon-01",
+      "parentId": "fictional-alpha:planet-01",
+      "name": "Moon 01",
+      "kind": "moon",
+      "templateId": "enceladus",
+      "seed": 851587112,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-01:moon-02",
+      "parentId": "fictional-alpha:planet-01",
+      "name": "Moon 02",
+      "kind": "moon",
+      "templateId": "enceladus",
+      "seed": 736694748,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-02",
+      "parentId": "fictional-alpha:star",
+      "name": "Planet 02",
+      "kind": "planet",
+      "templateId": "jupiter",
+      "seed": 547632809,
+      "landable": false
+    },
+    {
+      "id": "fictional-alpha:planet-02:moon-01",
+      "parentId": "fictional-alpha:planet-02",
+      "name": "Moon 01",
+      "kind": "moon",
+      "templateId": "io",
+      "seed": 4260774275,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-02:moon-02",
+      "parentId": "fictional-alpha:planet-02",
+      "name": "Moon 02",
+      "kind": "moon",
+      "templateId": "enceladus",
+      "seed": 2341298788,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-02:moon-03",
+      "parentId": "fictional-alpha:planet-02",
+      "name": "Moon 03",
+      "kind": "moon",
+      "templateId": "titan",
+      "seed": 3742116686,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-02:moon-04",
+      "parentId": "fictional-alpha:planet-02",
+      "name": "Moon 04",
+      "kind": "moon",
+      "templateId": "io",
+      "seed": 725211219,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-03",
+      "parentId": "fictional-alpha:star",
+      "name": "Planet 03",
+      "kind": "planet",
+      "templateId": "jupiter",
+      "seed": 2554480813,
+      "landable": false
+    },
+    {
+      "id": "fictional-alpha:planet-03:moon-01",
+      "parentId": "fictional-alpha:planet-03",
+      "name": "Moon 01",
+      "kind": "moon",
+      "templateId": "titan",
+      "seed": 867147782,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-03:moon-02",
+      "parentId": "fictional-alpha:planet-03",
+      "name": "Moon 02",
+      "kind": "moon",
+      "templateId": "io",
+      "seed": 334699243,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-03:moon-03",
+      "parentId": "fictional-alpha:planet-03",
+      "name": "Moon 03",
+      "kind": "moon",
+      "templateId": "europa",
+      "seed": 3986282993,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-04",
+      "parentId": "fictional-alpha:star",
+      "name": "Planet 04",
+      "kind": "planet",
+      "templateId": "neptune",
+      "seed": 1216128598,
+      "landable": false
+    },
+    {
+      "id": "fictional-alpha:planet-04:moon-01",
+      "parentId": "fictional-alpha:planet-04",
+      "name": "Moon 01",
+      "kind": "moon",
+      "templateId": "enceladus",
+      "seed": 3263508928,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-04:moon-02",
+      "parentId": "fictional-alpha:planet-04",
+      "name": "Moon 02",
+      "kind": "moon",
+      "templateId": "titan",
+      "seed": 1404298438,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-04:moon-03",
+      "parentId": "fictional-alpha:planet-04",
+      "name": "Moon 03",
+      "kind": "moon",
+      "templateId": "titan",
+      "seed": 912383158,
+      "landable": true
+    },
+    {
+      "id": "fictional-alpha:planet-05",
+      "parentId": "fictional-alpha:star",
+      "name": "Planet 05",
+      "kind": "planet",
+      "templateId": "saturn",
+      "seed": 2018517631,
+      "landable": false
+    },
+    {
+      "id": "fictional-alpha:planet-05:moon-01",
+      "parentId": "fictional-alpha:planet-05",
+      "name": "Moon 01",
+      "kind": "moon",
+      "templateId": "titan",
+      "seed": 933147926,
+      "landable": true
+    }
+  ]
+}

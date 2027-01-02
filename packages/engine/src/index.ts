@@ -12,6 +12,23 @@
 export * from './types.js';
 export { EventBus } from './util/events.js';
 export { RoverGame, createRoverGame, type RoverGameOptions, type RoverOrder } from './core/game.js';
+export { RUNTIME_VERSION, createHostRuntime, type HostInbound, type HostOutbound, type HostRuntime, type HostRuntimeOptions, type RuntimeClock, type RuntimeGame } from './core/host.js';
+export { mount as mountRuntime, findBridge, RuntimeConfigError, type RuntimeConfig, type BridgeSend } from './runtime/mount.js';
+export {
+  PROTOCOL_VERSION,
+  applyCommand,
+  parseCommand,
+  handleCommandMessage,
+  streamEvents,
+  type TakeOnCommand,
+  type TakeOnCommandType,
+  type CommandTarget,
+  type CommandResult,
+  type CommandMessage,
+  type CommandReply,
+  type EventMessage,
+  type StreamEventsOptions,
+} from './core/protocol.js';
 export { GameAudio, type GameAudioOptions } from './audio/audio.js';
 
 export {
@@ -213,7 +230,6 @@ export {
   type RoverPart,
   type RoverPaintContext,
 } from './render/rover.js';
-export { explorationRoverPart, type ExplorationRoverOptions } from './render/exploration-rover.js';
 export {
   LANDER_LEVELS,
   registerLanderKit,
@@ -282,6 +298,7 @@ export {
 // Scene model: the renderer-agnostic description of a frame.
 export { buildScene, type BuildSceneOptions } from './scene/build.js';
 export { createSceneSnapshot, snapshotScene, type SceneSnapshotInput } from './scene/snapshot.js';
+export type { SceneSource } from './scene/source.js';
 export {
   entitiesOfKind,
   type Scene,
@@ -293,7 +310,7 @@ export {
 } from './scene/types.js';
 export { registerDem, getDem, sampleDem, type DemPatch } from './world/dem/index.js';
 export { Camera } from './render/camera.js';
-export { TILE_W, TILE_H, TILE_Z, CAMERA_ELEVATION_DEG, project } from './render/sprites.js';
+export { TILE_W, TILE_H, TILE_Z, CAMERA_ELEVATION_DEG, DEFAULT_CAMERA_ELEVATION_DEG, setCameraElevation, project } from './render/sprites.js';
 export { Controls, type ControlCallbacks } from './input/controls.js';
 
 export {
@@ -384,10 +401,25 @@ export {
   type SurveySceneHandle,
 } from './survey/scene.js';
 
-// Field: continuous top-down terrain, rover and laser mining (KES-541).
+// Minimal scenes (KES-530): read-only dioramas (deposit, outpost, launch) for hosts like Landnam Minimal.
+export {
+  MINIMAL_ZOOM,
+  MINIMAL_ELEVATION,
+  MINIMAL_ROVER_SCALE,
+  findMinimalDeposit,
+  outpostProps,
+  createMinimalScene,
+  type MinimalSceneKind,
+  type MinimalDeposit,
+  type MinimalSceneOptions,
+  type MinimalSceneHandle,
+} from './minimal/scene.js';
+
+// Field: continuous top-down terrain and rover for mobile scenes (KES-541).
 export * from './field/index.js';
 
-// Space flight: Go-backed corridor flight, orbit, body looks and scene.
+export { explorationRoverPart, type ExplorationRoverOptions } from './render/exploration-rover.js';
+
 export {
   FlightSim,
   type FlightPhase,

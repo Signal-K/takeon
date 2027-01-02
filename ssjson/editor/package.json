@@ -1,0 +1,46 @@
+{
+  "name": "ssjson-language",
+  "displayName": "Star Sailors JSON (SSJSON)",
+  "version": "0.1.0",
+  "publisher": "signal-k",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Themes"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ssjson",
+        "aliases": [
+          "SSJSON"
+        ],
+        "extensions": [
+          ".ssjson"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ssjson",
+        "scopeName": "source.ssjson",
+        "path": "./ssjson.tmLanguage.json"
+      }
+    ],
+    "themes": [
+      {
+        "label": "SSJSON Dark",
+        "uiTheme": "vs-dark",
+        "path": "./ssjson-dark.json"
+      },
+      {
+        "label": "SSJSON Light",
+        "uiTheme": "vs",
+        "path": "./ssjson-light.json"
+      }
+    ]
+  }
+}

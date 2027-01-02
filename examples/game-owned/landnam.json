@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "gameId": "landnam",
+  "moduleRevision": "takeon-authoring/v1-review",
+  "registryVersion": "1",
+  "system": {
+    "version": 1,
+    "universeId": "star-sailors",
+    "systemId": "sol",
+    "loreRevision": "preview-1",
+    "seed": 1969,
+    "kind": "known-solar",
+    "planetCount": 0
+  },
+  "sites": [
+    {
+      "bodyId": "moon",
+      "site": {
+        "version": 1,
+        "universeId": "star-sailors",
+        "siteId": "moon:imbrium-demo",
+        "bodyId": "moon",
+        "loreRevision": "preview-1",
+        "styleVersion": 1,
+        "seed": 2240389826,
+        "latitude": 32,
+        "longitude": -15
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "moon-field",
+      "template": "mining-field",
+      "siteId": "moon:imbrium-demo",
+      "camera": "arcade-side",
+      "style": "landnam-painted",
+      "parameters": {
+        "terrain": "crater",
+        "rocket": "starter",
+        "speed": 12
+      },
+      "objects": [
+        {
+          "id": "iron-1",
+          "template": "ore",
+          "position": {
+            "x": 18,
+            "y": 4,
+            "z": 0
+          },
+          "parameters": {
+            "material": "iron",
+            "quantity": 6
+          }
+        },
+        {
+          "id": "ridge-rock",
+          "template": "rock",
+          "position": {
+            "x": 24,
+            "y": 2,
+            "z": 0
+          },
+          "parameters": {
+            "size": 2
+          }
+        }
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "id": "first-haul",
+      "sceneId": "moon-field",
+      "actions": [
+        {
+          "operation": "collect-ore",
+          "parameters": {
+            "target": "iron-1",
+            "quota": 2,
+            "laserChargeSeconds": 1
+          }
+        },
+        {
+          "operation": "meteor-hazard",
+          "parameters": {
+            "ratePerMinute": 3
+          }
+        },
+        {
+          "operation": "return-haul",
+          "parameters": {}
+        }
+      ]
+    }
+  ]
+}

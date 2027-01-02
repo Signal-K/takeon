@@ -2,6 +2,7 @@ package bridge
 
 import (
 	"encoding/json"
+	takeon "github.com/Signal-K/takeon-go"
 	"testing"
 )
 
@@ -26,6 +27,28 @@ func success(t *testing.T, s *Session, r Request) any {
 	return out.Value
 }
 func encoded(v any) string { b, _ := json.Marshal(v); return string(b) }
+
+func TestLandingVersionCompatibility(t *testing.T) {
+	var s Session
+	q := &SolarRequest{ID: "mars", Seed: 42, Latitude: 10, Longitude: 20, Step: .1, Width: 3, Height: 3}
+	legacy := success(t, &s, Request{Op: "solarLanding", Solar: q})
+	v := 1
+	q.StyleVersion = &v
+	if encoded(legacy) != encoded(success(t, &s, Request{Op: "solarLanding", Solar: q})) {
+		t.Fatal("versioned landing differs from existing call")
+	}
+	landing := success(t, &s, Request{Op: "solarLanding", Solar: q}).(map[string]any)
+	if encoded(landing["center"]) != encoded(success(t, &s, Request{Op: "styledSolarSample", Solar: q})) {
+		t.Fatal("saved orbital sample differs from landing center")
+	}
+	v = 0
+	if request(t, &s, Request{Op: "solarLanding", Solar: q}).OK {
+		t.Fatal("explicit unsupported version accepted")
+	}
+	if request(t, &s, Request{Op: "styledSolarSample", Solar: q}).OK {
+		t.Fatal("orbital sample accepted unsupported version")
+	}
+}
 
 func TestIsolatedEnginesAndSnapshot(t *testing.T) {
 	var s Session
@@ -76,5 +99,62 @@ func TestFailuresLeaveSessionUsable(t *testing.T) {
 	}
 	if out := s.Call("{"); out == "" {
 		t.Fatal("malformed request got no response")
+	}
+}
+
+func TestLocationBridge(t *testing.T) {
+	var s Session
+	spec := takeon.LocationSpec{Version: 1, ID: "site-1", ParentID: "system-1", BodyID: "mars", Seed: 42}
+	want, err := takeon.GenerateLocation(spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := success(t, &s, Request{Op: "location", Location: &spec})
+	var actual takeon.Location
+	if err := json.Unmarshal([]byte(encoded(got)), &actual); err != nil || actual != want {
+		t.Fatalf("bridge differs from core: %+v != %+v (%v)", actual, want, err)
+	}
+	if request(t, &s, Request{Op: "location"}).OK {
+		t.Fatal("missing location accepted")
+	}
+}
+
+func TestSolarBridge(t *testing.T) {
+	var s Session
+	spec := &SolarRequest{ID: "mars", Seed: 42, Latitude: 10, Longitude: 20, Step: 1, Width: 2, Height: 2}
+	sample := success(t, &s, Request{Op: "solarSample", Solar: spec})
+	patch := success(t, &s, Request{Op: "solarPatch", Solar: spec}).([]any)
+	if encoded(sample) != encoded(patch[0]) {
+		t.Fatal("patch and globe bridge samples differ")
+	}
+	styled := success(t, &s, Request{Op: "styledSolarSample", Solar: spec})
+	styledPatch := success(t, &s, Request{Op: "styledSolarPatch", Solar: spec}).([]any)
+	if encoded(styled) != encoded(styledPatch[0]) {
+		t.Fatal("styled patch and globe bridge samples differ")
+	}
+	landingSpec := &SolarRequest{ID: "mars", Seed: 42, Latitude: 10, Longitude: 20, Step: 1, Width: 3, Height: 3}
+	landing := success(t, &s, Request{Op: "solarLanding", Solar: landingSpec}).(map[string]any)
+	if encoded(landing["center"]) != encoded(styled) {
+		t.Fatal("landing center differs from globe")
+	}
+	if request(t, &s, Request{Op: "solarSample"}).OK {
+		t.Fatal("missing solar request accepted")
+	}
+}
+
+func TestGasOrbitBridgeDoesNotAllowLanding(t *testing.T) {
+	var s Session
+	version := 1
+	q := &SolarRequest{ID: "jupiter", Seed: 42, Step: 3, Width: 3, Height: 3, StyleVersion: &version}
+	orbit := success(t, &s, Request{Op: "solarOrbit", Solar: q}).(map[string]any)
+	if orbit["bodyId"] != "jupiter" || len(orbit["patch"].([]any)) != 9 {
+		t.Fatal("invalid gas orbit")
+	}
+	if request(t, &s, Request{Op: "solarLanding", Solar: q}).OK {
+		t.Fatal("gas landing was accepted")
+	}
+	version = 99
+	if request(t, &s, Request{Op: "solarOrbit", Solar: q}).OK {
+		t.Fatal("unsupported orbit version was accepted")
 	}
 }

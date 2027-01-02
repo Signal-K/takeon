@@ -7,6 +7,7 @@ package mobile
 
 import (
 	"encoding/json"
+	"fmt"
 
 	takeon "github.com/Signal-K/takeon-go"
 )
@@ -119,4 +120,177 @@ func (e *Engine) ConfigureJSON(configuration string, seed int64) error {
 	}
 	e.g = game
 	return nil
+}
+
+// GenerateLocationJSON resolves a versioned location spec without creating a game.
+func GenerateLocationJSON(specJSON string) (string, error) {
+	var spec takeon.LocationSpec
+	if err := json.Unmarshal([]byte(specJSON), &spec); err != nil {
+		return "", err
+	}
+	location, err := takeon.GenerateLocation(spec)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(location)
+	return string(b), err
+}
+
+// SolarProfilesJSON returns the available art-directed solar body profiles.
+func SolarProfilesJSON() (string, error) {
+	b, err := json.Marshal(takeon.SolarProfiles())
+	return string(b), err
+}
+
+// SolarSampleJSON returns one common globe/surface sample.
+func SolarSampleJSON(id string, seed int64, latitude, longitude float64) (string, error) {
+	if seed < 0 || seed > 4294967295 {
+		return "", fmt.Errorf("takeon: seed must be uint32")
+	}
+	sample, err := takeon.SampleSolarBody(id, uint32(seed), latitude, longitude)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(sample)
+	return string(b), err
+}
+
+// SolarPatchJSON returns row-major surface samples.
+func SolarPatchJSON(id string, seed int64, latitude, longitude, step float64, width, height int) (string, error) {
+	if seed < 0 || seed > 4294967295 {
+		return "", fmt.Errorf("takeon: seed must be uint32")
+	}
+	patch, err := takeon.SampleSolarPatch(id, uint32(seed), latitude, longitude, step, width, height)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(patch)
+	return string(b), err
+}
+
+// StyledSolarSampleJSON returns the same visual radius used by the planet viewer.
+func StyledSolarSampleJSON(id string, seed int64, latitude, longitude float64) (string, error) {
+	return VersionedStyledSolarSampleJSON(takeon.SolarStyleVersion, id, seed, latitude, longitude)
+}
+
+// VersionedStyledSolarSampleJSON restores a saved world's orbital appearance.
+func VersionedStyledSolarSampleJSON(version int, id string, seed int64, latitude, longitude float64) (string, error) {
+	if seed < 0 || seed > 4294967295 {
+		return "", fmt.Errorf("takeon: seed must be uint32")
+	}
+	sample, err := takeon.SampleVersionedStyledSolarBody(version, id, uint32(seed), latitude, longitude)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(sample)
+	return string(b), err
+}
+
+// StyledSolarPatchJSON returns globe-matched visual samples for a surface patch.
+func StyledSolarPatchJSON(id string, seed int64, latitude, longitude, step float64, width, height int) (string, error) {
+	if seed < 0 || seed > 4294967295 {
+		return "", fmt.Errorf("takeon: seed must be uint32")
+	}
+	patch, err := takeon.SampleStyledSolarPatch(id, uint32(seed), latitude, longitude, step, width, height)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(patch)
+	return string(b), err
+}
+
+// SolarLandingJSON prepares a globe-matched landing patch and local frame.
+func SolarLandingJSON(id string, seed int64, latitude, longitude, step float64, width, height int) (string, error) {
+	return VersionedSolarLandingJSON(takeon.SolarStyleVersion, id, seed, latitude, longitude, step, width, height)
+}
+
+// VersionedSolarLandingJSON restores a landing using its saved style version.
+func VersionedSolarLandingJSON(version int, id string, seed int64, latitude, longitude, step float64, width, height int) (string, error) {
+	if seed < 0 || seed > 4294967295 {
+		return "", fmt.Errorf("takeon: seed must be uint32")
+	}
+	landing, err := takeon.PrepareVersionedSolarLanding(version, id, uint32(seed), latitude, longitude, step, width, height)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(landing)
+	return string(b), err
+}
+
+// Flight wraps one space flight (takeon.Flight) for Swift and Kotlin hosts.
+type Flight struct{ f *takeon.Flight }
+
+// NewFlight starts a flight from a FlightConfig JSON object.
+func NewFlight(configJSON string) (*Flight, error) {
+	var cfg takeon.FlightConfig
+	if err := json.Unmarshal([]byte(configJSON), &cfg); err != nil {
+		return nil, err
+	}
+	f, err := takeon.NewFlight(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return &Flight{f}, nil
+}
+
+// RestoreFlight rebuilds a flight from a Snapshot blob.
+func RestoreFlight(b []byte) (*Flight, error) {
+	f, err := takeon.RestoreFlight(b)
+	if err != nil {
+		return nil, err
+	}
+	return &Flight{f}, nil
+}
+
+// Steer holds a nudge, each axis -1..1.
+func (f *Flight) Steer(x, y float64) { f.f.Steer(x, y) }
+
+// SetProgress reports the trip clock (0..1) to a host-paced flight.
+func (f *Flight) SetProgress(p float64) { f.f.SetProgress(p) }
+
+// Boost spends one boost charge.
+func (f *Flight) Boost() bool { return f.f.Boost() }
+
+// Mark records the orbit site under the craft.
+func (f *Flight) Mark() bool { return f.f.Mark() }
+
+// Step advances dt seconds and returns {"state":…, "events":[…]} as JSON.
+func (f *Flight) Step(dt float64) (string, error) {
+	frame, err := f.f.Step(dt)
+	if err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(frame)
+	return string(b), err
+}
+
+// Snapshot returns an opaque versioned save blob.
+func (f *Flight) Snapshot() ([]byte, error) { return f.f.Snapshot() }
+
+// SteerToward holds the nudge for a finger at (tx, ty), each -1..1 from the
+// middle of the view, x right and y up. The same mapping every host uses.
+func (f *Flight) SteerToward(tx, ty float64) { f.f.SteerToward(tx, ty) }
+
+// SetCraftJSON sets the craft look (takeon.FlightCraftLook JSON) used by DrawJSON.
+func (f *Flight) SetCraftJSON(lookJSON string) error {
+	var look takeon.FlightCraftLook
+	if err := json.Unmarshal([]byte(lookJSON), &look); err != nil {
+		return err
+	}
+	return f.f.SetCraft(look)
+}
+
+// DrawJSON lays out the current moment as a takeon.FlightDraw: screen-space
+// shapes for a w x h view in points, painted in order. dt is the seconds since
+// the last draw and only eases the view (fades, shake). Call it after Step.
+func (f *Flight) DrawJSON(w, h, dt float64) (string, error) {
+	b, err := json.Marshal(f.f.Draw(w, h, dt))
+	return string(b), err
+}
+
+// HudJSON is the takeon.FlightHUD for the current moment: counts, meters and
+// the one-line prompt, identical on every host.
+func (f *Flight) HudJSON() (string, error) {
+	b, err := json.Marshal(f.f.HUD())
+	return string(b), err
 }

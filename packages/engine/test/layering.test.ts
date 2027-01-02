@@ -37,6 +37,13 @@ const ALLOWED: Record<string, string[]> = {
   core: ['scene', 'sim', 'render', 'input', 'audio', 'util', 'parts'],
   // Embeddable survey scene: a host-facing facade over the running game.
   survey: ['core', 'sim', 'render', 'world', 'util'],
+  // Field: continuous top-down terrain + rover for mobile scenes (KES-541). Self-contained.
+  field: ['util'],
+  // The packaged client's page entry: builds a game from a config and wraps it in the host bridge.
+  runtime: ['core', 'world', 'parts', 'scene'],
+
+  // Space flight: its rules are in Go, so it needs only the bridge and the noise fields.
+  flight: ['go', 'util'],
 };
 
 function tsFiles(dir: string): string[] {

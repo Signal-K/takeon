@@ -1,0 +1,11 @@
+# Reference definition from existing runtime assets; proposed SSJSON scene adapter, not wired.
+{
+  "$format": "ssjson/0.1",
+  "id": "mining-deposit",
+  "kind": "entity",
+  "title": "Mining deposit",
+  "type": "deposit",
+  "parameters": {
+    "source": "seeded field oreLayout"
+  }
+}

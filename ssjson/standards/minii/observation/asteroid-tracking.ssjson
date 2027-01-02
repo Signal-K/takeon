@@ -1,0 +1,9 @@
+# Proposed authoring template; not bound to runtime gameplay.
+{
+  "$format": "ssjson/0.1",
+  "id": "asteroid-tracking",
+  "kind": "workflow",
+  "extends": "observation",
+  "title": "Asteroid tracking",
+  "playable": false
+}

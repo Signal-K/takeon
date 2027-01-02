@@ -1,0 +1,56 @@
+{
+  "name": "SSJSON Dark",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#1C2027",
+    "editor.foreground": "#DCE4EF",
+    "editorLineNumber.foreground": "#77818E",
+    "editor.selectionBackground": "#36485C",
+    "editorCursor.foreground": "#DCE4EF"
+  },
+  "tokenColors": [
+    {
+      "scope": "comment.line.number-sign.ssjson",
+      "settings": {
+        "foreground": "#788492",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": "support.type.property-name.ssjson",
+      "settings": {
+        "foreground": "#8DB8E5"
+      }
+    },
+    {
+      "scope": "string.quoted.double.ssjson",
+      "settings": {
+        "foreground": "#A8C99C"
+      }
+    },
+    {
+      "scope": "variable.other.reference.ssjson",
+      "settings": {
+        "foreground": "#CBA6E6"
+      }
+    },
+    {
+      "scope": "constant.language.ssjson",
+      "settings": {
+        "foreground": "#C6A1DB"
+      }
+    },
+    {
+      "scope": "constant.numeric.ssjson",
+      "settings": {
+        "foreground": "#E7BD86"
+      }
+    },
+    {
+      "scope": "punctuation.separator.ssjson",
+      "settings": {
+        "foreground": "#A6B0BC"
+      }
+    }
+  ]
+}

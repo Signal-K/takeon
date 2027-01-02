@@ -1,0 +1,23 @@
+{
+  "$format": "ssjson/0.1",
+  "id": "mining-base",
+  "kind": "mission",
+  "type": "mining",
+  "playable": false,
+  "sceneId": "mining-base",
+  "repeatable": true,
+
+  # Subtypes choose solid surface, meteor or other location classes.
+  "locationRules": { "exclude": ["Earth"] },
+
+  "actions": {
+    "mining": $spawns.deposits,
+    "navigation": ["steering", "dodging"]
+  },
+
+  # Cargo is derived from the actual result, never a preset reward.
+  "cargo": { "ore": $result.minedOre },
+
+  # Mission instances can override this route.
+  "nextScene": $context.route
+}

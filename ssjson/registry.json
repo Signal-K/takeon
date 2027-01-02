@@ -1,0 +1,368 @@
+{
+  "$format": "ssjson-registry/0.1",
+  "version": "0.1.0",
+  "entries": [
+    {
+      "namespace": "landnam",
+      "id": "mining-base",
+      "kind": "mission",
+      "path": "standards/landnam/mining/mining-base.ssjson",
+      "category": [
+        "Mining"
+      ],
+      "status": "standard",
+      "runtimeStatus": "unbound",
+      "note": "Owner-approved reusable mining standard; not playable itself."
+    },
+    {
+      "namespace": "landnam",
+      "id": "mining-starter",
+      "kind": "mission",
+      "path": "standards/landnam/mining/mining-starter.ssjson",
+      "category": [
+        "Mining",
+        "Fly-over mining",
+        "Moons & Planets"
+      ],
+      "status": "standard",
+      "runtimeStatus": "unbound",
+      "note": "Owner-approved first-haul draft v3; linked concept, not the current lunar-first-haul runtime."
+    },
+    {
+      "namespace": "landnam",
+      "id": "flyover-mining",
+      "kind": "mission",
+      "path": "standards/landnam/mining/flyover-mining.ssjson",
+      "category": [
+        "Mining",
+        "Fly-over mining"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound"
+    },
+    {
+      "namespace": "landnam",
+      "id": "moon-planet-mining",
+      "kind": "mission",
+      "path": "standards/landnam/mining/moon-planet-mining.ssjson",
+      "category": [
+        "Mining",
+        "Fly-over mining",
+        "Moons & Planets"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound"
+    },
+    {
+      "namespace": "landnam",
+      "id": "meteor-mining",
+      "kind": "mission",
+      "path": "standards/landnam/mining/meteor-mining.ssjson",
+      "category": [
+        "Mining",
+        "Fly-over mining",
+        "Meteors"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound"
+    },
+    {
+      "namespace": "landnam",
+      "id": "orionids-mining",
+      "kind": "mission",
+      "path": "standards/landnam/mining/orionids-mining.ssjson",
+      "category": [
+        "Mining",
+        "Fly-over mining",
+        "Meteors",
+        "Orionids"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound"
+    },
+    {
+      "namespace": "landnam",
+      "id": "other-mining",
+      "kind": "mission",
+      "path": "standards/landnam/mining/other-mining.ssjson",
+      "category": [
+        "Mining",
+        "Other mining"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound"
+    },
+    {
+      "namespace": "landnam",
+      "id": "launch-base",
+      "kind": "mission",
+      "path": "standards/landnam/launches/launch-base.ssjson",
+      "category": [
+        "Launches"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Future template only; no launch mechanics or access promised."
+    },
+    {
+      "namespace": "hm",
+      "id": "campaign-base",
+      "kind": "mission",
+      "path": "standards/hm/campaign/campaign-base.ssjson",
+      "category": [
+        "Campaign"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Template intent; the existing 23 campaign levels remain game-owned runtime payloads."
+    },
+    {
+      "namespace": "hm",
+      "id": "daily-mission-base",
+      "kind": "mission",
+      "path": "standards/hm/daily/daily-mission-base.ssjson",
+      "category": [
+        "Daily missions"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Template intent; real daily schedule and timers belong to game adapters."
+    },
+    {
+      "namespace": "minii",
+      "id": "observation",
+      "kind": "workflow",
+      "path": "standards/minii/observation/observation.ssjson",
+      "category": [
+        "Exploration",
+        "Observation"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Planned inherited workflow; scientific subjects and answers are server-owned, not embedded."
+    },
+    {
+      "namespace": "minii",
+      "id": "asteroid-tracking",
+      "kind": "workflow",
+      "path": "standards/minii/observation/asteroid-tracking.ssjson",
+      "category": [
+        "Exploration",
+        "Observation",
+        "Asteroid tracking"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound"
+    },
+    {
+      "namespace": "minii",
+      "id": "lightcurves",
+      "kind": "workflow",
+      "path": "standards/minii/observation/lightcurves.ssjson",
+      "category": [
+        "Exploration",
+        "Observation",
+        "Lightcurves"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound"
+    },
+    {
+      "namespace": "landnam",
+      "id": "earth-terrain",
+      "kind": "component",
+      "path": "standards/landnam/objects/earth-terrain.ssjson",
+      "category": [
+        "Objects",
+        "Component"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Reference definition from existing runtime assets; proposed SSJSON scene adapter, not wired."
+    },
+    {
+      "namespace": "landnam",
+      "id": "sky",
+      "kind": "component",
+      "path": "standards/landnam/objects/sky.ssjson",
+      "category": [
+        "Objects",
+        "Component"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Reference definition from existing runtime assets; proposed SSJSON scene adapter, not wired."
+    },
+    {
+      "namespace": "landnam",
+      "id": "explorer",
+      "kind": "entity",
+      "path": "standards/landnam/objects/explorer.ssjson",
+      "category": [
+        "Objects",
+        "Entity"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Reference definition from existing runtime assets; proposed SSJSON scene adapter, not wired."
+    },
+    {
+      "namespace": "landnam",
+      "id": "explorer-upper",
+      "kind": "component",
+      "path": "standards/landnam/objects/explorer-upper.ssjson",
+      "category": [
+        "Objects",
+        "Component"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Reference definition from existing runtime assets; proposed SSJSON scene adapter, not wired."
+    },
+    {
+      "namespace": "landnam",
+      "id": "mining-deposit",
+      "kind": "entity",
+      "path": "standards/landnam/objects/mining-deposit.ssjson",
+      "category": [
+        "Objects",
+        "Entity"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Reference definition from existing runtime assets; proposed SSJSON scene adapter, not wired."
+    },
+    {
+      "namespace": "landnam",
+      "id": "earth-launchpad-reference",
+      "kind": "scene",
+      "path": "standards/landnam/objects/earth-launchpad-reference.ssjson",
+      "category": [
+        "Objects",
+        "Scenes"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Proposed object tree using actual Earth packet/Explorer assets; illustrative transform, no runtime scene change."
+    },
+    {
+      "namespace": "hm",
+      "id": "rover",
+      "kind": "entity",
+      "path": "standards/hm/objects/rover.ssjson",
+      "category": [
+        "Objects",
+        "Entity"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Definition uses existing HM part kind or course renderer; no runtime binding."
+    },
+    {
+      "namespace": "hm",
+      "id": "frame",
+      "kind": "component",
+      "path": "standards/hm/objects/frame.ssjson",
+      "category": [
+        "Objects",
+        "Component"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Definition uses existing HM part kind or course renderer; no runtime binding."
+    },
+    {
+      "namespace": "hm",
+      "id": "free-wheel",
+      "kind": "component",
+      "path": "standards/hm/objects/free-wheel.ssjson",
+      "category": [
+        "Objects",
+        "Component"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Definition uses existing HM part kind or course renderer; no runtime binding."
+    },
+    {
+      "namespace": "hm",
+      "id": "motor-wheel",
+      "kind": "component",
+      "path": "standards/hm/objects/motor-wheel.ssjson",
+      "category": [
+        "Objects",
+        "Component"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Definition uses existing HM part kind or course renderer; no runtime binding."
+    },
+    {
+      "namespace": "hm",
+      "id": "navcam-mast",
+      "kind": "component",
+      "path": "standards/hm/objects/navcam-mast.ssjson",
+      "category": [
+        "Objects",
+        "Component"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Definition uses existing HM part kind or course renderer; no runtime binding."
+    },
+    {
+      "namespace": "hm",
+      "id": "course-terrain",
+      "kind": "component",
+      "path": "standards/hm/objects/course-terrain.ssjson",
+      "category": [
+        "Objects",
+        "Component"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Definition uses existing HM part kind or course renderer; no runtime binding."
+    },
+    {
+      "namespace": "hm",
+      "id": "course-sky",
+      "kind": "component",
+      "path": "standards/hm/objects/course-sky.ssjson",
+      "category": [
+        "Objects",
+        "Component"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Definition uses existing HM part kind or course renderer; no runtime binding."
+    },
+    {
+      "namespace": "hm",
+      "id": "starter-rover-reference",
+      "kind": "scene",
+      "path": "standards/hm/objects/starter-rover-reference.ssjson",
+      "category": [
+        "Objects",
+        "Scenes"
+      ],
+      "status": "planned",
+      "runtimeStatus": "unbound",
+      "note": "Object tree follows existing HM starter six-part grid layout, not a new scene builder."
+    }
+  ],
+  "assets": [
+    {
+      "id": "landnam/earth-surface-packet",
+      "game": "landnam",
+      "path": "onboarding/fuel-packets/earth-surface.json",
+      "source": "approved generated guest artifact",
+      "note": "Existing packet metadata; compressed vertices managed by renderer."
+    },
+    {
+      "id": "landnam/explorer-upper-sprite",
+      "game": "landnam",
+      "path": "art/scenes/arcade/vehicles/parts/light-upper-right.png",
+      "source": "approved generated guest artifact"
+    }
+  ]
+}

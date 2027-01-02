@@ -1,0 +1,9 @@
+# Proposed authoring template; not bound to runtime gameplay.
+{
+  "$format": "ssjson/0.1",
+  "id": "other-mining",
+  "kind": "mission",
+  "extends": "mining-base",
+  "title": "Other mining",
+  "playable": false
+}
