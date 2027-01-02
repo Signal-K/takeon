@@ -837,3 +837,26 @@
   color: var(--tke-dim);
   font-size: 12px;
 }
+
+/* Optional game-owned authoring workspace; existing world editor unchanged. */
+.tka-workbench{--tka-ink:#d9e0e8;--tka-panel:#1b2130;--tka-divider:#373f50;--tka-tab:#242b3a;display:flex;flex-direction:column;min-height:80vh;background:#141925;color:var(--tka-ink);font:14px/1.45 system-ui,sans-serif;border:1px solid var(--tka-divider);border-radius:8px;overflow:hidden}
+.tka-workbench *{box-sizing:border-box}
+.tka-toolbar{display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap;background:var(--tka-panel);border-bottom:1px solid var(--tka-divider)}
+.tka-workbench button,.tka-workbench select,.tka-workbench input{background:var(--tka-tab);color:inherit;border:1px solid var(--tka-divider);border-radius:5px;padding:6px 8px;min-height:36px;font:inherit}
+.tka-workbench button{cursor:pointer}.tka-workbench button[aria-pressed=true]{border-color:#a78bfa;background:#39334d}
+.tka-columns{flex:1;display:grid;grid-template-columns:minmax(140px, .68fr) minmax(250px,1.8fr) minmax(210px,1.6fr) minmax(145px,.72fr);min-height:0}
+.tka-columns[data-tree=false]{grid-template-columns:minmax(250px,1.8fr) minmax(210px,1.6fr) minmax(145px,.72fr)}
+.tka-columns[data-inspector=false]{grid-template-columns:minmax(140px,.68fr) minmax(250px,1.8fr) minmax(210px,1.6fr)}
+.tka-columns[data-tree=false][data-inspector=false]{grid-template-columns:minmax(250px,1.8fr) minmax(210px,1.6fr)}
+.tka-columns>*{min-width:0;border-right:1px solid var(--tka-divider)}
+.tka-columns nav,.tka-columns aside{padding:12px;background:var(--tka-panel);overflow:auto}
+.tka-columns ul{list-style:none;margin:6px 0;padding-left:12px}.tka-columns nav>ul{padding-left:0}
+.tka-node{display:block;width:100%;text-align:left;margin:3px 0}.tka-node small{display:block;opacity:.75;overflow-wrap:anywhere}
+.tka-file{padding:9px 12px;background:var(--tka-tab);border-bottom:1px solid var(--tka-divider);overflow-wrap:anywhere}
+.tka-source{display:flex;flex-direction:column;min-height:0}.tka-source pre{margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto;font:12px/1.6 ui-monospace,monospace}
+.tka-source del{color:#fca5a5;background:#633b46}.tka-source ins{color:#a7f3d0;background:#294e42;text-decoration:none}.tka-review{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px;background:var(--tka-panel);border-top:1px solid var(--tka-divider)}
+.tka-preview{background:#101522;min-height:260px}.tka-preview svg{width:100%;height:auto;display:block}
+.tka-columns aside strong,.tka-columns aside small{display:block;overflow-wrap:anywhere}.tka-columns aside label{display:block;margin-top:12px}
+.tka-columns aside label input:not([type=checkbox]),.tka-columns aside label select{width:100%}
+@media(max-width:950px){.tka-columns,.tka-columns[data-tree=false],.tka-columns[data-inspector=false],.tka-columns[data-tree=false][data-inspector=false]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tka-columns nav,.tka-columns aside{max-height:44vh}}
+@media(max-width:560px){.tka-columns,.tka-columns[data-tree=false],.tka-columns[data-inspector=false],.tka-columns[data-tree=false][data-inspector=false]{grid-template-columns:minmax(0,1fr)}.tka-toolbar button,.tka-toolbar select{min-height:44px}.tka-source pre{max-height:44vh}.tka-columns nav,.tka-columns aside{max-height:36vh}}

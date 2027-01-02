@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {SceneAuthoringSession} from '../workbench.mjs';
+import {inspectSSJSONSource,parseSSJSON} from '../index.mjs';
+const def=(id,fields)=>JSON.stringify({$format:'ssjson/0.1',id,kind:'component',...fields});
+const original=`# user source comment
+{
+ "$format": "ssjson/0.1",
+ "id": "course",
+ "kind": "scene",
+ "nodes": [
+  {"id":"body","definition":"demo/chassis","parent":null},
+  {"id":"mast","definition":"demo/mast","parent":"body", "parameters": {
+    # keep this note
+    "height": 2
+  }}
+ ]
+}
+`;
+const make=()=>new SceneAuthoringSession({namespace:'demo',sources:[
+ {path:'base.ssjson',source:def('chassis',{parameters:{enabled:true}})},
+ {path:'mast-base.ssjson',source:def('mast-base',{parameters:{height:1,color:'white',mode:'off'}})},
+ {path:'mast.ssjson',source:def('mast',{extends:'mast-base',parameters:{height:2}})},
+ {path:'course.ssjson',source:original}
+],schemas:{'demo/chassis':{enabled:{type:'boolean'}},'demo/mast':{height:{type:'integer',min:1,max:5},color:{type:'enum',values:['white','red']},mode:{type:'string',maxLength:16}}}});
+const scene='course.ssjson';
+test('exact source spans, inheritance, stable scene and node identity',()=>{
+ const {spans}=inspectSSJSONSource(original);const v=spans.get(JSON.stringify(['nodes',1,'parameters','height']));assert.equal(original.slice(v.start,v.end),'2');
+ const s=make();assert.deepEqual(s.inspect(scene).nodes.map(x=>[x.id,x.parent]),[['body',null],['mast','body']]);
+ const p=s.inspect(scene).nodes[1].properties;assert.equal(p.find(x=>x.key==='color').origin,'definition');assert.equal(p.find(x=>x.key==='color').value,'white');
+});
+test('inline exact diff, comments unchanged, guarded apply, undo and redo',()=>{
+ const s=make();const draft=s.propose({path:scene,nodeId:'mast',key:'height',value:3,baseRevision:0});
+ assert.equal(draft.removed,'2');assert.equal(draft.added,'3');assert.equal(s.source(scene),original);
+ assert.throws(()=>s.apply({...draft,after:'{}'}));s.apply(draft);
+ assert.equal(s.source(scene),original.replace('"height": 2','"height": 3'));
+ assert.throws(()=>s.apply(draft),/Stale/);assert.equal(s.inspect(scene).nodes[1].parameters.height,3);
+ assert.equal(s.undo(),true);assert.equal(s.source(scene),original);assert.equal(s.redo(),true);assert.equal(s.inspect(scene).nodes[1].parameters.height,3);
+});
+test('inherited field becomes instance override and does not change definition',()=>{
+ const s=make();const definition=s.source('mast-base.ssjson');
+ const p=s.propose({path:scene,nodeId:'mast',key:'color',value:'red',baseRevision:0});s.apply(p);
+ assert.equal(s.inspect(scene).nodes[1].parameters.color,'red');assert.equal(s.source('mast-base.ssjson'),definition);assert.ok(s.source(scene).includes('# keep this note'));
+ const b=s.propose({path:scene,nodeId:'body',key:'enabled',value:false,baseRevision:1});s.apply(b);
+ assert.equal(parseSSJSON(s.source(scene)).nodes[0].parameters.enabled,false);
+ assert.throws(()=>s.propose({path:scene,nodeId:'mast',key:'height',value:999,baseRevision:2}));
+ assert.throws(()=>s.propose({path:scene,nodeId:'mast',key:'unknown',value:1,baseRevision:2}));
+});
+test('runtime selection uses explicit IDs and reports absent/unmapped objects; independent state',()=>{
+ const s=make();const snapshot={entities:[{id:'r-1',kind:'structure',pos:{x:0,y:0},z:2},{id:'transient',kind:'marker'}]};
+ const bindings=[{nodeId:'mast',runtimeId:'r-1'}];const d=s.diagnostics(scene,snapshot,bindings);
+ assert.equal(d.nodes[1].status,'present');assert.deepEqual(d.unmappedRuntimeIds,['transient']);assert.equal(d.nodes[0].status,'unbound');
+ assert.deepEqual(s.selectRuntime(scene,'r-1',snapshot,bindings),{path:scene,nodeId:'mast'});assert.throws(()=>s.selectRuntime(scene,'transient',snapshot,bindings));
+ assert.throws(()=>s.diagnostics(scene,snapshot,[...bindings,{nodeId:'body',runtimeId:'r-1'}]));
+ const initial={items:2};s.beginSandbox(43,initial);s.updateSandbox({items:1});assert.equal(initial.items,2);assert.equal(s.source(scene),original);
+ s.apply(s.propose({path:scene,nodeId:'mast',key:'height',value:4,baseRevision:0}));assert.throws(()=>s.updateSandbox({items:0}));s.discardSandbox();assert.equal(s.sandbox(),null);
+});

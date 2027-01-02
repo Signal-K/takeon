@@ -15,7 +15,7 @@ const exact = (x,allowed,path)=>{
   if(!object(x)||isReference(x))invalid(path,'expected object');
   for(const key of Object.keys(x))if(!allowed.includes(key))invalid(path+'.'+key,'unknown property');
 };
-function parser(source) {
+function parser(source, spans) {
   if(typeof source!=='string'||source.length>2_000_000)throw new TypeError('SSJSON source must be a string up to 2,000,000 characters');
   let i=0;
   function fail(message){
@@ -30,7 +30,12 @@ function parser(source) {
       if(source.charCodeAt(i)<32)fail('Unescaped control character');
     }fail('Unterminated string');
   }
-  function value(depth=0){
+  function value(depth=0,path=[]){
+    skip();const start=i;const parsed=readValue(depth,path);
+    if(spans)spans.set(JSON.stringify(path),{start,end:i});
+    return parsed;
+  }
+  function readValue(depth,path){
     if(depth>64)fail('Maximum nesting depth is 64');
     skip();const c=source[i];
     if(c==='"')return string();
@@ -41,7 +46,7 @@ function parser(source) {
         skip();if(source[i]!=='"')fail('Expected quoted object key');
         const key=string();if(BLOCKED.has(key)||owns(out,key))fail('Duplicate or reserved object key '+key);
         skip();if(source[i++]!==':')fail('Expected colon');
-        out[key]=value(depth+1);skip();
+        out[key]=value(depth+1,[...path,key]);skip();
         if(source[i]==='}'){i++;return out}
         if(source[i++]!==',')fail('Expected comma or closing brace');
       }
@@ -50,7 +55,7 @@ function parser(source) {
       i++;skip();const out=[];
       if(source[i]===']'){i++;return out}
       while(true){
-        out.push(value(depth+1));skip();
+        out.push(value(depth+1,[...path,out.length]));skip();
         if(source[i]===']'){i++;return out}
         if(source[i++]!==',')fail('Expected comma or closing bracket');
       }
@@ -162,6 +167,12 @@ export function validateSSJSON(doc){
   data(doc,'document');return doc;
 }
 export function parseSSJSON(source){return validateSSJSON(parser(source));}
+/** Validated source and exact UTF-16 byte-independent spans for source-linked editing. */
+export function inspectSSJSONSource(source){
+  const spans=new Map;
+  const document=validateSSJSON(parser(source,spans));
+  return {document,spans};
+}
 export function readAuthoringJSON(source,{namespace,expectedKind}={}){
   if(namespace!==undefined&&!NAMESPACE.test(namespace))invalid('namespace','invalid namespace');
   // Legacy JSON remains exactly the old adapter's JSON.parse contract.

@@ -1,0 +1,114 @@
+/** Game-owned, source-linked authoring transactions. No I/O, eval or remote write. */
+import {inspectSSJSONSource,parseSSJSON,resolveSSJSON} from './index.mjs';
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const clone=x=>JSON.parse(JSON.stringify(x));
+const fail=msg=>{throw new TypeError(msg)};
+const safeKey=/^[a-zA-Z][a-zA-Z0-9_-]*$/;
+const blocked=new Set(['__proto__','prototype','constructor']);
+const primitive=x=>typeof x==='boolean'||typeof x==='string'||(typeof x==='number'&&Number.isFinite(x));
+const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const merge=(base,override)=>Object.fromEntries([...new Set([...Object.keys(base??{}),...Object.keys(override??{})])].map(k=>[k,own(override??{},k)?(obj(base?.[k])&&obj(override[k])?merge(base[k],override[k]):clone(override[k])):clone(base[k])]));
+function validateRule(rule,value){
+ if(!rule||!['number','integer','boolean','string','enum'].includes(rule.type))fail('No registered property');
+ if(!primitive(value))fail('Property must be a finite primitive');
+ if(rule.type==='number'||rule.type==='integer'){
+  if(typeof value!=='number'||(rule.type==='integer'&&!Number.isSafeInteger(value))||(rule.min!==undefined&&value<rule.min)||(rule.max!==undefined&&value>rule.max))fail('Property outside registered numeric range');
+ }else if(rule.type==='boolean'&&typeof value!=='boolean')fail('Expected boolean');
+ else if(rule.type==='string'&&(typeof value!=='string'||value.length>(rule.maxLength??256)))fail('Expected bounded string');
+ else if(rule.type==='enum'&&(!Array.isArray(rule.values)||!rule.values.includes(value)))fail('Invalid registered enum');
+}
+const spanAt=(spans,path)=>spans.get(JSON.stringify(path));
+function insertProperty(source,span,entries,key,value){
+ // Inserting immediately after the opening brace preserves every old
+ // comment and trailing token; the comma belongs to the new element.
+ if(!span||source[span.start]!=='{')fail('Expected editable authored object');
+ const prefix=JSON.stringify(key)+': '+JSON.stringify(value)+(entries? ', ': '');
+ return {start:span.start+1,end:span.start+1,text:prefix};
+}
+export class SceneAuthoringSession {
+ #sources; #namespace; #schemas; #selection=null; #revision=0; #undo=[]; #redo=[]; #sandbox=null;
+ constructor({namespace,sources,schemas}){
+  if(!Array.isArray(sources)||sources.length>1024||!obj(schemas))fail('Invalid authored project');
+  this.#namespace=namespace;this.#schemas=clone(schemas);
+  this.#sources=new Map;
+  for(const entry of sources){
+   if(typeof entry.path!=='string'||!entry.path.endsWith('.ssjson')||entry.path.startsWith('/')||entry.path.includes('\\')||entry.path.split('/').some(p=>!p||p==='.'||p==='..')||this.#sources.has(entry.path))fail('Invalid source path');
+   const document=parseSSJSON(entry.source);this.#sources.set(entry.path,{namespace:entry.namespace??namespace,source:entry.source,document});
+  }
+  this.#validate(this.#sources);
+ }
+ #catalog(sources=this.#sources){return [...sources.values()].map(({namespace,document})=>({namespace,document}));}
+ #validate(sources){const c=this.#catalog(sources);if(c.length)resolveSSJSON(c,c[0].namespace+'/'+c[0].document.id);}
+ get revision(){return this.#revision}
+ get files(){return [...this.#sources].map(([path,x])=>({path,id:x.document.id,kind:x.document.kind}));}
+ source(path){const f=this.#sources.get(path);if(!f)fail('Unknown source');return f.source;}
+ inspect(path){
+  const f=this.#sources.get(path);if(!f||f.document.kind!=='scene')fail('Select a scene file');
+  const catalog=this.#catalog();const scene=resolveSSJSON(catalog,f.namespace+'/'+f.document.id);
+  return {sceneId:f.namespace+'/'+scene.id,nodes:(scene.nodes??[]).map(node=>{
+    const definition=resolveSSJSON(catalog,node.definition);const defaults=definition.parameters??{};
+    const parameters=merge(defaults,node.parameters??{});
+    const schema=own(this.#schemas,node.definition)?this.#schemas[node.definition]:{};
+    const properties=Object.entries(schema).filter(([key])=>safeKey.test(key)&&!blocked.has(key)).map(([key,rule])=>({key,rule:clone(rule),value:parameters[key],origin:own(node.parameters??{},key)?'instance':own(defaults,key)?'definition':'unset'}));
+    return {id:node.id,parent:node.parent,definition:node.definition,title:definition.title??definition.id,transform:clone(node.transform??{}),parameters,properties};
+  })};
+ }
+ select(path,nodeId){const scene=this.inspect(path);if(!scene.nodes.some(x=>x.id===nodeId))fail('Unknown scene node');this.#selection={path,nodeId};return this.selection();}
+ selection(){return this.#selection?{...this.#selection}:null}
+ /** Runtime IDs must be supplied by trusted host, never inferred from display text. */
+ diagnostics(path,snapshot,bindings){
+  const scene=this.inspect(path);if(!Array.isArray(snapshot?.entities)||!Array.isArray(bindings))fail('Invalid runtime snapshot/bindings');
+  if(bindings.length>1024||snapshot.entities.length>4096)fail('Runtime snapshot exceeds limits');
+  const byNode=new Map,byRuntime=new Map;
+  for(const e of snapshot.entities){if(typeof e.id!=='string'||byRuntime.has(e.id))fail('Duplicate runtime identity');byRuntime.set(e.id,e);}
+  const bound=new Set;
+  for(const b of bindings){if(!scene.nodes.some(x=>x.id===b.nodeId)||byNode.has(b.nodeId)||bound.has(b.runtimeId)||typeof b.runtimeId!=='string')fail('Invalid/duplicate binding');byNode.set(b.nodeId,b.runtimeId);bound.add(b.runtimeId);}
+  return {sceneId:scene.sceneId,nodes:scene.nodes.map(n=>{
+   const id=byNode.get(n.id),live=byRuntime.get(id);
+   return {nodeId:n.id,runtimeId:id??null,status:!id?'unbound':!live?'not-present':'present',runtime:live?clone(live):null};
+  }),unmappedRuntimeIds:[...byRuntime.keys()].filter(id=>!bound.has(id))};
+ }
+ selectRuntime(path,runtimeId,snapshot,bindings){
+  const match=this.diagnostics(path,snapshot,bindings).nodes.find(n=>n.runtimeId===runtimeId&&n.status==='present');
+  if(!match)fail('Runtime object has no authored binding');return this.select(path,match.nodeId);
+ }
+ propose({path,nodeId,key,value,baseRevision}){
+  if(baseRevision!==this.#revision)fail('Stale source revision');
+  if(!safeKey.test(key)||blocked.has(key))fail('Invalid property key');
+  const file=this.#sources.get(path);if(!file)fail('Unknown file');
+  const node=this.inspect(path).nodes.find(n=>n.id===nodeId);if(!node)fail('Unknown node');
+  const property=node.properties.find(p=>p.key===key);validateRule(property?.rule,value);
+  const {document,spans}=inspectSSJSONSource(file.source);
+  const index=(document.nodes??[]).findIndex(n=>n.id===nodeId);
+  if(index<0)fail('Inherited scene membership is read-only; edit its source scene');
+  const authored=document.nodes[index], root=['nodes',index];
+  let edit;const paramSpan=spanAt(spans,[...root,'parameters']);
+  if(own(authored.parameters??{},key)){
+   const span=spanAt(spans,[...root,'parameters',key]);
+   if(!primitive(authored.parameters[key]))fail('Nonprimitive authored property is read-only');
+   edit={...span,text:JSON.stringify(value)};
+  }else if(paramSpan)edit=insertProperty(file.source,paramSpan,Object.keys(authored.parameters).length,key,value);
+  else edit=insertProperty(file.source,spanAt(spans,root),Object.keys(authored).length,'parameters',{[key]:value});
+  const after=file.source.slice(0,edit.start)+edit.text+file.source.slice(edit.end);
+  const candidate=new Map(this.#sources);candidate.set(path,{...file,source:after,document:parseSSJSON(after)});this.#validate(candidate);
+  return {kind:'property',path,nodeId,key,value,baseRevision,before:file.source,after,range:{start:edit.start,end:edit.end},removed:file.source.slice(edit.start,edit.end),added:edit.text};
+ }
+ /** A proposal is inert; the trusted caller must pass back the exact accepted edit. */
+ apply(proposal){
+  const expected=this.propose(proposal);
+  for(const key of ['before','after','removed','added'])if(proposal[key]!==expected[key])fail('Proposal differs from exact preview');
+  if(expected.before===expected.after)return this.#revision;
+  this.#replace(expected.path,expected.after);this.#undo.push({path:expected.path,before:expected.before,after:expected.after});this.#redo=[];return this.#revision;
+ }
+ #replace(path,source){const f=this.#sources.get(path);const candidate=new Map(this.#sources);candidate.set(path,{...f,source,document:parseSSJSON(source)});this.#validate(candidate);this.#sources=candidate;this.#revision++;}
+ undo(){const edit=this.#undo.pop();if(!edit)return false;this.#replace(edit.path,edit.before);this.#redo.push(edit);return true;}
+ redo(){const edit=this.#redo.pop();if(!edit)return false;this.#replace(edit.path,edit.after);this.#undo.push(edit);return true;}
+ /** Disposable sandbox state: this never mutates source, accepted diffs or saves. */
+ beginSandbox(seed,initial){
+  if(!Number.isSafeInteger(seed)||seed<0||seed>0xffffffff)fail('Invalid sandbox seed');
+  this.#sandbox={seed,sourceRevision:this.#revision,state:clone(initial)};return this.sandbox();
+ }
+ sandbox(){return this.#sandbox?clone(this.#sandbox):null}
+ updateSandbox(state){if(!this.#sandbox||this.#sandbox.sourceRevision!==this.#revision)fail('Sandbox needs restart after source change');this.#sandbox.state=clone(state);return this.sandbox();}
+ discardSandbox(){this.#sandbox=null;}
+}
