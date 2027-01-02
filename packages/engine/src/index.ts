@@ -230,7 +230,6 @@ export {
   type RoverPart,
   type RoverPaintContext,
 } from './render/rover.js';
-export { explorationRoverPart, type ExplorationRoverOptions } from './render/exploration-rover.js';
 export {
   LANDER_LEVELS,
   registerLanderKit,
