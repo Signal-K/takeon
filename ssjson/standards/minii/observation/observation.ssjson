@@ -1,0 +1,9 @@
+# Planned inherited workflow; scientific subjects and answers are server-owned, not embedded.
+{
+  "$format": "ssjson/0.1",
+  "id": "observation",
+  "kind": "workflow",
+  "title": "Observation",
+  "playable": false,
+  "repeatable": true
+}

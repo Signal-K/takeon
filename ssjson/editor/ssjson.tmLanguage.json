@@ -1,0 +1,89 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "SSJSON",
+  "scopeName": "source.ssjson",
+  "fileTypes": [
+    "ssjson"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#key"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#ref"
+    },
+    {
+      "include": "#constant"
+    },
+    {
+      "include": "#number"
+    },
+    {
+      "match": "[{}\\[\\]:,]",
+      "name": "punctuation.separator.ssjson"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.ssjson",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "key": {
+      "patterns": [
+        {
+          "name": "support.type.property-name.ssjson",
+          "match": "\"(?:[^\"\\\\\\x00-\\x1f]|\\\\.)*\"(?=\\s*:)"
+        }
+      ]
+    },
+    "string": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.ssjson",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.ssjson",
+              "match": "\\\\(?:[\"\\\\/bfnrt]|u[0-9A-Fa-f]{4})"
+            }
+          ]
+        }
+      ]
+    },
+    "ref": {
+      "patterns": [
+        {
+          "name": "variable.other.reference.ssjson",
+          "match": "\\$(?:context|spawns|result)\\.[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)*\\b"
+        }
+      ]
+    },
+    "constant": {
+      "patterns": [
+        {
+          "name": "constant.language.ssjson",
+          "match": "\\b(?:true|false|null)\\b"
+        }
+      ]
+    },
+    "number": {
+      "patterns": [
+        {
+          "name": "constant.numeric.ssjson",
+          "match": "-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?"
+        }
+      ]
+    }
+  }
+}

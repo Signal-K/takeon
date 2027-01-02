@@ -1,0 +1,9 @@
+# Future template only; no launch mechanics or access promised.
+{
+  "$format": "ssjson/0.1",
+  "id": "launch-base",
+  "kind": "mission",
+  "title": "Launches",
+  "playable": false,
+  "type": "launch"
+}

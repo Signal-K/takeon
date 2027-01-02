@@ -1,0 +1,11 @@
+# Definition uses existing HM part kind or course renderer; no runtime binding.
+{
+  "$format": "ssjson/0.1",
+  "id": "navcam-mast",
+  "kind": "component",
+  "title": "Navcam mast",
+  "type": "rover-part",
+  "parameters": {
+    "runtimeKind": "mast"
+  }
+}
